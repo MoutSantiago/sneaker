@@ -3,6 +3,7 @@ import { ProductsService } from './products.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
+import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
 /**
  * Controlador de las rutas del CRUD de productos.
@@ -20,6 +21,18 @@ export class ProductsController {
   @Get()
   async getMany(@Query() query: ProductsQueryDto): Promise<ReturnProductsDto> {
     return await this.service.getMany(query);
+  }
+
+  /**
+   * Busca productos por texto en su modelo o en el nombre de su marca.
+   * Con un limit chico sirve también para las sugerencias de autocompletado.
+   *
+   * @param query - Texto de búsqueda (q) y datos de paginación.
+   * @returns Lista de productos encontrados, vacía si no hay coincidencias.
+   */
+  @Get('search')
+  async search(@Query() query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
+    return await this.service.search(query);
   }
 
   /**
