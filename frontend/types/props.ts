@@ -8,3 +8,11 @@ export interface productCardProps {
   sale?: number;
   stock?: number;
 }
+
+export interface saleCardProps {
+  id: number;
+  title: string;
+  percentage: number;
+  description: string;
+  image: string;
+}

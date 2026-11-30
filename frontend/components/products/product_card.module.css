@@ -135,13 +135,13 @@
 }
 
 .icon--favorites {
-  -webkit-mask: url('../public/heart.svg') no-repeat center / contain;
-  mask: url('../public/heart.svg') no-repeat center / contain;
+  -webkit-mask: url('../../public/heart.svg') no-repeat center / contain;
+  mask: url('../../public/heart.svg') no-repeat center / contain;
 }
 
 .icon--cart {
-  -webkit-mask: url('../public/shopping-cart.svg') no-repeat center / contain;
-  mask: url('../public/shopping-cart.svg') no-repeat center / contain;
+  -webkit-mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
+  mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
 }
 
 .card__colors {
