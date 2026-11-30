@@ -1,10 +1,14 @@
 :root {
   --background: #f6f6f6;
   --foreground: #252b42;
+  --foreground-secondary: #737373;
   --foreground-light: #ffffff;
   --primary: #991218;
   --primary-focus: #b92238;
   --header-background: #ffffff;
+  --card-background: #ffffff;
+  --green: #23856d;
+  --muted: #bdbdbd;
 }
 
 body {
