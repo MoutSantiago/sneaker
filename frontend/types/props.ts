@@ -24,3 +24,9 @@ export interface comboCardProps {
   description: string;
   images: string[];
 }
+
+export interface usageCardProps {
+  id: number;
+  title: string;
+  image: string;
+}

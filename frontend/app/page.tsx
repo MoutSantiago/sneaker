@@ -1,6 +1,7 @@
 import ProductCard from '@/components/products/product_card';
 import SaleCard from '@/components/products/sale_card';
 import ComboCard from '@/components/products/combo_card';
+import UsageCard from '@/components/usage_card';
 
 export default function Home() {
   return (
@@ -29,6 +30,7 @@ export default function Home() {
         description='Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito Combo fachero facehrito'
         images={['1', '2']}
       />
+      <UsageCard id={1} title='Basquet' image='1' />
     </main>
   );
 }
