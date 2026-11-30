@@ -5,7 +5,7 @@
   aspect-ratio: 3/2;
   background-color: var(--card-background);
   border-radius: 14px;
-  box-shadow: 0 0 28px #00000044;
+  box-shadow: 0 0 10px #00000030;
   padding: 16px;
   gap: 16px;
 }

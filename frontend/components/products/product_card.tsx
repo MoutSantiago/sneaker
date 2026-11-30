@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import styles from './product_card.module.css';
 import img from './images.png';
-import type { productCardProps } from '@/types';
+import type { ProductCardProps } from '@/types';
 
 export default function ProductCard({
   id,
@@ -13,7 +13,7 @@ export default function ProductCard({
   colors,
   sale,
   stock,
-}: productCardProps) {
+}: ProductCardProps) {
   return (
     <article className={styles['card__container']}>
       <figure className={styles['card__figure']}>

@@ -1,4 +1,6 @@
-export interface productCardProps {
+import { ReactNode } from 'react';
+
+export interface ProductCardProps {
   id: number;
   model: string;
   description: string;
@@ -9,7 +11,7 @@ export interface productCardProps {
   stock?: number;
 }
 
-export interface saleCardProps {
+export interface SaleCardProps {
   id: number;
   title: string;
   percentage: number;
@@ -17,7 +19,7 @@ export interface saleCardProps {
   image: string;
 }
 
-export interface comboCardProps {
+export interface ComboCardProps {
   id: number;
   title: string;
   price: number;
@@ -25,13 +27,20 @@ export interface comboCardProps {
   images: string[];
 }
 
-export interface usageCardProps {
+export interface UsageCardProps {
   id: number;
   title: string;
   image: string;
 }
 
-export interface titleProps {
+export interface TitleProps {
   title: string;
   subtitle?: string;
+}
+
+export interface CarouselProps {
+  children: ReactNode;
+  gap?: number;
+  showArrows?: boolean;
+  className?: string;
 }

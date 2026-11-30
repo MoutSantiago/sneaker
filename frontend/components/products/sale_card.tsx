@@ -3,9 +3,9 @@ import Link from 'next/link';
 import styles from './sale_card.module.css';
 import img from './images.png';
 
-import type { saleCardProps } from '@/types';
+import type { SaleCardProps } from '@/types';
 
-export default function SaleCard({ id, title, percentage, description, image }: saleCardProps) {
+export default function SaleCard({ id, title, percentage, description, image }: SaleCardProps) {
   return (
     <article className={styles['card__container']}>
       <Link href={`/product/${id}`}>

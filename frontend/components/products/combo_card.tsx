@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { comboCardProps } from '@/types';
+import { ComboCardProps } from '@/types';
 import styles from './combo_card.module.css';
 import img from './images.png';
 
-export default function ComboCard({ id, title, price, description, images }: comboCardProps) {
+export default function ComboCard({ id, title, price, description, images }: ComboCardProps) {
   return (
     <article className={styles.combo}>
       <Link href={`/product/${id}`}>

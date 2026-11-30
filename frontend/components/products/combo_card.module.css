@@ -1,11 +1,11 @@
 .combo {
   box-sizing: border-box;
   display: flex;
-  max-width: 470px;
+  max-width: 380px;
   padding: 16px;
   background-color: var(--card-background);
   border-radius: 14px;
-  box-shadow: 0 0 28px #00000044;
+  box-shadow: 0 0 10px #00000030;
   transition:
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -14,7 +14,7 @@
 
 .combo:hover {
   transform: scale(1.03);
-  box-shadow: 0 8px 40px #00000066;
+  box-shadow: 0 8px 20px #00000030;
 }
 
 .combo > a {

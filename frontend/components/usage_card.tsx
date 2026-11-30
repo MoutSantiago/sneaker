@@ -2,9 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import styles from './usage_card.module.css';
 import img from './products/images.png';
-import { usageCardProps } from '@/types';
+import { UsageCardProps } from '@/types';
 
-export default function UsageCard({ id, title, image }: usageCardProps) {
+export default function UsageCard({ id, title, image }: UsageCardProps) {
   return (
     <article className={styles.usage}>
       <Link href={`/product/${id}`}>

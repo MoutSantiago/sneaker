@@ -1,0 +1,68 @@
+.wrapper {
+  position: relative;
+  overflow-y: hidden;
+}
+
+.track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-x pinch-zoom;
+}
+
+.track.dragging {
+  cursor: grabbing;
+}
+
+.track:active {
+  cursor: grabbing;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.track:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.item {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: 50%;
+  background: var(--card-background-2);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  padding: 8px 14px;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.prev {
+  left: 8px;
+}
+
+.next {
+  right: 8px;
+}
