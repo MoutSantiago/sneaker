@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
+import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
 // Mock de los módulos generados de Prisma para evitar cargar el cliente real
 // (usa imports .js con moduleFormat cjs que Jest no resuelve en este entorno).
@@ -19,6 +20,7 @@ import { product, product_variant } from '../generated/prisma/client';
  */
 const mockService = {
   getMany: jest.fn(),
+  search: jest.fn(),
   getOne: jest.fn(),
   getManyVariants: jest.fn(),
   getOneVariant: jest.fn(),
@@ -33,7 +35,7 @@ describe('ProductsController', () => {
     model: 'Air Max 90',
     description: 'Zapatilla clásica',
     brand_id: 1,
-    price: 120.0,
+    price: 120.0 as unknown as product['price'],
     type: 'SHOE',
     material: 'cuero',
   };
@@ -41,7 +43,7 @@ describe('ProductsController', () => {
   const baseVariant: product_variant = {
     id: 1,
     product_id: 1,
-    size: 42,
+    size: 42 as unknown as product_variant['size'],
     color: 'blanco',
     stock: 10,
     priority: 3,
@@ -70,6 +72,35 @@ describe('ProductsController', () => {
       const result = await controller.getMany(query);
 
       expect(mockService.getMany).toHaveBeenCalledWith(query);
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('search', () => {
+    it('should call service.search with the query and return its result', async () => {
+      const query: SearchProductsQueryDto = { q: 'nike', page: 1, limit: 5 };
+      const expected = {
+        data: [baseProduct],
+        pagination: { total: 1, page: 1, limit: 5, totalPages: 1 },
+      };
+      mockService.search.mockResolvedValue(expected);
+
+      const result = await controller.search(query);
+
+      expect(mockService.search).toHaveBeenCalledWith(query);
+      expect(result).toEqual(expected);
+    });
+
+    it('should return an empty result without throwing when there are no matches', async () => {
+      const query: SearchProductsQueryDto = { q: 'inexistente' };
+      const expected = {
+        data: [],
+        pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
+      };
+      mockService.search.mockResolvedValue(expected);
+
+      const result = await controller.search(query);
+
       expect(result).toEqual(expected);
     });
   });

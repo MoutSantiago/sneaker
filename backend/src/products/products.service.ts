@@ -6,6 +6,7 @@ import { product_variantWhereInput, productWhereInput } from '../generated/prism
 import { product, product_variant } from '../generated/prisma/client';
 import { product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
+import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
 @Injectable()
 export class ProductsService {
@@ -62,6 +63,28 @@ export class ProductsService {
           mode: 'insensitive',
         },
       }),
+    };
+  }
+
+  /**
+   * Genera el filtro de búsqueda por texto sobre el modelo y la marca.
+   *
+   * Separa el texto en palabras. Cada palabra debe aparecer en el modelo o en el
+   * nombre de la marca (sin distinguir mayúsculas) y todas las palabras deben cumplirse.
+   *
+   * @param q - Texto de búsqueda ya validado y sin espacios en los extremos.
+   * @returns Filtro de Prisma para la tabla de productos.
+   */
+  private buildSearchFilter(q: string): productWhereInput {
+    const terms = q.split(/\s+/).filter(Boolean);
+
+    return {
+      AND: terms.map((term): productWhereInput => ({
+        OR: [
+          { model: { contains: term, mode: 'insensitive' } },
+          { brand: { name: { contains: term, mode: 'insensitive' } } },
+        ],
+      })),
     };
   }
 
@@ -144,6 +167,43 @@ export class ProductsService {
         orderBy: {
           [sortBy]: order,
         },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+
+      this.prisma.product.count({ where }),
+    ]);
+
+    return {
+      data: products,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  /**
+   * Busca productos por texto en su modelo o en el nombre de su marca.
+   *
+   * Aplica el filtro de búsqueda, ordena por modelo y pagina igual que getMany.
+   * Incluye la marca en cada producto para poder armar sugerencias completas.
+   * Si no hay coincidencias devuelve una lista vacía, sin lanzar error.
+   *
+   * @param query - Texto de búsqueda y datos de paginación.
+   * @returns Lista de productos encontrados con su información de paginación.
+   */
+  async search(query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
+    const { q, page = 1, limit = 10 } = query;
+    const where = this.buildSearchFilter(q);
+
+    const [products, total] = await this.prisma.$transaction([
+      this.prisma.product.findMany({
+        where,
+        include: { brand: true },
+        orderBy: { model: 'asc' },
         skip: (page - 1) * limit,
         take: limit,
       }),
