@@ -6,7 +6,10 @@
   background-color: var(--header-background);
   padding: 8px 24px;
   box-shadow: 0 0 16px #00000040;
-  position: static;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
 }
 
 .header__list {

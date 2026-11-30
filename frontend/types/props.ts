@@ -30,3 +30,8 @@ export interface usageCardProps {
   title: string;
   image: string;
 }
+
+export interface titleProps {
+  title: string;
+  subtitle?: string;
+}

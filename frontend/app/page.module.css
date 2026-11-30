@@ -1,0 +1,51 @@
+.title__section {
+  position: relative;
+  margin: 0;
+}
+
+.title__image {
+  width: 100%;
+  height: auto;
+}
+
+.title__text {
+  position: absolute;
+  top: 16%;
+  width: 100%;
+  text-align: center;
+  color: var(--foreground-light);
+}
+
+.main__title {
+  font-size: 5rem;
+  font-style: italic;
+  margin: 0;
+}
+
+.main__subtitle {
+  font-weight: 300;
+  margin: 0;
+}
+
+.products {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.usages__flex {
+  display: flex;
+}
+
+.usages__grid {
+  display: grid;
+  grid-template-columns: 3fr 3fr 2fr 2fr 2fr;
+  grid-auto-rows: 320px;
+  gap: 16px;
+}
+
+.usages__grid > :nth-child(1),
+.usages__grid > :nth-child(2) {
+  grid-row: span 2;
+}
