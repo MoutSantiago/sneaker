@@ -6,7 +6,9 @@
   border-radius: 14px;
   padding: 16px;
   box-shadow: 0 0 28px #00000044;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform, box-shadow;
 }
 
@@ -51,7 +53,7 @@
 
 .sale__percentage {
   color: var(--green);
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 900;
   margin: 8px 0;
 }

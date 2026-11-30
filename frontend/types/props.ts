@@ -16,3 +16,11 @@ export interface saleCardProps {
   description: string;
   image: string;
 }
+
+export interface comboCardProps {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  images: string[];
+}

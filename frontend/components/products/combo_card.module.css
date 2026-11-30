@@ -1,0 +1,56 @@
+.combo {
+  display: flex;
+  max-width: 470px;
+  padding: 16px;
+  background-color: var(--card-background);
+  border-radius: 14px;
+  box-shadow: 0 0 28px #00000044;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, box-shadow;
+}
+
+.combo:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 40px #00000066;
+}
+
+.combo > a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.combo__images {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  margin-bottom: 8px;
+  padding: 2px;
+  border-radius: 7px;
+  background-color: var(--card-background-2);
+}
+
+.combo__image {
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+
+.combo__title {
+  margin: 0;
+  padding-bottom: 8px;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.combo__price {
+  color: var(--green);
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.combo__description {
+  color: var(--foreground-secondary);
+}
