@@ -21,6 +21,8 @@ services:
     environment:
       PORT: 3000
       DATABASE_URL: "postgresql://sneaker:sneaker@db:5432/sneaker?schema=public"
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
     ports:
       - "3000:3000"
     volumes:
@@ -28,7 +30,7 @@ services:
       - /app/node_modules
     depends_on:
       db:
-        condition: service_healthy    
+        condition: service_healthy
 
 volumes:
   postgres_data:
