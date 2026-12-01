@@ -4,6 +4,17 @@ import { useRef, useState, useEffect, useCallback, Children, MouseEvent, TouchEv
 import styles from './carousel.module.css';
 import { CarouselProps } from '@/types';
 
+/**
+ * Componente Carousel para contenido con desplazamiento horizontal y soporte drag/swipe.
+ *
+ * @component
+ * @param {CarouselProps} props - Props de configuración del carrusel
+ * @param {React.ReactNode} props.children - Elementos hijos a mostrar en el carrusel
+ * @param {number} [props.gap=16] - Espacio entre elementos del carrusel en píxeles
+ * @param {boolean} [props.showArrows=true] - Si se deben mostrar las flechas de navegación
+ * @param {string} [props.className=''] - Nombres de clases CSS adicionales
+ * @returns {JSX.Element} Wrapper del carrusel con track, items y flechas de navegación opcionales
+ */
 export default function Carousel({
   children,
   gap = 16,
@@ -107,7 +118,7 @@ export default function Carousel({
   }, []);
 
   return (
-    <div className={`${styles.wrapper} ${className}`}>
+    <div className={`${styles.wrapper} ${className}`} data-testid="carousel">
       <div
         ref={trackRef}
         className={`${styles.track} ${isDragging ? styles.dragging : ''}`}
@@ -123,9 +134,10 @@ export default function Carousel({
         onTouchMove={handleDragMove}
         onTouchEnd={handleDragEnd}
         onClickCapture={handleClickCapture}
+        data-testid="carousel-track"
       >
-        {Children.map(children, (child) => (
-          <div className={styles.item}>{child}</div>
+        {Children.map(children, (child, index) => (
+          <div className={styles.item} key={index} data-testid={`carousel-item-${index}`}>{child}</div>
         ))}
       </div>
 
@@ -136,6 +148,7 @@ export default function Carousel({
             disabled={!canPrev}
             aria-label='Anterior'
             className={`${styles.arrow} ${styles.prev}`}
+            data-testid="carousel-prev"
           >
             ‹
           </button>
@@ -144,6 +157,7 @@ export default function Carousel({
             disabled={!canNext}
             aria-label='Siguiente'
             className={`${styles.arrow} ${styles.next}`}
+            data-testid="carousel-next"
           >
             ›
           </button>

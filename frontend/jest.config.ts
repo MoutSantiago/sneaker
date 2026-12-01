@@ -15,6 +15,27 @@ const config: Config = {
   // The directory where Jest should store its cached dependency information
   // cacheDirectory: "/tmp/jest_rs",
 
+  // The test environment that will be used for testing
+  testEnvironment: 'jest-environment-jsdom',
+
+  // A map from regular expressions to paths to transformers
+  transform: {
+    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
+  },
+
+  // Mock CSS modules and static assets
+  moduleNameMapper: {
+    '^@/public/(.*)$': '<rootDir>/__mocks__/fileMock.js',
+    '^next/image$': '<rootDir>/__mocks__/nextImage.js',
+    '^next/link$': '<rootDir>/__mocks__/nextLink.js',
+    '^@/(.*)$': '<rootDir>/$1',
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '\\.(jpg|jpeg|png|gif|webp|svg)$': '<rootDir>/__mocks__/fileMock.js',
+  },
+
+  // A list of paths to modules that run some code to configure or set up the testing framework before each test
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+
   // Automatically clear mock calls, instances, contexts and results before every test
   clearMocks: true,
 
