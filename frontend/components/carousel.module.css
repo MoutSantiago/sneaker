@@ -8,7 +8,6 @@
   display: flex;
   gap: 16px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -52,7 +51,6 @@
 
 .item {
   flex-shrink: 0;
-  scroll-snap-align: start;
 }
 
 .arrow {

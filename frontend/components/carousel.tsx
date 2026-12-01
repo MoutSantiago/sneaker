@@ -23,7 +23,7 @@ export default function Carousel({
   const updateButtons = useCallback(() => {
     const el = trackRef.current;
     if (!el) return;
-    setCanPrev(el.scrollLeft > 0);
+    setCanPrev(el.scrollLeft > 1);
     setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
   }, []);
 
@@ -56,7 +56,6 @@ export default function Carousel({
       if (!el) return;
 
       el.style.scrollBehavior = 'auto';
-      el.style.scrollSnapType = 'none';
 
       setIsDragging(true);
       hasMoved.current = false;
@@ -84,18 +83,21 @@ export default function Carousel({
       }
 
       el.scrollLeft = startScrollLeft.current + deltaX * 1.2;
+      // Manually update buttons since programmatic scroll doesn't fire scroll event
+      updateButtons();
     },
-    [isDragging],
+    [isDragging, updateButtons],
   );
 
   const handleDragEnd = useCallback(() => {
     const el = trackRef.current;
     if (el) {
+      // Keep scroll-behavior auto - no snap ever, stay exactly where released
       el.style.scrollBehavior = 'auto';
-      el.style.scrollSnapType = 'x mandatory';
+      updateButtons();
     }
     setIsDragging(false);
-  }, []);
+  }, [updateButtons]);
 
   const handleClickCapture = useCallback((e: React.MouseEvent) => {
     if (hasMoved.current) {
