@@ -8,6 +8,7 @@
   box-shadow: 0 0 10px #00000030;
   padding: 16px;
   gap: 16px;
+  border: solid 1px var(--border-color);
 }
 
 .card__figure {
