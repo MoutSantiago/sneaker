@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './product_card.module.css';
-import img from './images.png';
+import placeholder from '@/public/placeholder.webp';
 import type { ProductCardProps } from '@/types';
 
 /**
@@ -34,14 +34,16 @@ export default function ProductCard({
       <figure className={styles['card__figure']}>
         <Image
           className={styles['figure__img']}
-          src={img}
+          src={image?.url || placeholder}
+          width={image?.width || undefined}
+          height={image?.height || undefined}
           alt={model}
           data-testid='product-card-image'
         ></Image>
 
         <fieldset className={styles['card__colors']} data-testid='product-card-colors'>
           <ul className={styles['color__list']}>
-            {colors.map((color, index) => {
+            {colors?.map((color, index) => {
               const colorClass = color === 'grey' ? 'color--gray' : `color--${color}`;
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
@@ -83,7 +85,10 @@ export default function ProductCard({
         <h3 className={styles['info__title']} data-testid='product-card-title'>
           {model}
         </h3>
-        <p className={`${styles['info__description']} text-secondary`} data-testid='product-card-description'>
+        <p
+          className={`${styles['info__description']} text-secondary`}
+          data-testid='product-card-description'
+        >
           {description}
         </p>
 

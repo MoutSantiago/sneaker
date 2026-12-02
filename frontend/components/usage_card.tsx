@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './usage_card.module.css';
-import img from './products/images.png';
+import placeholder from '@/public/placeholder.webp';
 import { UsageCardProps } from '@/types';
 
 /**
@@ -16,17 +16,19 @@ import { UsageCardProps } from '@/types';
  */
 export default function UsageCard({ id, title, image }: UsageCardProps) {
   return (
-    <article className={styles.usage} data-testid="usage-card">
-      <Link href={`/product/${id}`} data-testid="usage-card-link">
+    <article className={styles.usage} data-testid='usage-card'>
+      <Link href={`/product/${id}`} data-testid='usage-card-link'>
         <Image
           className={styles['usage__image']}
-          src={img}
+          src={placeholder}
           alt={title}
           fill
           priority
-          data-testid="usage-card-image"
+          data-testid='usage-card-image'
         ></Image>
-        <h3 className={styles['usage__title']} data-testid="usage-card-title">{title}</h3>
+        <h3 className={styles['usage__title']} data-testid='usage-card-title'>
+          {title}
+        </h3>
       </Link>
     </article>
   );

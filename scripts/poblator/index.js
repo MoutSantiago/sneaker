@@ -4,17 +4,52 @@ const { connect, truncateAll, query } = require('./db');
 const { downloadPlaceholder, uploadAndSave } = require('./images');
 const { COLOR_HEX, randomColor } = require('./colors');
 
+/**
+ * Lista de nombres de usos de productos (ej: running, training, basketball).
+ * @type {string[]}
+ */
 const USAGES = ['running', 'training', 'basketball', 'skate', 'casual', 'hiking', 'football', 'lifestyle'];
+
+/**
+ * Lista de marcas de zapatillas.
+ * @type {string[]}
+ */
 const BRANDS = ['Nike', 'Puma', 'Adidas', 'Reebok', 'New Balance', 'Converse', 'Vans', 'Under Armour'];
+
+/**
+ * Lista de categorías de productos.
+ * @type {string[]}
+ */
 const CATEGORIES = ['Running', 'Training', 'Basketball', 'Skate', 'Casual', 'Football'];
+
+/**
+ * Lista de etiquetas (tags) de productos.
+ * @type {string[]}
+ */
 const TAGS = ['comodidad', 'amortiguacion', 'ligero', 'duradero', 'transpirable', 'estiloso', 'urbana', 'competicion', 'entrenamiento', 'outdoor'];
+
+/**
+ * Lista de materiales de productos.
+ * @type {string[]}
+ */
 const MATERIALS = ['cuero', 'textil', 'sintetico', 'malla', 'goma'];
+
+/**
+ * Lista de modelos de zapatillas para generar nombres de productos.
+ * @type {string[]}
+ */
 const MODELS = [
   'Air Max', 'Blazer', 'Cortez', 'Pegasus', 'Zoom', 'Superstar', 'Gazelle', 'Samba',
   'Classic Leather', 'Reebok Pump', '574', '990', 'Old Skool', 'Authentic', 'Era',
   'UA HOVR', 'Charged', 'Mercurial', 'Phantom', 'Predator'
 ];
 
+/**
+ * Mezcla los elementos de un array en su lugar (algoritmo Fisher-Yates).
+ *
+ * @param {any[]} array - Array a mezclar.
+ * @returns {any[]} El mismo array con sus elementos reordenados aleatoriamente.
+ */
 function shuffle(array) {
   for (let i = array.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -23,6 +58,26 @@ function shuffle(array) {
   return array;
 }
 
+/**
+ * Ejecuta el poblador completo de la base de datos.
+ *
+ * El flujo es:
+ * 1. Inserta 8 usos (usages) con imagen en bucket/usages/
+ * 2. Inserta 8 marcas (brands)
+ * 3. Inserta 6 categorías (categories)
+ * 4. Inserta 10 etiquetas (tags)
+ * 5. Inserta 40 productos (products)
+ * 6. Vincula productos con categorías, tags y usos
+ * 7. Inserta 150 variantes (product_variant) con imagen en bucket/products/
+ *    - 30 productos con 4 variantes cada uno
+ *    - 10 productos con 3 variantes cada uno
+ *    - Máximo una variante por producto en la selección ponderada aleatoria
+ *
+ * Todo se ejecuta dentro de una transacción. Si falla algo, se hace ROLLBACK.
+ *
+ * @returns {Promise<void>}
+ * @throws {Error} Si falla cualquier paso del poblado, se hace ROLLBACK y se sale con código 1.
+ */
 async function main() {
   const client = await connect();
   try {

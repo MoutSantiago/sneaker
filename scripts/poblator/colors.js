@@ -1,3 +1,9 @@
+/**
+ * Mapa de nombres de color a sus valores hexadecimales sin '#'.
+ * Utilizado por el poblador para generar placeholders de colores.
+ *
+ * @type {Record<string, string>}
+ */
 const COLOR_HEX = {
   black: '000000',
   white: 'FFFFFF',
@@ -22,8 +28,19 @@ const COLOR_HEX = {
   silver: 'C0C0C0',
 };
 
+/**
+ * Lista de nombres de colores disponibles.
+ * Se obtiene de las claves de COLOR_HEX.
+ *
+ * @type {string[]}
+ */
 const COLOR_NAMES = Object.keys(COLOR_HEX);
 
+/**
+ * Devuelve un color aleatorio de la lista de colores disponibles.
+ *
+ * @returns {string} Nombre de un color aleatorio (ej: 'red', 'blue', 'navy blue').
+ */
 function randomColor() {
   return COLOR_NAMES[Math.floor(Math.random() * COLOR_NAMES.length)];
 }

@@ -7,8 +7,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'gr93wgfytck2.compat.objectstorage.sa-saopaulo-1.oraclecloud.com',
-        pathname: '/sneaker-images/**',
+        hostname: 'objectstorage.sa-saopaulo-1.oraclecloud.com',
+        pathname: '/n/gr93wgfytck2/b/sneaker-images/**',
       },
     ],
   },

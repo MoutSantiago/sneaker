@@ -14,7 +14,11 @@ export interface ProductCardProps {
   /** Precio del producto en dólares */
   price: number;
   /** URL de la imagen del producto */
-  image: string;
+  image?: {
+    width: number | null;
+    height: number | null;
+    url: string;
+  };
   /** Opciones de color disponibles */
   colors: string[];
   /** Porcentaje de descuento opcional */

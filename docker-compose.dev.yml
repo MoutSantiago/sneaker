@@ -43,7 +43,7 @@ services:
     env_file:
       - ./frontend/.env
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3000
+      NEXT_PUBLIC_API_URL: http://backend:3000
       HOSTNAME: 0.0.0.0
       WATCHPACK_POLLING: "true"
     ports:

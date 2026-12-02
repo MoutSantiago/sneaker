@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
@@ -11,6 +12,9 @@ jest.mock('../generated/prisma/client', () => ({}));
 jest.mock('../generated/prisma/models', () => ({}));
 jest.mock('../prisma/prisma.service', () => ({
   PrismaService: jest.fn(),
+}));
+jest.mock('../storage/storage.service', () => ({
+  StorageService: jest.fn(),
 }));
 
 import { product, product_variant } from '../generated/prisma/client';
@@ -58,7 +62,11 @@ describe('ProductsService', () => {
     jest.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ProductsService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [
+        ProductsService,
+        { provide: PrismaService, useValue: mockPrisma },
+        { provide: StorageService, useValue: { upload: jest.fn(), delete: jest.fn(), publicUrl: jest.fn() } },
+      ],
     }).compile();
 
     service = module.get<ProductsService>(ProductsService);

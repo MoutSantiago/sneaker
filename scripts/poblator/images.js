@@ -1,5 +1,6 @@
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { randomUUID } = require('crypto');
+const sharp = require('sharp');
 const { query } = require('./db');
 
 const s3 = new S3Client({
@@ -18,10 +19,10 @@ const BUCKET = process.env.OCI_BUCKET;
 
 /**
  * Calcula un color de texto con contraste suficiente sobre el color de fondo dado.
- * Devuelve 'FFFFFF' (blanco) si el fondo es oscuro, o '000000' (negro) si es claro.
+ * Utiliza la fórmula ITU-R BT.601 para estimar la luminancia relativa.
  *
- * @param hex - Color hexadecimal sin '#' (ej: 'FF0000')
- * @returns 'FFFFFF' o '000000'
+ * @param {string} hex - Color hexadecimal sin '#' (ej: 'FF0000')
+ * @returns {string} 'FFFFFF' (blanco) si el fondo es oscuro, o '000000' (negro) si es claro.
  */
 function getContrastColor(hex) {
   const h = hex.replace('#', '');
@@ -33,6 +34,14 @@ function getContrastColor(hex) {
   return luminance > 128 ? '000000' : 'FFFFFF';
 }
 
+/**
+ * Descarga una imagen placeholder de placehold.co.
+ * Utiliza el color hexadecimal para el fondo y un color contrastante para el texto.
+ *
+ * @param {string} hex - Color hexadecimal del fondo sin '#' (ej: 'FF0000')
+ * @returns {Promise<{ buffer: Buffer, contentType: string }>} Objeto con el buffer de la imagen y su tipo MIME base (sin charset).
+ * @throws {Error} Si la descarga falla.
+ */
 async function downloadPlaceholder(hex) {
   const textColor = getContrastColor(hex);
   const url = `https://placehold.co/600x600/${hex}/${textColor}?text=placeholder`;
@@ -50,26 +59,43 @@ async function downloadPlaceholder(hex) {
   return { buffer, contentType };
 }
 
+/**
+ * Sube una imagen al bucket de OCI Object Storage y guarda sus metadatos en la base de datos.
+ * La imagen se convierte siempre a WebP con calidad 80 para coincidir con el backend.
+ *
+ * @param {import('pg').Client} client - Cliente de PostgreSQL conectado.
+ * @param {Buffer} buffer - Buffer de la imagen original.
+ * @param {string} mimeType - Tipo MIME original de la imagen (se reemplaza por 'image/webp' al guardar).
+ * @param {string} folder - Carpeta de destino dentro del bucket (ej: 'products', 'usages').
+ * @returns {Promise<number>} ID de la imagen insertada en la tabla 'image'.
+ * @throws {Error} Si falla la subida a OCI o la inserción en la base de datos.
+ */
 async function uploadAndSave(client, buffer, mimeType, folder) {
-  const ext = mimeType.split('/')[1] || 'png';
-  const key = `${folder}/${randomUUID()}.${ext}`;
+  // Siempre convertir a WebP para coincidir con el backend (storage.service.ts)
+  const processed = await sharp(buffer)
+    .webp({ quality: 80 })
+    .toBuffer({ resolveWithObject: true });
+
+  const key = `${folder}/${randomUUID()}.webp`;
+  const width = processed.info.width;
+  const height = processed.info.height;
 
   await s3.send(
     new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
-      Body: buffer,
-      ContentType: mimeType,
+      Body: processed.data,
+      ContentType: 'image/webp',
     })
   );
 
   const result = await client.query(
     `INSERT INTO image (object_key, mime_type, size_bytes, width, height)
      VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [key, mimeType, buffer.length, null, null]
+    [key, 'image/webp', processed.data.length, width, height]
   );
 
   return result.rows[0].id;
 }
 
-module.exports = { downloadPlaceholder, uploadAndSave };
+module.exports = { downloadPlaceholder, uploadAndSave, getContrastColor };

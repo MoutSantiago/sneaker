@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Title from '@/components/title';
 import ProductCard from '@/components/products/product_card';
@@ -5,9 +6,40 @@ import UsageCard from '@/components/usage_card';
 import Carousel from '@/components/carousel';
 import SaleCard from '@/components/products/sale_card';
 import ComboCard from '@/components/products/combo_card';
+import { getVariants } from '@/lib/api/products';
 
 import styles from './page.module.css';
 import title_img from '@/public/home_page_header.png';
+
+function ProductsLoading() {
+  return (
+    <section className={styles['products']}>
+      <div className={styles['loading']}>Cargando productos…</div>
+    </section>
+  );
+}
+
+async function ProductsSection() {
+  const { data: variants = [] } = await getVariants();
+  console.log(variants);
+
+  return (
+    <section className={styles['products']}>
+      {variants.map((variant: any) => (
+        <ProductCard
+          key={variant.id}
+          id={variant.id}
+          model={variant.product?.model ?? 'Modelo'}
+          description={variant.product?.description ?? 'Descripción'}
+          price={variant.product?.price ?? 9.99}
+          image={variant.image}
+          colors={variant.colors ?? []}
+          stock={variant.stock}
+        />
+      ))}
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -63,104 +95,9 @@ export default function Home() {
           title='Nuestros productos'
           subtitle='Calzado y accesorios diseñados para acompañar cada paso de tu camino'
         />
-        <section className={styles['products']}>
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-          <ProductCard
-            id={1}
-            model='Modelo'
-            description='Descripción'
-            price={9.99}
-            image='1'
-            colors={['red', 'grey']}
-          />
-        </section>
+        <Suspense fallback={<ProductsLoading />}>
+          <ProductsSection />
+        </Suspense>
       </main>
     </>
   );

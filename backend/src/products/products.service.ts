@@ -304,11 +304,33 @@ export class ProductsService {
       selectedVariants.push(variant);
     }
 
+    // Traer los colores disponibles de cada producto seleccionado.
+    const productIds = [...selectedProducts];
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: { in: productIds } },
+      select: { product_id: true, color: true },
+      distinct: ['product_id', 'color'],
+    });
+    const colorsByProduct = new Map<number, string[]>();
+    for (const row of colorRows) {
+      if (!colorsByProduct.has(row.product_id)) {
+        colorsByProduct.set(row.product_id, []);
+      }
+      colorsByProduct.get(row.product_id)!.push(row.color);
+    }
+
     const start = (page - 1) * limit;
 
     const data = selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
       ...rest,
-      imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined,
+      image: image
+        ? {
+            width: image.width,
+            height: image.height,
+            url: this.bucket.publicUrl(image.object_key),
+          }
+        : undefined,
+      colors: colorsByProduct.get(rest.product_id) ?? [],
     }));
 
     return {
@@ -356,7 +378,18 @@ export class ProductsService {
     const { image, ...rest } = variant;
 
     return {
-      data: [{ ...rest, imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined }],
+      data: [
+        {
+          ...rest,
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+        },
+      ],
       colors,
       pagination: {
         total: 1,
@@ -400,7 +433,13 @@ export class ProductsService {
 
     const data = variants.map(({ image, ...rest }) => ({
       ...rest,
-      imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined,
+      image: image
+        ? {
+            width: image.width,
+            height: image.height,
+            url: this.bucket.publicUrl(image.object_key),
+          }
+        : undefined,
     }));
 
     return {
