@@ -92,7 +92,11 @@ async function ProductsSection() {
           id={variant.id}
           model={variant.product?.model ?? 'Modelo'}
           description={variant.product?.description ?? 'Descripción'}
-          price={typeof variant.product?.price === 'string' ? parseFloat(variant.product.price) : variant.product?.price ?? 9.99}
+          price={
+            typeof variant.product?.price === 'string'
+              ? parseFloat(variant.product.price)
+              : (variant.product?.price ?? 9.99)
+          }
           image={variant.image ?? undefined}
           colors={variant.colors ?? []}
           stock={variant.stock}
@@ -108,7 +112,12 @@ async function UsagesSection() {
   return (
     <section className={styles['usages__grid']}>
       {usages.map((usage: Usage) => (
-        <UsageCard key={usage.id} id={usage.id} title={usage.name} image={usage.image ?? undefined} />
+        <UsageCard
+          key={usage.id}
+          id={usage.id}
+          title={usage.name}
+          image={usage.image ?? undefined}
+        />
       ))}
     </section>
   );
