@@ -7,10 +7,14 @@ import { product, product_variant } from '../generated/prisma/client';
 import { product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly bucket: StorageService,
+  ) {}
 
   /**
    * Genera los filtros de las variantes en base a las queries de filtrado.
@@ -264,7 +268,7 @@ export class ProductsService {
    * @param query Quieries de filtrado.
    * @returns Lista con las variantes encontradas.
    */
-  async getManyVariants(query: ProductsQueryDto) {
+  async getManyVariants(query: ProductsQueryDto): Promise<ReturnVariantsDto> {
     const { page = 1, limit = 10 } = query;
 
     const where: product_variantWhereInput = {
@@ -276,6 +280,7 @@ export class ProductsService {
       where,
       include: {
         product: true,
+        image: true,
       },
     });
 
@@ -299,12 +304,38 @@ export class ProductsService {
       selectedVariants.push(variant);
     }
 
+    // Traer los colores disponibles de cada producto seleccionado.
+    const productIds = [...selectedProducts];
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: { in: productIds } },
+      select: { product_id: true, color: true },
+      distinct: ['product_id', 'color'],
+    });
+    const colorsByProduct = new Map<number, string[]>();
+    for (const row of colorRows) {
+      if (!colorsByProduct.has(row.product_id)) {
+        colorsByProduct.set(row.product_id, []);
+      }
+      colorsByProduct.get(row.product_id)!.push(row.color);
+    }
+
     const start = (page - 1) * limit;
 
-    const data = selectedVariants.slice(start, start + limit);
+    const data = selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
+      ...rest,
+      image: image
+        ? {
+            width: image.width,
+            height: image.height,
+            url: this.bucket.publicUrl(image.object_key),
+          }
+        : undefined,
+      colors: colorsByProduct.get(rest.product_id) ?? [],
+    }));
 
     return {
       data,
+      colors: [],
       pagination: {
         total: selectedVariants.length,
         page,
@@ -324,10 +355,11 @@ export class ProductsService {
    * @returns Variante buscada.
    */
   async getOneVariant(id: number): Promise<ReturnVariantsDto> {
-    const variant: product_variant | null = await this.prisma.product_variant.findUnique({
+    const variant = await this.prisma.product_variant.findUnique({
       where: { id },
       include: {
         product: true,
+        image: true,
       },
     });
 
@@ -335,8 +367,30 @@ export class ProductsService {
       throw new NotFoundException(`Variant with id ${id} not found.`);
     }
 
+    // Traer los colores que tiene el producto de esta variante
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: variant.product_id },
+      select: { color: true },
+      distinct: ['color'],
+    });
+    const colors = colorRows.map((row) => row.color);
+
+    const { image, ...rest } = variant;
+
     return {
-      data: [variant],
+      data: [
+        {
+          ...rest,
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+        },
+      ],
+      colors,
       pagination: {
         total: 1,
         page: 0,
@@ -357,17 +411,40 @@ export class ProductsService {
    * @returns Todas las variantes del producto ingresado.
    */
   async getVariants(id: number): Promise<ReturnVariantsDto> {
-    const variants: product_variant[] = await this.prisma.product_variant.findMany({
+    const variants = await this.prisma.product_variant.findMany({
       where: {
         product_id: id,
         priority: {
           gt: 0, // priority > 0
         },
       },
+      include: {
+        image: true,
+      },
     });
 
+    // Traer los colores que tiene el producto (distintos entre sus variantes)
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: id },
+      select: { color: true },
+      distinct: ['color'],
+    });
+    const colors = colorRows.map((row) => row.color);
+
+    const data = variants.map(({ image, ...rest }) => ({
+      ...rest,
+      image: image
+        ? {
+            width: image.width,
+            height: image.height,
+            url: this.bucket.publicUrl(image.object_key),
+          }
+        : undefined,
+    }));
+
     return {
-      data: variants,
+      data,
+      colors,
       pagination: {
         total: variants.length,
         page: 0,
