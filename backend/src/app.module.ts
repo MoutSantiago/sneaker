@@ -6,9 +6,10 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { HttpExceptionFilter } from './common/exceptions/http-exception.filter';
 import { ProductsModule } from './products/products.module';
+import { ImagesModule } from './images/images.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, ProductsModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, ProductsModule, ImagesModule],
   controllers: [AppController],
   providers: [
     AppService,
