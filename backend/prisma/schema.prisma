@@ -7,3 +7,110 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product {
+  id              Int               @id @default(autoincrement())
+  model           String            @db.VarChar(50)
+  description     String?
+  price           Decimal           @db.Decimal(10, 2)
+  type            product_type
+  material        String?           @db.VarChar(50)
+  brand_id        Int
+  has_category    has_category[]
+  has_tag         has_tag[]
+  brand           brand             @relation(fields: [brand_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_product_brand")
+  product_use     product_use[]
+  product_variant product_variant[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model product_variant {
+  id         Int     @id @default(autoincrement())
+  product_id Int
+  size       Decimal @db.Decimal(4, 1)
+  color      String  @db.VarChar(30)
+  stock      Int     @default(0)
+  priority   Int     @default(0)
+  image_id   Int?
+  image      image?  @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_product_variant_image")
+  product    product @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_variant_product")
+
+  @@unique([product_id, size, color], map: "uq_product_variant")
+  @@index([image_id], map: "idx_product_variant_image_id")
+}
+
+model brand {
+  id      Int       @id @default(autoincrement())
+  name    String    @unique @db.VarChar(50)
+  product product[]
+}
+
+model category {
+  id           Int            @id @default(autoincrement())
+  name         String         @db.VarChar(50)
+  description  String?
+  has_category has_category[]
+}
+
+model has_category {
+  category_id Int
+  product_id  Int
+  category    category @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  product     product  @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([category_id, product_id])
+}
+
+model has_tag {
+  tag_id     Int
+  product_id Int
+  product    product @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tag        tag     @relation(fields: [tag_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([tag_id, product_id])
+}
+
+model product_use {
+  usage_id   Int
+  product_id Int
+  product    product @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  usage      usage   @relation(fields: [usage_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([usage_id, product_id])
+}
+
+model tag {
+  id      Int       @id @default(autoincrement())
+  name    String    @db.VarChar(50)
+  has_tag has_tag[]
+}
+
+model usage {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique @db.VarChar(50)
+  image_id    Int?
+  product_use product_use[]
+  image       image?        @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_usage_image")
+
+  @@index([image_id], map: "idx_usage_image_id")
+}
+
+model image {
+  id              Int               @id @default(autoincrement())
+  object_key      String            @unique
+  mime_type       String
+  size_bytes      Int
+  width           Int?
+  height          Int?
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  product_variant product_variant[]
+  usage           usage[]
+}
+
+enum product_type {
+  SHOELACE
+  SHOE
+  INSOLE
+  SOCK
+}
