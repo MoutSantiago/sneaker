@@ -32,9 +32,12 @@ model product_variant {
   color      String  @db.VarChar(30)
   stock      Int     @default(0)
   priority   Int     @default(0)
+  image_id   Int?
+  image      image?  @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_product_variant_image")
   product    product @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_variant_product")
 
   @@unique([product_id, size, color], map: "uq_product_variant")
+  @@index([image_id], map: "idx_product_variant_image_id")
 }
 
 model brand {
@@ -86,7 +89,23 @@ model tag {
 model usage {
   id          Int           @id @default(autoincrement())
   name        String        @unique @db.VarChar(50)
+  image_id    Int?
   product_use product_use[]
+  image       image?        @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_usage_image")
+
+  @@index([image_id], map: "idx_usage_image_id")
+}
+
+model image {
+  id              Int               @id @default(autoincrement())
+  object_key      String            @unique
+  mime_type       String
+  size_bytes      Int
+  width           Int?
+  height          Int?
+  created_at      DateTime          @default(now()) @db.Timestamptz(6)
+  product_variant product_variant[]
+  usage           usage[]
 }
 
 enum product_type {

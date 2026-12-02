@@ -13,8 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import sharp from 'sharp';
-import { StorageService } from '../storage/storage.service';
+import { ImagesService, ImageResponse } from './images.service';
 
 // Type for Multer file (matches global Express.Multer.File)
 interface MulterFile {
@@ -26,8 +25,6 @@ interface MulterFile {
   buffer: Buffer;
 }
 // import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-
-const ALLOWED_FOLDERS = ['products', 'avatars', 'posts']; // ajustá a tu app
 
 /**
  * Controlador para la gestión de imágenes.
@@ -42,7 +39,7 @@ const ALLOWED_FOLDERS = ['products', 'avatars', 'posts']; // ajustá a tu app
  *
  * @example
  * // Eliminar una imagen
- * DELETE /images/products/uuid.webp
+ * DELETE /images/products/123
  */
 @Controller('images')
 // @UseGuards(JwtAuthGuard)   // importante: solo usuarios autenticados
@@ -50,18 +47,19 @@ export class ImagesController {
   /**
    * Crea una instancia del controlador de imágenes.
    *
-   * @param storage - Servicio de almacenamiento para operaciones con OCI Object Storage
+   * @param imagesService - Servicio de imágenes con lógica de negocio completa
    */
-  constructor(private readonly storage: StorageService) {}
+  constructor(private readonly imagesService: ImagesService) {}
 
   /**
    * Sube y procesa una imagen.
    * Valida el archivo, lo procesa con sharp (rotación EXIF, redimensionado a max 1600px,
-   * conversión a WebP con calidad 80), y lo almacena en OCI Object Storage.
+   * conversión a WebP con calidad 80), lo almacena en OCI Object Storage y guarda
+   * los metadatos en la base de datos.
    *
    * @param file - Archivo de imagen subido (máximo 5MB)
    * @param folder - Carpeta de destino (products, avatars, posts)
-   * @returns Objeto con key, URL pública, dimensiones y tamaño de la imagen procesada
+   * @returns Objeto con key, URL pública, dimensiones, tamaño y ID de la imagen en BD
    * @throws BadRequestException si la carpeta no es permitida o el archivo no es una imagen válida
    */
   @Post()
@@ -79,57 +77,21 @@ export class ImagesController {
     file: MulterFile,
     @Query('folder') folder: string,
   ) {
-    if (!ALLOWED_FOLDERS.includes(folder)) {
-      throw new BadRequestException('Carpeta no permitida');
-    }
-
-    let processed: { data: Buffer; info: sharp.OutputInfo };
-    try {
-      // Si el archivo no es una imagen real, sharp lanza error.
-      // Esto valida el contenido y no solo la extensión o el mimetype declarado.
-      processed = await sharp(file.buffer)
-        .rotate() // respeta orientación EXIF
-        .resize({ width: 1600, withoutEnlargement: true })
-        .webp({ quality: 80 })
-        .toBuffer({ resolveWithObject: true });
-    } catch {
-      throw new BadRequestException('El archivo no es una imagen válida');
-    }
-
-    const key = await this.storage.upload(processed.data, folder);
-
-    // TODO: guardar en Postgres (tabla images):
-    // object_key = key, mime_type = 'image/webp',
-    // size_bytes = processed.info.size,
-    // width = processed.info.width, height = processed.info.height,
-    // owner_id = req.user.id
-
-    return {
-      key,
-      url: this.storage.publicUrl(key),
-      width: processed.info.width,
-      height: processed.info.height,
-      size: processed.info.size,
-    };
+    return this.imagesService.uploadImage(file, folder);
   }
 
   /**
-   * Elimina una imagen del almacenamiento.
-   * Nota: En producción se debería verificar que el usuario sea propietario
-   * de la imagen antes de eliminarla (consultando la base de datos).
+   * Elimina una imagen del almacenamiento y de la base de datos.
+   * Busca la imagen por ID en la BD, verifica que pertenece a la carpeta especificada,
+   * y elimina tanto el objeto en OCI como el registro en la BD.
    *
    * @param folder - Carpeta donde se encuentra la imagen (products, avatars, posts)
-   * @param id - Identificador único de la imagen (sin extensión)
-   * @throws BadRequestException si la carpeta no es permitida
+   * @param id - Identificador único de la imagen en la base de datos
+   * @throws BadRequestException si la carpeta no es permitida o la imagen no existe
    */
   @Delete(':folder/:id')
   @HttpCode(204)
   async remove(@Param('folder') folder: string, @Param('id') id: string) {
-    if (!ALLOWED_FOLDERS.includes(folder)) {
-      throw new BadRequestException('Carpeta no permitida');
-    }
-    // Lo ideal: buscar el registro en Postgres por id, verificar que
-    // pertenece al usuario, y recién ahí borrar el objeto por su object_key.
-    await this.storage.delete(`${folder}/${id}.webp`);
+    await this.imagesService.deleteImage(folder, parseInt(id, 10));
   }
 }
