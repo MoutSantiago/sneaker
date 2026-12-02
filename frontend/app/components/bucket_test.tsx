@@ -48,36 +48,39 @@ export default function ImageUploadForm({ onUploadSuccess }: ImageUploadFormProp
     <div style={{ padding: '2rem', maxWidth: '500px', margin: '0 auto' }}>
       <h1>Test Image Upload</h1>
 
-      <form onSubmit={handleUpload} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <form
+        onSubmit={handleUpload}
+        style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
+      >
         <div>
-          <label htmlFor="folder" style={{ display: 'block', marginBottom: '0.5rem' }}>
+          <label htmlFor='folder' style={{ display: 'block', marginBottom: '0.5rem' }}>
             Carpeta:
           </label>
           <select
-            id="folder"
+            id='folder'
             value={folder}
             onChange={(e) => setFolder(e.target.value as 'products' | 'avatars' | 'posts')}
           >
-            <option value="products">Products</option>
-            <option value="avatars">Avatars</option>
-            <option value="posts">Posts</option>
+            <option value='products'>Products</option>
+            <option value='avatars'>Avatars</option>
+            <option value='posts'>Posts</option>
           </select>
         </div>
 
         <div>
-          <label htmlFor="file" style={{ display: 'block', marginBottom: '0.5rem' }}>
+          <label htmlFor='file' style={{ display: 'block', marginBottom: '0.5rem' }}>
             Imagen:
           </label>
           <input
-            id="file"
-            type="file"
-            accept="image/*"
+            id='file'
+            type='file'
+            accept='image/*'
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             disabled={uploading}
           />
         </div>
 
-        <button type="submit" disabled={uploading || !file}>
+        <button type='submit' disabled={uploading || !file}>
           {uploading ? 'Subiendo...' : 'Subir imagen'}
         </button>
       </form>
@@ -89,7 +92,7 @@ export default function ImageUploadForm({ onUploadSuccess }: ImageUploadFormProp
           <h3>Imagen subida:</h3>
           <p>ID: {result.id}</p>
           <p>URL: {result.url}</p>
-          <img src={result.url} alt="Uploaded" style={{ maxWidth: '300px', maxHeight: '300px' }} />
+          <img src={result.url} alt='Uploaded' style={{ maxWidth: '300px', maxHeight: '300px' }} />
           <button onClick={handleDelete} style={{ marginTop: '0.5rem' }}>
             Eliminar imagen
           </button>
