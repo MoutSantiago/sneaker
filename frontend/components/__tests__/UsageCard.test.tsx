@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import UsageCard from '../usage_card';
+import UsageCard from '../UsageCard';
 
 describe('UsageCard', () => {
   const defaultProps = {

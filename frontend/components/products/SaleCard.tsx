@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import styles from './sale_card.module.css';
+import styles from './SaleCard.module.css';
 import placeholder from '@/public/placeholder.webp';
 
 import type { SaleCardProps } from '@/types';
@@ -18,6 +18,7 @@ import type { SaleCardProps } from '@/types';
  * @returns {JSX.Element} Artículo de la tarjeta de oferta con enlace, figura y sección de info
  */
 export default function SaleCard({ id, title, percentage, description, image }: SaleCardProps) {
+  void image;
   return (
     <article
       className={`${styles['card__container']} card card--column card--lift`}

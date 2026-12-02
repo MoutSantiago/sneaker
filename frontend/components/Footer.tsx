@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import styles from './footer.module.css';
+import styles from './Footer.module.css';
 import logo from '@/public/sneaker_logo_footer.svg';
 
 /**

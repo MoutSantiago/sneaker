@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
-import styles from './header.module.css';
+import styles from './Header.module.css';
 
 /**
  * Componente Header que muestra el logo del sitio y menús de navegación.

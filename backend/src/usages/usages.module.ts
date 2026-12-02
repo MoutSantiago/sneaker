@@ -6,6 +6,6 @@ import { StorageModule } from '../storage/storage.module';
 @Module({
   imports: [StorageModule],
   controllers: [UsagesController],
-  providers: [UsagesService]
+  providers: [UsagesService],
 })
 export class UsagesModule {}

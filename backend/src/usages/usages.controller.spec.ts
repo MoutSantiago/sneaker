@@ -1,5 +1,7 @@
 jest.mock('@nestjs/common', () => ({
-  Controller: (prefix: string) => (target: any) => { target.prefix = prefix; },
+  Controller: (prefix: string) => (target: any) => {
+    target.prefix = prefix;
+  },
   Get: (path?: string) => (target: any, key: string) => {
     if (!target.routes) target.routes = {};
     target.routes[key] = { path: path ?? '', method: 'GET' };

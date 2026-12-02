@@ -10,7 +10,10 @@ async function bootstrap() {
   // refleja el Origin de la petición para evitar el error "CORS Allow Origin
   // Not Matching Origin" si el frontend corre en otro puerto o host.
   app.enableCors({
-    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    origin: (
+      origin: string | undefined,
+      callback: (err: Error | null, allow?: boolean) => void,
+    ) => {
       const allowed = process.env.FRONTEND_URL;
       if (!allowed || !origin || origin === allowed) {
         callback(null, true);

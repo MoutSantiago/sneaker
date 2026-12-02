@@ -10,7 +10,13 @@ import { ImagesModule } from './images/images.module';
 import { UsagesModule } from './usages/usages.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, ProductsModule, ImagesModule, UsagesModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    PrismaModule,
+    ProductsModule,
+    ImagesModule,
+    UsagesModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,

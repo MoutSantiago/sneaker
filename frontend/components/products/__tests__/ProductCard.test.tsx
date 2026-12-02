@@ -1,5 +1,5 @@
 import { render, screen, cleanup } from '@testing-library/react';
-import ProductCard from '../product_card';
+import ProductCard from '../ProductCard';
 
 describe('ProductCard', () => {
   const defaultProps = {

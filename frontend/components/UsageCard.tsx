@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import styles from './usage_card.module.css';
+import styles from './UsageCard.module.css';
 import placeholder from '@/public/placeholder.webp';
 import { UsageCardProps } from '@/types';
 

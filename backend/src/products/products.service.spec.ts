@@ -65,7 +65,10 @@ describe('ProductsService', () => {
       providers: [
         ProductsService,
         { provide: PrismaService, useValue: mockPrisma },
-        { provide: StorageService, useValue: { upload: jest.fn(), delete: jest.fn(), publicUrl: jest.fn() } },
+        {
+          provide: StorageService,
+          useValue: { upload: jest.fn(), delete: jest.fn(), publicUrl: jest.fn() },
+        },
       ],
     }).compile();
 
@@ -583,9 +586,7 @@ describe('ProductsService', () => {
     });
 
     it('should return empty array and no colors when product has no variants with priority > 0', async () => {
-      mockPrisma.product_variant.findMany
-        .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([]);
+      mockPrisma.product_variant.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
 
       const result = await service.getVariants(1);
 

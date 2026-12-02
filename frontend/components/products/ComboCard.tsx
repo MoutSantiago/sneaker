@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ComboCardProps } from '@/types';
-import styles from './combo_card.module.css';
+import styles from './ComboCard.module.css';
 import placeholder from '@/public/placeholder.webp';
 
 /**
@@ -17,6 +17,7 @@ import placeholder from '@/public/placeholder.webp';
  * @returns {JSX.Element} Artículo de la tarjeta de combo con enlace, figura de imágenes y sección de info
  */
 export default function ComboCard({ id, title, price, description, images }: ComboCardProps) {
+  void images;
   return (
     <article className={`${styles.combo} card card--lift`} data-testid='combo-card'>
       <Link href={`/product/${id}`} data-testid='combo-card-link'>

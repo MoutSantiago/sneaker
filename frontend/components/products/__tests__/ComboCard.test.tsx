@@ -1,5 +1,5 @@
 import { render, screen, cleanup } from '@testing-library/react';
-import ComboCard from '../combo_card';
+import ComboCard from '../ComboCard';
 
 describe('ComboCard', () => {
   const defaultProps = {

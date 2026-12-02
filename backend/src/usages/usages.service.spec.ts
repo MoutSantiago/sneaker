@@ -62,10 +62,7 @@ describe('UsagesService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockStorage.publicUrl.mockReturnValue('https://storage.example.com/usages/uuid123.webp');
-    service = new UsagesService(
-      mockPrisma as any,
-      mockStorage as any,
-    );
+    service = new UsagesService(mockPrisma as any, mockStorage as any);
   });
 
   describe('getAll', () => {
@@ -101,9 +98,7 @@ describe('UsagesService', () => {
     });
 
     it('should call publicUrl for each usage that has an image', async () => {
-      mockPrisma.usage.findMany.mockResolvedValue([
-        { ...baseUsage, image: { ...baseImage } },
-      ]);
+      mockPrisma.usage.findMany.mockResolvedValue([{ ...baseUsage, image: { ...baseImage } }]);
 
       const result = await service.getAll();
 
@@ -161,9 +156,7 @@ describe('UsagesService', () => {
       mockPrisma.usage.findUnique.mockResolvedValue(null);
 
       await expect(service.getOne(999)).rejects.toThrow(NotFoundException);
-      await expect(service.getOne(999)).rejects.toThrow(
-        'Usage with id 999 not found.',
-      );
+      await expect(service.getOne(999)).rejects.toThrow('Usage with id 999 not found.');
     });
   });
 });

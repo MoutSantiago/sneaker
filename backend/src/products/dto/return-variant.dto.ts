@@ -5,11 +5,13 @@ import { PaginationDto } from './return-product.dto';
 
 type ProductVariant = product_variant & {
   imageUrl?: string;
-  image?: {
-    width: number | null;
-    height: number | null;
-    url: string;
-  } | undefined;
+  image?:
+    | {
+        width: number | null;
+        height: number | null;
+        url: string;
+      }
+    | undefined;
   colors?: string[];
 };
 

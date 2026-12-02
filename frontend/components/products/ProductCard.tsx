@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import styles from './product_card.module.css';
+import styles from './ProductCard.module.css';
 import placeholder from '@/public/placeholder.webp';
-import ButtonLink from '../buttons/button_link';
+import ButtonLink from '../buttons/ButtonLink';
 import type { ProductCardProps } from '@/types';
 
 /**
