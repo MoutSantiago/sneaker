@@ -7,10 +7,14 @@ import { product, product_variant } from '../generated/prisma/client';
 import { product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { StorageService } from '../storage/storage.service';
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly bucket: StorageService,
+  ) {}
 
   /**
    * Genera los filtros de las variantes en base a las queries de filtrado.
@@ -264,7 +268,7 @@ export class ProductsService {
    * @param query Quieries de filtrado.
    * @returns Lista con las variantes encontradas.
    */
-  async getManyVariants(query: ProductsQueryDto) {
+  async getManyVariants(query: ProductsQueryDto): Promise<ReturnVariantsDto> {
     const { page = 1, limit = 10 } = query;
 
     const where: product_variantWhereInput = {
@@ -302,7 +306,10 @@ export class ProductsService {
 
     const start = (page - 1) * limit;
 
-    const data = selectedVariants.slice(start, start + limit);
+    const data = selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
+      ...rest,
+      imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined,
+    }));
 
     return {
       data,
@@ -326,7 +333,7 @@ export class ProductsService {
    * @returns Variante buscada.
    */
   async getOneVariant(id: number): Promise<ReturnVariantsDto> {
-    const variant: product_variant | null = await this.prisma.product_variant.findUnique({
+    const variant = await this.prisma.product_variant.findUnique({
       where: { id },
       include: {
         product: true,
@@ -346,8 +353,10 @@ export class ProductsService {
     });
     const colors = colorRows.map((row) => row.color);
 
+    const { image, ...rest } = variant;
+
     return {
-      data: [variant],
+      data: [{ ...rest, imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined }],
       colors,
       pagination: {
         total: 1,
@@ -369,7 +378,7 @@ export class ProductsService {
    * @returns Todas las variantes del producto ingresado.
    */
   async getVariants(id: number): Promise<ReturnVariantsDto> {
-    const variants: product_variant[] = await this.prisma.product_variant.findMany({
+    const variants = await this.prisma.product_variant.findMany({
       where: {
         product_id: id,
         priority: {
@@ -389,8 +398,13 @@ export class ProductsService {
     });
     const colors = colorRows.map((row) => row.color);
 
+    const data = variants.map(({ image, ...rest }) => ({
+      ...rest,
+      imageUrl: image ? this.bucket.publicUrl(image.object_key) : undefined,
+    }));
+
     return {
-      data: variants,
+      data,
       colors,
       pagination: {
         total: variants.length,

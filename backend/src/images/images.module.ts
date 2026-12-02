@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ImagesController } from './images.controller';
 import { ImagesService } from './images.service';
-import { StorageService } from '../storage/storage.service';
+import { StorageModule } from '../storage/storage.module';
 import { PrismaService } from '../prisma/prisma.service';
 
 /**
@@ -15,8 +15,9 @@ import { PrismaService } from '../prisma/prisma.service';
  * @exports StorageService - Para uso en otros módulos que necesiten operaciones de almacenamiento
  */
 @Module({
+  imports: [StorageModule],
   controllers: [ImagesController],
-  providers: [ImagesService, StorageService, PrismaService],
-  exports: [ImagesService, StorageService],
+  providers: [ImagesService, PrismaService],
+  exports: [ImagesService, StorageModule],
 })
 export class ImagesModule {}

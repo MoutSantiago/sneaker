@@ -1,7 +1,11 @@
-import { IsArray, IsNotEmpty, ValidateNested } from 'class-validator';
+import { IsArray, IsNotEmpty, ValidateNested, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { product_variant } from '../../generated/prisma/client';
 import { PaginationDto } from './return-product.dto';
+
+type ProductVariant = product_variant & {
+  imageUrl?: string;
+};
 
 /**
  * DTO con los datos de las variantes de los productos retornados al cliente.
@@ -9,7 +13,7 @@ import { PaginationDto } from './return-product.dto';
 export class ReturnVariantsDto {
   @IsArray()
   @IsNotEmpty()
-  data: product_variant[];
+  data: ProductVariant[];
 
   @IsArray()
   colors: string[];

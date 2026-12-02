@@ -122,6 +122,7 @@ async function main() {
         await query(client, `
           INSERT INTO product_variant (product_id, size, color, stock, priority, image_id)
           VALUES ($1, $2, $3::color_t, $4, $5, $6)
+          ON CONFLICT (product_id, size, color) DO NOTHING
         `, [productId, size, color, stock, priority, imageId]);
 
         totalVariants++;
