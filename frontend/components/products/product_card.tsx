@@ -119,7 +119,6 @@ export default function ProductCard({
 
         <div className='info__link-container' data-testid='product-card-links'>
           <ButtonLink href={`/products/${id}`} text='Ver producto' />
-          {stock ? <ButtonLink href={`/products/${id}`} text='Editar' /> : undefined}
         </div>
       </div>
     </article>
