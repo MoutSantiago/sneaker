@@ -404,7 +404,7 @@ describe('ProductsService', () => {
           product: {},
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
       expect(result.data).toHaveLength(2);
     });
@@ -424,7 +424,7 @@ describe('ProductsService', () => {
           color: { contains: 'blanco', mode: 'insensitive' },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -441,7 +441,7 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -464,7 +464,7 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -526,7 +526,7 @@ describe('ProductsService', () => {
 
       expect(mockPrisma.product_variant.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
-        include: { product: true },
+        include: { product: true, image: true },
       });
       expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
         where: { product_id: 1 },
@@ -561,6 +561,7 @@ describe('ProductsService', () => {
           product_id: 1,
           priority: { gt: 0 },
         },
+        include: { image: true },
       });
       expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
         where: { product_id: 1 },

@@ -276,6 +276,7 @@ export class ProductsService {
       where,
       include: {
         product: true,
+        image: true,
       },
     });
 
@@ -329,6 +330,7 @@ export class ProductsService {
       where: { id },
       include: {
         product: true,
+        image: true,
       },
     });
 
@@ -373,6 +375,9 @@ export class ProductsService {
         priority: {
           gt: 0, // priority > 0
         },
+      },
+      include: {
+        image: true,
       },
     });
 
