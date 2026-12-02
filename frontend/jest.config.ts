@@ -6,12 +6,20 @@
 import type {Config} from 'jest';
 
 const config: Config = {
-  // Transform TypeScript/TSX files with ts-jest
+  // Transform TypeScript/TSX/JS files with babel-jest
   transform: {
-    '^.+\\.(ts|tsx)$': ['ts-jest', {
-      tsconfig: 'tsconfig.json',
+    '^.+\\.(ts|tsx|js|jsx)$': ['babel-jest', {
+      configFile: false,
+      presets: [
+        ['@babel/preset-env', { targets: { node: 'current' } }],
+        '@babel/preset-react',
+        '@babel/preset-typescript',
+      ],
     }],
   },
+
+  // Transform ignore patterns - permitir transformar módulos ESM de next/
+  transformIgnorePatterns: [],
 
   // Module file extensions
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
@@ -20,11 +28,19 @@ const config: Config = {
   testEnvironment: 'jsdom',
 
   // Setup files after env
-  setupFilesAfterEnv: ['@testing-library/jest-dom'],
+  setupFilesAfterEnv: [
+    '@testing-library/jest-dom',
+    '<rootDir>/jest.setup.js',
+  ],
 
-  // Module name mapper for path aliases
+  // Module name mapper for path aliases and static assets
   moduleNameMapper: {
+    '^@/public/(.*)$': '<rootDir>/__mocks__/fileMock.js',
+    '.*/next/image\\.js$': '<rootDir>/__mocks__/nextImage.js',
+    '.*/next/link\\.js$': '<rootDir>/__mocks__/nextLink.js',
     '^@/(.*)$': '<rootDir>/$1',
+    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '\\.(jpg|jpeg|png|gif|webp|svg)$': '<rootDir>/__mocks__/fileMock.js',
   },
 
   // Test match patterns
@@ -34,30 +50,6 @@ const config: Config = {
 
   // Ignore patterns
   testPathIgnorePatterns: ['/node_modules/', '/.next/'],
-
-  // Transform ignore patterns
-  transformIgnorePatterns: ['/node_modules/'],
-
-  // The test environment that will be used for testing
-  testEnvironment: 'jest-environment-jsdom',
-
-  // A map from regular expressions to paths to transformers
-  transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
-  },
-
-  // Mock CSS modules and static assets
-  moduleNameMapper: {
-    '^@/public/(.*)$': '<rootDir>/__mocks__/fileMock.js',
-    '^next/image$': '<rootDir>/__mocks__/nextImage.js',
-    '^next/link$': '<rootDir>/__mocks__/nextLink.js',
-    '^@/(.*)$': '<rootDir>/$1',
-    '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-    '\\.(jpg|jpeg|png|gif|webp|svg)$': '<rootDir>/__mocks__/fileMock.js',
-  },
-
-  // A list of paths to modules that run some code to configure or set up the testing framework before each test
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
 
   // Automatically clear mock calls, instances, contexts and results before every test
   clearMocks: true,

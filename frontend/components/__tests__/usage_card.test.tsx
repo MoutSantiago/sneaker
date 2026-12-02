@@ -5,7 +5,7 @@ describe('UsageCard', () => {
   const defaultProps = {
     id: 1,
     title: 'Running',
-    image: '/running.jpg',
+    image: { width: 600, height: 600, url: '/running.jpg' },
   };
 
   it('renderiza la tarjeta de uso correctamente', () => {
@@ -38,13 +38,13 @@ describe('UsageCard', () => {
   });
 
   it('funciona con diferentes ids', () => {
-    render(<UsageCard id={42} title="Training" image="/training.jpg" />);
+    render(<UsageCard id={42} title="Training" image={{ width: 600, height: 600, url: '/training.jpg' }} />);
     const link = screen.getByTestId('usage-card-link');
     expect(link).toHaveAttribute('href', '/product/42');
   });
 
   it('funciona con diferentes títulos', () => {
-    render(<UsageCard id={1} title="Walking" image="/walking.jpg" />);
+    render(<UsageCard id={1} title="Walking" image={{ width: 600, height: 600, url: '/walking.jpg' }} />);
     expect(screen.getByTestId('usage-card-title')).toHaveTextContent('Walking');
     const image = screen.getByTestId('usage-card-image');
     expect(image).toHaveAttribute('alt', 'Walking');

@@ -10,6 +10,7 @@ import { getVariants } from '@/lib/api/products';
 
 import styles from './page.module.css';
 import title_img from '@/public/home_page_header.png';
+import { getUsages } from '@/lib/api/usages';
 
 function ProductsLoading() {
   return (
@@ -19,9 +20,16 @@ function ProductsLoading() {
   );
 }
 
+function UsagesLoading() {
+  return (
+    <section className={styles['usages__grid']}>
+      <div className={styles['loading']}>Cargando usos…</div>
+    </section>
+  );
+}
+
 async function ProductsSection() {
   const { data: variants = [] } = await getVariants();
-  console.log(variants);
 
   return (
     <section className={styles['products']}>
@@ -36,6 +44,19 @@ async function ProductsSection() {
           colors={variant.colors ?? []}
           stock={variant.stock}
         />
+      ))}
+    </section>
+  );
+}
+
+async function UsagesSection() {
+  const usages = await getUsages();
+  console.log(usages);
+
+  return (
+    <section className={styles['usages__grid']}>
+      {usages.map((usage: any) => (
+        <UsageCard key={usage.id} id={usage.id} title={usage.name} image={usage.image} />
       ))}
     </section>
   );
@@ -67,16 +88,9 @@ export default function Home() {
           <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
         </Carousel>
 
-        <section className={styles['usages__grid']}>
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-          <UsageCard id={1} title='RUNNING' image='1' />
-        </section>
+        <Suspense fallback={<UsagesLoading />}>
+          <UsagesSection />
+        </Suspense>
 
         <Title
           title='Combos'

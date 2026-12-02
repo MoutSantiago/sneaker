@@ -20,9 +20,10 @@ export default function UsageCard({ id, title, image }: UsageCardProps) {
       <Link href={`/product/${id}`} data-testid='usage-card-link'>
         <Image
           className={styles['usage__image']}
-          src={placeholder}
+          src={image?.url || placeholder}
+          width={image?.width || undefined}
+          height={image?.height || undefined}
           alt={title}
-          fill
           priority
           data-testid='usage-card-image'
         ></Image>

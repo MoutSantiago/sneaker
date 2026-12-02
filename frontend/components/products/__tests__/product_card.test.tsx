@@ -7,7 +7,7 @@ describe('ProductCard', () => {
     model: 'Air Max 270',
     description: 'Zapatillas deportivas cómodas para correr',
     price: 129.99,
-    image: '/air-max.jpg',
+    image: { width: 600, height: 600, url: '/air-max.jpg' },
     colors: ['black', 'white', 'red'],
   };
 

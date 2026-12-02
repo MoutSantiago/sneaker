@@ -1,8 +1,12 @@
-import { apiPublic } from '../axios/public';
+import { apiPublic } from "../axios/public";
 
 export async function getVariants() {
-  const res = await apiPublic.get('/products/variants', {
-    params: { limit: 12 },
-  });
-  return res.data;
+  try {
+    const res = await apiPublic.get("/products/variants", {
+      params: { limit: 12 },
+    });
+    return res.data;
+  } catch {
+    return { data: [] };
+  }
 }
