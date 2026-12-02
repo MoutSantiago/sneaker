@@ -33,3 +33,43 @@ body {
   margin: 0;
   margin-bottom: 16px;
 }
+
+/* ===== Componentes reutilizables: tarjetas ===== */
+.card {
+  box-sizing: border-box;
+  background-color: var(--card-background);
+  border-radius: 14px;
+  box-shadow: 0 0 10px #00000030;
+  padding: 16px;
+  border: solid 1px var(--border-color);
+}
+
+.card--column {
+  flex-direction: column;
+}
+
+.card--lift:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 20px #00000030;
+}
+
+/* ===== Componentes reutilizables: iconos ===== */
+.icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-grow: 0;
+}
+
+.icon--primary {
+  background-color: var(--primary);
+}
+
+.icon--light {
+  background-color: var(--foreground-light);
+}
+
+/* ===== Utilidades de texto ===== */
+.text-secondary {
+  color: var(--foreground-secondary);
+}

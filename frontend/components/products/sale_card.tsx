@@ -19,7 +19,7 @@ import type { SaleCardProps } from '@/types';
  */
 export default function SaleCard({ id, title, percentage, description, image }: SaleCardProps) {
   return (
-    <article className={styles['card__container']} data-testid="sale-card">
+    <article className={`${styles['card__container']} card card--column card--lift`} data-testid="sale-card">
       <Link href={`/product/${id}`} data-testid="sale-card-link">
         <figure className={styles['sale__figure']} data-testid="sale-card-figure">
           <Image className={styles['sale__image']} src={img} alt={description} data-testid="sale-card-image"></Image>
@@ -28,7 +28,7 @@ export default function SaleCard({ id, title, percentage, description, image }: 
         <div className={styles['sale__info']} data-testid="sale-card-info">
           <h3 className={styles['sale__title']} data-testid="sale-card-title">{title}</h3>
           <p className={styles['sale__percentage']} data-testid="sale-card-percentage">{`(${percentage}% OFF)`}</p>
-          <p className={styles['sale__description']} data-testid="sale-card-description">{description}</p>
+          <p className={`${styles['sale__description']} text-secondary`} data-testid="sale-card-description">{description}</p>
         </div>
       </Link>
     </article>

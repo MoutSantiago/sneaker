@@ -30,7 +30,7 @@ export default function ProductCard({
   stock,
 }: ProductCardProps) {
   return (
-    <article className={styles['card__container']} data-testid='product-card'>
+    <article className={`${styles['card__container']} card`} data-testid='product-card'>
       <figure className={styles['card__figure']}>
         <Image
           className={styles['figure__img']}
@@ -67,14 +67,14 @@ export default function ProductCard({
             href={'/favorites'}
             data-testid='product-card-favorites'
           >
-            <span className={`${styles['actions__icon']} ${styles['icon--favorites']}`}></span>
+            <span className={`${styles['actions__icon']} icon ${styles['icon--favorites']}`}></span>
           </Link>
           <Link
             className={`${styles['actions__item']}`}
             href={'/cart'}
             data-testid='product-card-cart'
           >
-            <span className={`${styles['actions__icon']} ${styles['icon--cart']}`}></span>
+            <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
           </Link>
         </div>
       </figure>
@@ -83,7 +83,7 @@ export default function ProductCard({
         <h3 className={styles['info__title']} data-testid='product-card-title'>
           {model}
         </h3>
-        <p className={styles['info__description']} data-testid='product-card-description'>
+        <p className={`${styles['info__description']} text-secondary`} data-testid='product-card-description'>
           {description}
         </p>
 
@@ -105,7 +105,7 @@ export default function ProductCard({
           ) : undefined}
           {stock ? (
             <p
-              className={styles['info__stock']}
+              className={`${styles['info__stock']} text-secondary`}
               data-testid='product-card-stock'
             >{`Stock (${stock})`}</p>
           ) : undefined}

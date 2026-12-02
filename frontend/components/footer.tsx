@@ -54,7 +54,7 @@ export default function Footer() {
               href='https://www.youtube.com'
               target='_blank'
               rel='noopener noreferrer'
-              className={`${styles['footer__icon']} ${styles['icon--youtube']}`}
+              className={`icon icon--light ${styles['icon--youtube']}`}
               data-testid="social-youtube"
             ></a>
           </li>
@@ -63,7 +63,7 @@ export default function Footer() {
               href='https://www.facebook.com'
               target='_blank'
               rel='noopener noreferrer'
-              className={`${styles['footer__icon']} ${styles['icon--facebook']}`}
+              className={`icon icon--light ${styles['icon--facebook']}`}
               data-testid="social-facebook"
             ></a>
           </li>
@@ -72,7 +72,7 @@ export default function Footer() {
               href='https://www.x.com'
               target='_blank'
               rel='noopener noreferrer'
-              className={`${styles['footer__icon']} ${styles['icon--twitter']}`}
+              className={`icon icon--light ${styles['icon--twitter']}`}
               data-testid="social-twitter"
             ></a>
           </li>
@@ -81,7 +81,7 @@ export default function Footer() {
               href='https://www.instagram.com'
               target='_blank'
               rel='noopener noreferrer'
-              className={`${styles['footer__icon']} ${styles['icon--instagram']}`}
+              className={`icon icon--light ${styles['icon--instagram']}`}
               data-testid="social-instagram"
             ></a>
           </li>
@@ -90,7 +90,7 @@ export default function Footer() {
               href='https://www.linkedin.com'
               target='_blank'
               rel='noopener noreferrer'
-              className={`${styles['footer__icon']} ${styles['icon--linkedin']}`}
+              className={`icon icon--light ${styles['icon--linkedin']}`}
               data-testid="social-linkedin"
             ></a>
           </li>

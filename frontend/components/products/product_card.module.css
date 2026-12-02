@@ -1,14 +1,8 @@
 .card__container {
-  box-sizing: border-box;
   display: flex;
   max-width: 470px;
   aspect-ratio: 3/2;
-  background-color: var(--card-background);
-  border-radius: 14px;
-  box-shadow: 0 0 10px #00000030;
-  padding: 16px;
   gap: 16px;
-  border: solid 1px var(--border-color);
 }
 
 .card__figure {
@@ -129,11 +123,7 @@
 }
 
 .actions__icon {
-  display: inline-block;
-  width: 24px;
-  height: 24px;
   background-color: #000000;
-  flex-grow: 0;
 }
 
 .icon--favorites {

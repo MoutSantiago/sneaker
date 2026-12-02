@@ -24,19 +24,19 @@ export default function Header() {
       </ul>
       <ul className={`${styles['header__list']} ${styles['list--icons']}`} data-testid="header-icons">
         <li>
-          <span className={`${styles['header__icon']} ${styles['icon--search']}`} data-testid="icon-search"></span>
+          <span className={`icon icon--primary ${styles['icon--search']}`} data-testid="icon-search"></span>
         </li>
         <li>
-          <span className={`${styles['header__icon']} ${styles['icon--assistant']}`} data-testid="icon-assistant"></span>
+          <span className={`icon icon--primary ${styles['icon--assistant']}`} data-testid="icon-assistant"></span>
         </li>
         <li>
-          <span className={`${styles['header__icon']} ${styles['icon--favorites']}`} data-testid="icon-favorites"></span>
+          <span className={`icon icon--primary ${styles['icon--favorites']}`} data-testid="icon-favorites"></span>
         </li>
         <li>
-          <span className={`${styles['header__icon']} ${styles['icon--cart']}`} data-testid="icon-cart"></span>
+          <span className={`icon icon--primary ${styles['icon--cart']}`} data-testid="icon-cart"></span>
         </li>
         <li>
-          <span className={`${styles['header__icon']} ${styles['icon--profile']}`} data-testid="icon-profile"></span>
+          <span className={`icon icon--primary ${styles['icon--profile']}`} data-testid="icon-profile"></span>
         </li>
       </ul>
     </header>

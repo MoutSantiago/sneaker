@@ -18,7 +18,7 @@ import img from './images.png';
  */
 export default function ComboCard({ id, title, price, description, images }: ComboCardProps) {
   return (
-    <article className={styles.combo} data-testid="combo-card">
+    <article className={`${styles.combo} card card--lift`} data-testid="combo-card">
       <Link href={`/product/${id}`} data-testid="combo-card-link">
         <figure className={styles['combo__images']} data-testid="combo-card-images">
           <Image className={styles['combo__image']} src={img} alt='Img 1' data-testid="combo-card-image-0"></Image>
@@ -29,7 +29,7 @@ export default function ComboCard({ id, title, price, description, images }: Com
         <div className={styles['combo__info']} data-testid="combo-card-info">
           <h3 className={styles['combo__title']} data-testid="combo-card-title">{title}</h3>
           <p className={styles['combo__price']} data-testid="combo-card-price">{`$${price}`}</p>
-          <p className={styles['combo__description']} data-testid="combo-card-description">{description}</p>
+          <p className={`${styles['combo__description']} text-secondary`} data-testid="combo-card-description">{description}</p>
         </div>
       </Link>
     </article>
