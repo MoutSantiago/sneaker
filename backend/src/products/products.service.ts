@@ -305,6 +305,7 @@ export class ProductsService {
 
     return {
       data,
+      colors: [],
       pagination: {
         total: selectedVariants.length,
         page,
@@ -335,8 +336,17 @@ export class ProductsService {
       throw new NotFoundException(`Variant with id ${id} not found.`);
     }
 
+    // Traer los colores que tiene el producto de esta variante
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: variant.product_id },
+      select: { color: true },
+      distinct: ['color'],
+    });
+    const colors = colorRows.map((row) => row.color);
+
     return {
       data: [variant],
+      colors,
       pagination: {
         total: 1,
         page: 0,
@@ -366,8 +376,17 @@ export class ProductsService {
       },
     });
 
+    // Traer los colores que tiene el producto (distintos entre sus variantes)
+    const colorRows = await this.prisma.product_variant.findMany({
+      where: { product_id: id },
+      select: { color: true },
+      distinct: ['color'],
+    });
+    const colors = colorRows.map((row) => row.color);
+
     return {
       data: variants,
+      colors,
       pagination: {
         total: variants.length,
         page: 0,

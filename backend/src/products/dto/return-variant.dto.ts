@@ -11,6 +11,9 @@ export class ReturnVariantsDto {
   @IsNotEmpty()
   data: product_variant[];
 
+  @IsArray()
+  colors: string[];
+
   @ValidateNested()
   @Type(() => PaginationDto)
   pagination: PaginationDto;
