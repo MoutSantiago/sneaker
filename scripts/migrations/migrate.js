@@ -11,7 +11,7 @@ const { readdir, readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { Client } = require('pg');
 
-const MIGRATIONS_DIR = path.resolve(__dirname, '..', 'migrations');
+const MIGRATIONS_DIR = path.resolve(__dirname, '..', '..', 'migrations');
 const DATABASE_NOT_FOUND_CODE = '3D000';
 const MAINTENANCE_DATABASE = 'postgres';
 const MIGRATION_FILE_PATTERN = /^\d{3}_.+\.sql$/;

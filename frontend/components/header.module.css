@@ -14,7 +14,7 @@
 
 .header__list {
   display: flex;
-  gap: 16;
+  gap: 16px;
   flex-grow: 1;
   color: var(--primary);
   list-style: none;

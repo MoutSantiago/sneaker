@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang='en' className={`${montserrat.className} h-full antialiased`}>
-      <body>
+      <body suppressHydrationWarning>
         <Header />
         {children}
         <Footer />

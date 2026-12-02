@@ -32,7 +32,7 @@ Se crearon **cinco archivos nuevos**. No se modificó ningún archivo existente:
 
 ### 1.2 Decisiones de configuración
 
-- **Una sola instancia de PostgreSQL** con las dos bases lógicas del proyecto: `sneaker` (principal) y `sneaker_migrations` (historial de migraciones). La segunda la crea `scripts/migrate.js` la primera vez que se ejecuta; no hay scripts de inicialización.
+- **Una sola instancia de PostgreSQL** con las dos bases lógicas del proyecto: `sneaker` (principal) y `sneaker_migrations` (historial de migraciones). La segunda la crea `scripts/migrations/migrate.js` la primera vez que se ejecuta; no hay scripts de inicialización.
 - **El compose no ejecuta migraciones.** La base arranca vacía y se migra a mano (sección 4).
 - **Código montado como volumen** (`./backend:/app` y `./frontend:/app`): lo que editás se ve dentro del contenedor al instante. Un volumen anónimo en `/app/node_modules` evita que el `node_modules` de tu PC (por ejemplo, el de Windows) tape las dependencias instaladas en la imagen.
 - **Datos de la base** en el volumen nombrado `postgres_data`: sobreviven a `docker compose down`.

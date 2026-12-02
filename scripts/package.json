@@ -4,8 +4,8 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "migrate": "node --env-file=.env migrate.js",
-    "format": "prettier --write \"*.js\"",
+    "migrate": "node --env-file=.env migrations/migrate.js",
+    "format": "prettier --write \"**/*.js\"",
     "lint": "oxlint .",
     "test": "jest"
   },
