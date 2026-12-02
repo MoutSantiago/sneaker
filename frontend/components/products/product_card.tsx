@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import styles from './product_card.module.css';
 import placeholder from '@/public/placeholder.webp';
+import ButtonLink from '../buttons/button_link';
 import type { ProductCardProps } from '@/types';
 
 /**
@@ -117,14 +118,8 @@ export default function ProductCard({
         </div>
 
         <div className='info__link-container' data-testid='product-card-links'>
-          <Link href={`/product/${id}`} data-testid='product-card-view-link'>
-            Ver Producto
-          </Link>
-          {stock ? (
-            <Link href={`/product/${id}`} data-testid='product-card-edit-link'>
-              Editar producto
-            </Link>
-          ) : undefined}
+          <ButtonLink href={`/products/${id}`} text='Ver producto' />
+          {stock ? <ButtonLink href={`/products/${id}`} text='Editar' /> : undefined}
         </div>
       </div>
     </article>

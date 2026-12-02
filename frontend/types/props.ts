@@ -76,3 +76,11 @@ export interface CarouselProps {
   showArrows?: boolean;
   className?: string;
 }
+
+/**
+ * Props para el componente ButtonLink.
+ */
+export interface ButtonLinkProps {
+  href: string;
+  text: string;
+}

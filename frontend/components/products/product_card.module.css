@@ -31,7 +31,7 @@
 .card__info {
   display: flex;
   flex-direction: column;
-  padding: 4px 0 4px 16px;
+  padding: 4px 0;
   opacity: 0;
   visibility: hidden;
   transform: translateX(20px);
@@ -55,12 +55,12 @@
 .info__description {
   flex-grow: 1;
   color: var(--foreground-secondary);
+  margin: 0;
 }
 
 .info__price-row {
   display: flex;
   align-items: baseline;
-  margin-bottom: 16px;
 }
 
 .info__price-row > p,
@@ -72,6 +72,7 @@
   color: var(--green);
   font-size: 1rem;
   font-weight: 900;
+  margin: 0;
 }
 
 .info__price > p {
@@ -87,6 +88,7 @@
   color: var(--foreground-secondary);
   font-size: 1rem;
   font-weight: 900;
+  margin: 0;
 }
 
 .sale__container {
