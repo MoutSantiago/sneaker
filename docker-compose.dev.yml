@@ -31,6 +31,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      HOSTNAME: 0.0.0.0
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
 volumes:
   postgres_data:
