@@ -7,6 +7,6 @@ export async function getVariants() {
     });
     return res.data;
   } catch {
-    return { data: [] };
+    return [];
   }
 }

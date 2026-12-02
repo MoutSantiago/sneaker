@@ -1,4 +1,4 @@
-import React from 'react';
+const React = require('react');
 
 const NextLink = (props) => {
   const { children, href, className, ...rest } = props;
@@ -11,4 +11,4 @@ const NextLink = (props) => {
   });
 };
 
-export default NextLink;
+module.exports = { default: NextLink, __esModule: true };

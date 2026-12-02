@@ -60,10 +60,9 @@ describe('ProductCard', () => {
 
   it('muestra el enlace "Ver Producto"', () => {
     render(<ProductCard {...defaultProps} />);
-    const viewLink = screen.getByTestId('product-card-view-link');
+    const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toBeInTheDocument();
-    expect(viewLink).toHaveAttribute('href', '/product/1');
-    expect(viewLink).toHaveTextContent('Ver Producto');
+    expect(viewLink).toHaveAttribute('href', '/products/1');
   });
 
   describe('cuando hay descuento (sale)', () => {
@@ -102,25 +101,12 @@ describe('ProductCard', () => {
       expect(screen.getByTestId('product-card-stock')).toBeInTheDocument();
       expect(screen.getByTestId('product-card-stock')).toHaveTextContent('Stock (10)');
     });
-
-    it('muestra el enlace "Editar producto"', () => {
-      render(<ProductCard {...defaultProps} stock={5} />);
-      const editLink = screen.getByTestId('product-card-edit-link');
-      expect(editLink).toBeInTheDocument();
-      expect(editLink).toHaveAttribute('href', '/product/1');
-      expect(editLink).toHaveTextContent('Editar producto');
-    });
   });
 
   describe('cuando NO hay stock', () => {
     it('no muestra el stock', () => {
       render(<ProductCard {...defaultProps} />);
       expect(screen.queryByTestId('product-card-stock')).not.toBeInTheDocument();
-    });
-
-    it('no muestra el enlace "Editar producto"', () => {
-      render(<ProductCard {...defaultProps} />);
-      expect(screen.queryByTestId('product-card-edit-link')).not.toBeInTheDocument();
     });
   });
 

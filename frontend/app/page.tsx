@@ -29,7 +29,7 @@ function UsagesLoading() {
 }
 
 async function ProductsSection() {
-  const { data: variants = [] } = await getVariants();
+  const variants = await getVariants();
 
   return (
     <section className={styles['products']}>
