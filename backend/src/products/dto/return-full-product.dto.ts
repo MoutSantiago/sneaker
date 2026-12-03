@@ -1,13 +1,6 @@
 import { product_variant } from '../../generated/prisma/client';
 import { color_t, product_type } from '../../generated/prisma/enums';
-import {
-  IsArray,
-  IsInt,
-  IsNotEmpty,
-  IsNumber,
-  IsPositive,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsInt, IsNotEmpty, IsNumber, IsPositive, IsString } from 'class-validator';
 
 type Variant = product_variant & {
   image?:

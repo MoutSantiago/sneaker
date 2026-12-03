@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import Product from './page';
 
 // Mock del módulo de API
@@ -7,7 +7,7 @@ jest.mock('@/lib/api/products', () => ({
   getSimilarVariants: jest.fn(),
 }));
 
-const { getFullProduct, getSimilarVariants } = require('@/lib/api/products');
+import { getFullProduct, getSimilarVariants } from '@/lib/api/products';
 
 const mockProduct = {
   id: 1,
@@ -19,7 +19,17 @@ const mockProduct = {
   brand_id: 1,
   brand: { name: 'Nike' },
   variants: [
-    { id: 1, product_id: 1, size: 42, color: 'black', stock: 5, priority: 1, price: 120.5, image: null, image_id: null },
+    {
+      id: 1,
+      product_id: 1,
+      size: 42,
+      color: 'black',
+      stock: 5,
+      priority: 1,
+      price: 120.5,
+      image: null,
+      image_id: null,
+    },
   ],
   colors: ['black'],
   sizes: [42],
@@ -58,7 +68,11 @@ describe('Product page (Server Component)', () => {
       pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
     });
 
-    const searchParams = Promise.resolve({ id: 1, color: 'black', size: '42' } as unknown as { id: number; color?: string; size?: number });
+    const searchParams = Promise.resolve({ id: 1, color: 'black', size: '42' } as unknown as {
+      id: number;
+      color?: string;
+      size?: number;
+    });
     await Product({ searchParams });
 
     // No podemos verificar fácilmente los props de ProductClient desde aquí,

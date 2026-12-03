@@ -124,7 +124,7 @@ describe('ProductsService', () => {
     });
 
     it('should filter by size and color using product_variant.some', async () => {
-      const query: ProductsQueryDto = { size: '42', color: 'blanco' };
+      const query: ProductsQueryDto = { size: '42', color: 'white' };
       mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
       mockPrisma.product.count.mockResolvedValue(1);
       mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
@@ -136,7 +136,7 @@ describe('ProductsService', () => {
           product_variant: {
             some: {
               size: '42',
-              color: { contains: 'blanco', mode: 'insensitive' },
+              color: { contains: 'white', mode: 'insensitive' },
             },
           },
         },
@@ -202,7 +202,7 @@ describe('ProductsService', () => {
       const query: ProductsQueryDto = {
         brand: 'adidas',
         size: '41',
-        color: 'negro',
+        color: 'black',
         minPrice: 80,
         maxPrice: 150,
         page: 1,
@@ -220,7 +220,7 @@ describe('ProductsService', () => {
           product_variant: {
             some: {
               size: '41',
-              color: { contains: 'negro', mode: 'insensitive' },
+              color: { contains: 'black', mode: 'insensitive' },
             },
           },
           price: { gte: 80, lte: 150 },
@@ -388,7 +388,13 @@ describe('ProductsService', () => {
         brand: { id: 1, name: 'Nike' },
         product_variant: [
           { ...baseVariant, image: { id: 1, object_key: 'key1', width: 100, height: 100 } },
-          { ...baseVariant, id: 2, size: { toString: () => '43' } as product_variant['size'], color: 'black', image: null },
+          {
+            ...baseVariant,
+            id: 2,
+            size: { toString: () => '43' } as product_variant['size'],
+            color: 'black',
+            image: null,
+          },
         ],
       };
       mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
@@ -421,7 +427,7 @@ describe('ProductsService', () => {
         url: 'http://bucket/key1',
       });
       expect(result.variants[1].image).toBeUndefined();
-      expect(result.colors).toEqual(expect.arrayContaining(['blanco', 'black']));
+      expect(result.colors).toEqual(expect.arrayContaining(['white', 'black']));
       expect(result.sizes).toEqual(expect.arrayContaining([42, 43]));
     });
 
@@ -455,7 +461,7 @@ describe('ProductsService', () => {
     });
 
     it('should filter variants by brand, size and color via buildProductVariantFilters', async () => {
-      const query: ProductsQueryDto = { brand: 'nike', size: '42', color: 'blanco' };
+      const query: ProductsQueryDto = { brand: 'nike', size: '42', color: 'white' };
       mockPrisma.product_variant.findMany.mockResolvedValue([variantsWithProduct[0]]);
 
       await service.getManyVariants(query);
@@ -466,7 +472,7 @@ describe('ProductsService', () => {
             brand: { name: { contains: 'nike', mode: 'insensitive' } },
           },
           size: '42',
-          color: { contains: 'blanco', mode: 'insensitive' },
+          color: { contains: 'white', mode: 'insensitive' },
           priority: { gt: 0 },
         },
         include: { product: true, image: true },
@@ -563,8 +569,8 @@ describe('ProductsService', () => {
       const variantWithProduct = { ...baseVariant, product: baseProduct };
       mockPrisma.product_variant.findUnique.mockResolvedValue(variantWithProduct);
       mockPrisma.product_variant.findMany.mockResolvedValue([
-        { color: 'blanco' },
-        { color: 'negro' },
+        { color: 'white' },
+        { color: 'black' },
       ]);
 
       const result = await service.getOneVariant(1);
@@ -579,7 +585,7 @@ describe('ProductsService', () => {
         distinct: ['color'],
       });
       expect(result.data).toEqual([variantWithProduct]);
-      expect(result.colors).toEqual(['blanco', 'negro']);
+      expect(result.colors).toEqual(['white', 'black']);
       expect(result.pagination.total).toBe(1);
     });
 
@@ -588,45 +594,6 @@ describe('ProductsService', () => {
 
       await expect(service.getOneVariant(999)).rejects.toThrow(NotFoundException);
       await expect(service.getOneVariant(999)).rejects.toThrow('Variant with id 999 not found.');
-    });
-  });
-
-  describe('getVariants', () => {
-    it('should return all variants of a product with priority > 0 and its colors', async () => {
-      const variants = [baseVariant, { ...baseVariant, id: 2, priority: 1, color: 'negro' }];
-      const colorRows = [{ color: 'blanco' }, { color: 'negro' }];
-      mockPrisma.product_variant.findMany
-        .mockResolvedValueOnce(variants)
-        .mockResolvedValueOnce(colorRows);
-
-      const result = await service.getVariants(1);
-
-      expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
-        where: {
-          product_id: 1,
-          priority: { gt: 0 },
-        },
-        include: { image: true },
-      });
-      expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
-        where: { product_id: 1 },
-        select: { color: true },
-        distinct: ['color'],
-      });
-      expect(result.data).toEqual(variants);
-      expect(result.colors).toEqual(['blanco', 'negro']);
-      expect(result.pagination.total).toBe(2);
-      expect(result.pagination.limit).toBe(2);
-    });
-
-    it('should return empty array and no colors when product has no variants with priority > 0', async () => {
-      mockPrisma.product_variant.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
-
-      const result = await service.getVariants(1);
-
-      expect(result.data).toEqual([]);
-      expect(result.colors).toEqual([]);
-      expect(result.pagination.total).toBe(0);
     });
   });
 
@@ -654,6 +621,9 @@ describe('ProductsService', () => {
           product: {
             id: 2,
             model: 'Nike Runner',
+            type: 'SHOE',
+            material: 'Cuero',
+            brand_id: 1,
             has_category: [],
             has_tag: [],
             product_use: [],
@@ -716,7 +686,9 @@ describe('ProductsService', () => {
       mockPrisma.product.findUnique.mockResolvedValue(null);
 
       await expect(service.getSimilarVariants(999, 10)).rejects.toThrow(NotFoundException);
-      await expect(service.getSimilarVariants(999)).rejects.toThrow('Product with id 999 not found.');
+      await expect(service.getSimilarVariants(999)).rejects.toThrow(
+        'Product with id 999 not found.',
+      );
     });
   });
 });

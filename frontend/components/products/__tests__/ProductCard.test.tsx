@@ -9,6 +9,7 @@ describe('ProductCard', () => {
     price: 129.99,
     image: { width: 600, height: 600, url: '/air-max.jpg' },
     colors: ['black', 'white', 'red'],
+    color: 'black',
   };
 
   afterEach(() => {
@@ -62,7 +63,7 @@ describe('ProductCard', () => {
     render(<ProductCard {...defaultProps} />);
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toBeInTheDocument();
-    expect(viewLink).toHaveAttribute('href', '/product?id=1&color=undefined');
+    expect(viewLink).toHaveAttribute('href', '/product?id=1&color=black');
   });
 
   describe('cuando hay descuento (sale)', () => {

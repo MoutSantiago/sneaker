@@ -6,7 +6,7 @@ jest.mock('@nestjs/common', () => ({
     if (!target.routes) target.routes = {};
     target.routes[key] = { path: path ?? '', method: 'GET' };
   },
-  Param: () => (target: any, key: string, index: number) => {},
+  Param: () => (_target: any, _key: string, _index: number) => {},
   ParseIntPipe: class ParseIntPipe {},
 }));
 

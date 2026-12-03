@@ -3,12 +3,6 @@ import { validate } from 'class-validator';
 import 'reflect-metadata';
 import { ReturnFullPorductDto } from './return-full-product.dto';
 
-type Variant = ReturnFullPorductDto extends { variants: infer V }
-  ? V extends Array<infer E>
-    ? E
-    : never
-  : never;
-
 /**
  * Convierte un objeto plano en el DTO y lo valida, igual que hace el
  * ValidationPipe global (primero transforma y después valida).

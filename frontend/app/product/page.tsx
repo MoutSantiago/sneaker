@@ -10,6 +10,13 @@ import { ReturnVariantsDto } from '@/types';
 import type { Product } from '@/types';
 
 /**
+ * Deshabilita el prerenderizado estático de esta ruta. Como obtiene datos
+ * de la API mediante `fetch` (getFullProduct / getSimilarVariants), no puede
+ * pre-renderizarse en build time y debe renderizarse bajo demanda.
+ */
+export const instant = false;
+
+/**
  * Página de detalle de un producto.
  *
  * Es un Server Component que obtiene la información completa del producto

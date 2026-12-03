@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import styles from './page.module.css';
 import colorStyles from '@/components/products/Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
-import { Product, ProductVariant } from '@/types';
+import { Product } from '@/types';
 
 /**
  * Propiedades del componente ProductClient.
@@ -36,50 +36,39 @@ type ProductClientProps = {
  */
 export default function ProductClient({ product, initialColor, initialSize }: ProductClientProps) {
   const variants = product.variants;
-  const [selectedColor, setSelectedColor] = useState<string | undefined>(initialColor);
-  const [selectedSize, setSelectedSize] = useState<number | undefined>(initialSize);
+  const initialSelection = useMemo(() => {
+    if (variants.length === 0) {
+      return { color: initialColor, size: initialSize };
+    }
 
-  /**
-   * Inicializa la selección al montar el componente.
-   * Si los query params no coinciden con ninguna variante, se usa la primera disponible.
-   */
-  useEffect(() => {
-    if (variants.length === 0) return;
-
-    const exact = variants.find(
-      (v) => v.color === initialColor && Number(v.size) === initialSize,
-    );
+    const exact = variants.find((v) => v.color === initialColor && Number(v.size) === initialSize);
 
     if (exact) {
-      setSelectedColor(initialColor);
-      setSelectedSize(initialSize);
+      return { color: initialColor, size: initialSize };
     } else if (initialColor) {
       // Si hay color inicial pero no hay talle (o no hay coincidencia exacta),
       // tomar la primera variante con ese color.
       const byColor = variants.find((v) => v.color === initialColor);
       if (byColor) {
-        setSelectedColor(initialColor);
-        setSelectedSize(Number(byColor.size));
+        return { color: initialColor, size: Number(byColor.size) };
       } else {
-        setSelectedColor(variants[0].color);
-        setSelectedSize(Number(variants[0].size));
+        return { color: variants[0].color, size: Number(variants[0].size) };
       }
     } else if (initialSize !== undefined) {
       // Si hay talle inicial pero no hay color, tomar la primera variante con ese talle.
       const bySize = variants.find((v) => Number(v.size) === initialSize);
       if (bySize) {
-        setSelectedColor(bySize.color);
-        setSelectedSize(initialSize);
+        return { color: bySize.color, size: initialSize };
       } else {
-        setSelectedColor(variants[0].color);
-        setSelectedSize(Number(variants[0].size));
+        return { color: variants[0].color, size: Number(variants[0].size) };
       }
     } else {
-      setSelectedColor(variants[0].color);
-      setSelectedSize(Number(variants[0].size));
+      return { color: variants[0].color, size: Number(variants[0].size) };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [variants, initialColor, initialSize]);
+
+  const [selectedColor, setSelectedColor] = useState<string | undefined>(initialSelection.color);
+  const [selectedSize, setSelectedSize] = useState<number | undefined>(initialSelection.size);
 
   const selectedVariant = variants.find(
     (v) => v.color === selectedColor && Number(v.size) === selectedSize,
