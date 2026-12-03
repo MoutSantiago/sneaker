@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { ReturnProductsDto } from './dto/return-product.dto';
+import { CatalogProduct, ReturnProductsDto } from './dto/return-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
@@ -8,6 +8,16 @@ import { product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { StorageService } from '../storage/storage.service';
+
+/**
+ * Producto con sus variantes visibles y la imagen de cada una
+ * (forma del resultado de `getMany` con el `include`).
+ */
+type ProductWithVariants = product & {
+  product_variant: (product_variant & {
+    image: { width: number | null; height: number | null; object_key: string } | null;
+  })[];
+};
 
 @Injectable()
 export class ProductsService {
@@ -93,6 +103,33 @@ export class ProductsService {
   }
 
   /**
+   * Convierte un producto con sus variantes en el formato que consume la grilla.
+   *
+   * Toma la imagen de la primera variante que tenga una (las variantes llegan
+   * ordenadas por prioridad descendente) y descarta la lista de variantes.
+   *
+   * @param productWithVariants - Producto con sus variantes visibles e imágenes.
+   * @returns Producto con su imagen representativa, o sin imagen si ninguna variante la tiene.
+   */
+  private toCatalogProduct({
+    product_variant: variants,
+    ...rest
+  }: ProductWithVariants): CatalogProduct {
+    const image = variants.find((variant) => variant.image)?.image;
+
+    return {
+      ...rest,
+      image: image
+        ? {
+            width: image.width,
+            height: image.height,
+            url: this.bucket.publicUrl(image.object_key),
+          }
+        : undefined,
+    };
+  }
+
+  /**
    * Busca en la base de datos mediante Prisma.
    *
    * Guarda toda la información de filtrado en una constante where, que luego
@@ -168,6 +205,13 @@ export class ProductsService {
     const [products, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
         where,
+        include: {
+          product_variant: {
+            where: { priority: { gt: 0 } },
+            orderBy: { priority: 'desc' },
+            include: { image: true },
+          },
+        },
         orderBy: {
           [sortBy]: order,
         },
@@ -179,7 +223,7 @@ export class ProductsService {
     ]);
 
     return {
-      data: products,
+      data: products.map((item) => this.toCatalogProduct(item)),
       pagination: {
         total,
         page,

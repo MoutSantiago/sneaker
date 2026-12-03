@@ -36,6 +36,16 @@ const mockPrisma = {
   $transaction: jest.fn(),
 };
 
+/**
+ * Mock de StorageService. Permite controlar la URL pública que se devuelve
+ * para cada imagen sin acceder al bucket real.
+ */
+const mockStorage = {
+  upload: jest.fn(),
+  delete: jest.fn(),
+  publicUrl: jest.fn(),
+};
+
 describe('ProductsService', () => {
   let service: ProductsService;
 
@@ -65,10 +75,7 @@ describe('ProductsService', () => {
       providers: [
         ProductsService,
         { provide: PrismaService, useValue: mockPrisma },
-        {
-          provide: StorageService,
-          useValue: { upload: jest.fn(), delete: jest.fn(), publicUrl: jest.fn() },
-        },
+        { provide: StorageService, useValue: mockStorage },
       ],
     }).compile();
 
@@ -78,8 +85,20 @@ describe('ProductsService', () => {
   describe('getMany', () => {
     const defaultQuery: ProductsQueryDto = {};
 
+    // getMany devuelve cada producto con sus variantes visibles (y la imagen de cada una).
+    const baseProductWithVariants = { ...baseProduct, product_variant: [] };
+
+    // Include que getMany debe enviarle a Prisma para obtener las imágenes.
+    const expectedInclude = {
+      product_variant: {
+        where: { priority: { gt: 0 } },
+        orderBy: { priority: 'desc' },
+        include: { image: true },
+      },
+    };
+
     it('should return products with pagination when no filters are applied', async () => {
-      const products = [baseProduct];
+      const products = [baseProductWithVariants];
       mockPrisma.product.findMany.mockResolvedValue(products);
       mockPrisma.product.count.mockResolvedValue(1);
       mockPrisma.$transaction.mockResolvedValue([products, 1]);
@@ -88,12 +107,14 @@ describe('ProductsService', () => {
 
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith({
         where: {},
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
       });
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: {} });
-      expect(result.data).toEqual(products);
+      // La lista de variantes no se expone: la respuesta trae solo el producto (y su imagen).
+      expect(result.data).toEqual([baseProduct]);
       expect(result.pagination).toEqual({
         total: 1,
         page: 1,
@@ -104,9 +125,9 @@ describe('ProductsService', () => {
 
     it('should filter by brand case-insensitive', async () => {
       const query: ProductsQueryDto = { brand: 'nike' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
@@ -114,6 +135,7 @@ describe('ProductsService', () => {
         where: {
           brand: { name: { contains: 'nike', mode: 'insensitive' } },
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
@@ -122,9 +144,9 @@ describe('ProductsService', () => {
 
     it('should filter by size and color using product_variant.some', async () => {
       const query: ProductsQueryDto = { size: '42', color: 'blanco' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
@@ -137,6 +159,7 @@ describe('ProductsService', () => {
             },
           },
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
@@ -145,9 +168,9 @@ describe('ProductsService', () => {
 
     it('should filter by minPrice and maxPrice', async () => {
       const query: ProductsQueryDto = { minPrice: 50, maxPrice: 200 };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
@@ -155,6 +178,7 @@ describe('ProductsService', () => {
         where: {
           price: { gte: 50, lte: 200 },
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
@@ -163,14 +187,15 @@ describe('ProductsService', () => {
 
     it('should apply sorting by price descending', async () => {
       const query: ProductsQueryDto = { sortBy: 'price', order: 'desc' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith({
         where: {},
+        include: expectedInclude,
         orderBy: { price: 'desc' },
         skip: 0,
         take: 10,
@@ -179,14 +204,15 @@ describe('ProductsService', () => {
 
     it('should apply pagination skip and take correctly', async () => {
       const query: ProductsQueryDto = { page: 2, limit: 5 };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(12);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 12]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 12]);
 
       const result = await service.getMany(query);
 
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith({
         where: {},
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 5,
         take: 5,
@@ -222,6 +248,7 @@ describe('ProductsService', () => {
           },
           price: { gte: 80, lte: 150 },
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 20,
@@ -230,9 +257,9 @@ describe('ProductsService', () => {
 
     it('should filter by type', async () => {
       const query: ProductsQueryDto = { type: 'SHOE' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
@@ -240,6 +267,7 @@ describe('ProductsService', () => {
         where: {
           type: 'SHOE',
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
@@ -251,9 +279,9 @@ describe('ProductsService', () => {
 
     it('should filter by usage case-insensitive via product_use', async () => {
       const query: ProductsQueryDto = { usage: 'running' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
+      mockPrisma.product.findMany.mockResolvedValue([baseProductWithVariants]);
       mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
 
       await service.getMany(query);
 
@@ -267,6 +295,7 @@ describe('ProductsService', () => {
             },
           },
         },
+        include: expectedInclude,
         orderBy: { model: 'asc' },
         skip: 0,
         take: 10,
@@ -282,6 +311,41 @@ describe('ProductsService', () => {
           },
         },
       });
+    });
+
+    it('should expose the image of the highest-priority variant that has one', async () => {
+      mockStorage.publicUrl.mockImplementation((key: string) => `https://cdn.test/${key}`);
+      const withVariants = {
+        ...baseProduct,
+        product_variant: [
+          { id: 1, color: 'black', priority: 5, image: null },
+          {
+            id: 2,
+            color: 'white',
+            priority: 3,
+            image: { object_key: 'products/a.webp', width: 600, height: 400 },
+          },
+        ],
+      };
+      mockPrisma.$transaction.mockResolvedValue([[withVariants], 1]);
+
+      const result = await service.getMany({});
+
+      expect(mockStorage.publicUrl).toHaveBeenCalledWith('products/a.webp');
+      expect(result.data[0].image).toEqual({
+        width: 600,
+        height: 400,
+        url: 'https://cdn.test/products/a.webp',
+      });
+      expect(result.data[0]).not.toHaveProperty('product_variant');
+    });
+
+    it('should return the product without image when no variant has one', async () => {
+      mockPrisma.$transaction.mockResolvedValue([[baseProductWithVariants], 1]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].image).toBeUndefined();
     });
   });
 
