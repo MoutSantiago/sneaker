@@ -81,7 +81,12 @@ export default async function Product({
 
   return (
     <main className='main'>
-      <ProductClient product={product} initialColor={queryColor} initialSize={querySizeNumber} />
+      <ProductClient
+        key={product.id}
+        product={product}
+        initialColor={queryColor}
+        initialSize={querySizeNumber}
+      />
 
       <section className={styles['reviews']}>
         <Title title='Reseñas' />
