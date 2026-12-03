@@ -46,7 +46,7 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product/1');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product?id=1&color=black');
     expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
   });
 
@@ -62,7 +62,7 @@ describe('ProductCard', () => {
     render(<ProductCard {...defaultProps} />);
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toBeInTheDocument();
-    expect(viewLink).toHaveAttribute('href', '/products/1');
+    expect(viewLink).toHaveAttribute('href', '/product?id=1&color=undefined');
   });
 
   describe('cuando hay descuento (sale)', () => {

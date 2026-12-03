@@ -98,4 +98,22 @@ describe('ProductClient', () => {
     render(<ProductClient product={productNoVariants} />);
     expect(screen.getByText('Air Max 90')).toBeInTheDocument();
   });
+
+  it('inicializa con el color de la URL cuando no hay talle especificado', () => {
+    render(<ProductClient product={mockProduct} initialColor="white" />);
+    // La primera variante con color white es la id 3 (talle 42, stock 0)
+    expect(screen.getByText('Stock disponible: 0')).toBeInTheDocument();
+  });
+
+  it('inicializa con el primer talle del color de la URL cuando no hay talle especificado', () => {
+    render(<ProductClient product={mockProduct} initialColor="black" />);
+    // La primera variante con color black es la id 1 (talle 42, stock 5)
+    expect(screen.getByText('Stock disponible: 5')).toBeInTheDocument();
+  });
+
+  it('no se rompe cuando el color de la URL no existe en las variantes', () => {
+    render(<ProductClient product={mockProduct} initialColor="rojo" />);
+    // Debe caer al primer color disponible (black, stock 5)
+    expect(screen.getByText('Stock disponible: 5')).toBeInTheDocument();
+  });
 });

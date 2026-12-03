@@ -28,6 +28,7 @@ export default function VerticalProductCard({
   price,
   image,
   colors,
+  color,
   sale,
   stock,
 }: ProductCardProps) {
@@ -49,7 +50,7 @@ export default function VerticalProductCard({
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
                   <Link
-                    href={`/product/${id}`}
+                    href={`/product?id=${id}&color=${color}`}
                     aria-label={`Color ${color}`}
                     data-testid={`product-card-color-link-${index}`}
                   >
@@ -110,8 +111,8 @@ export default function VerticalProductCard({
         </div>
 
         <div className={`${styles['buttons__row']}`}>
-          <ButtonLink href={`/products/${id}`} text='Ver producto' />
-          <Link className={styles['link--cart']} href={`/product/${id}`}>
+          <ButtonLink href={`/product?id=${id}&color=${color}`} text='Ver producto' />
+          <Link className={styles['link--cart']} href={`/cart`}>
             <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
           </Link>
         </div>

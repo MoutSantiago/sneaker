@@ -60,7 +60,8 @@ async function ProductsSection() {
               : (variant.product.price ?? 9.99)
           }
           image={variant.image ?? undefined}
-          colors={variant.product.colors ?? []}
+          colors={variant.colors ?? []}
+          color={variant.color}
           stock={variant.stock}
         />
       ))}

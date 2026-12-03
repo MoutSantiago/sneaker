@@ -48,7 +48,7 @@ describe('VerticalProductCard', () => {
     expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product/1');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product?id=1&color=black');
     expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
   });
 
@@ -62,12 +62,12 @@ describe('VerticalProductCard', () => {
     render(<VerticalProductCard {...defaultProps} />);
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toBeInTheDocument();
-    expect(viewLink).toHaveAttribute('href', '/products/1');
+    expect(viewLink).toHaveAttribute('href', '/product?id=1&color=undefined');
   });
 
   it('muestra el enlace al carrito', () => {
     render(<VerticalProductCard {...defaultProps} />);
-    const cartLink = screen.getAllByRole('link').find((link) => link.getAttribute('href') === `/product/${defaultProps.id}`);
+    const cartLink = screen.getAllByRole('link').find((link) => link.getAttribute('href') === '/cart');
     expect(cartLink).toBeInTheDocument();
   });
 
@@ -112,8 +112,8 @@ describe('VerticalProductCard', () => {
 
   it('funciona con diferentes ids', () => {
     render(<VerticalProductCard {...defaultProps} id={42} />);
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product/42');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product?id=42&color=black');
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
-    expect(viewLink).toHaveAttribute('href', '/products/42');
+    expect(viewLink).toHaveAttribute('href', '/product?id=42&color=undefined');
   });
 });

@@ -28,6 +28,7 @@ export default function ProductCard({
   price,
   image,
   colors,
+  color,
   sale,
   stock,
 }: ProductCardProps) {
@@ -50,7 +51,7 @@ export default function ProductCard({
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
                   <Link
-                    href={`/product/${id}`}
+                    href={`/product?id=${id}&color=${color}`}
                     aria-label={`Color ${color}`}
                     data-testid={`product-card-color-link-${index}`}
                   >
@@ -119,7 +120,7 @@ export default function ProductCard({
         </div>
 
         <div className='info__link-container' data-testid='product-card-links'>
-          <ButtonLink href={`/products/${id}`} text='Ver producto' />
+          <ButtonLink href={`/product?id=${id}&color=${color}`} text='Ver producto' />
         </div>
       </div>
     </article>

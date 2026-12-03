@@ -15,6 +15,7 @@ export interface ProductCardProps {
     url: string;
   };
   colors: string[];
+  color: string;
   sale?: number;
   stock?: number;
 }

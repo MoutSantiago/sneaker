@@ -46,11 +46,34 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
   useEffect(() => {
     if (variants.length === 0) return;
 
-    const exact = variants.find((v) => v.color === initialColor && Number(v.size) === initialSize);
+    const exact = variants.find(
+      (v) => v.color === initialColor && Number(v.size) === initialSize,
+    );
 
     if (exact) {
       setSelectedColor(initialColor);
       setSelectedSize(initialSize);
+    } else if (initialColor) {
+      // Si hay color inicial pero no hay talle (o no hay coincidencia exacta),
+      // tomar la primera variante con ese color.
+      const byColor = variants.find((v) => v.color === initialColor);
+      if (byColor) {
+        setSelectedColor(initialColor);
+        setSelectedSize(Number(byColor.size));
+      } else {
+        setSelectedColor(variants[0].color);
+        setSelectedSize(Number(variants[0].size));
+      }
+    } else if (initialSize !== undefined) {
+      // Si hay talle inicial pero no hay color, tomar la primera variante con ese talle.
+      const bySize = variants.find((v) => Number(v.size) === initialSize);
+      if (bySize) {
+        setSelectedColor(bySize.color);
+        setSelectedSize(initialSize);
+      } else {
+        setSelectedColor(variants[0].color);
+        setSelectedSize(Number(variants[0].size));
+      }
     } else {
       setSelectedColor(variants[0].color);
       setSelectedSize(Number(variants[0].size));

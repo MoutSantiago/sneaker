@@ -66,6 +66,7 @@ export default async function Product({
           }
           image={variant.image ?? undefined}
           colors={variant.colors ?? []}
+          color={variant.color}
           stock={variant.stock}
         />
       ))
