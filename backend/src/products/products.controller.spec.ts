@@ -44,9 +44,10 @@ describe('ProductsController', () => {
     id: 1,
     product_id: 1,
     size: 42 as unknown as product_variant['size'],
-    color: 'blanco',
+    color: 'white',
     stock: 10,
     priority: 3,
+    image_id: null,
   };
 
   beforeEach(async () => {
@@ -108,8 +109,16 @@ describe('ProductsController', () => {
   describe('getOne', () => {
     it('should call service.getOne with the parsed id and return its result', async () => {
       const expected = {
-        data: [baseProduct],
-        pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
+        id: 1,
+        model: 'Air Max 90',
+        description: 'Zapatilla clásica',
+        price: 120,
+        type: 'SHOE',
+        material: 'cuero',
+        brand: 'Nike',
+        variants: [baseVariant],
+        colors: ['white'],
+        sizes: [42],
       };
       mockService.getOne.mockResolvedValue(expected);
 

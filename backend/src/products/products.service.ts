@@ -4,10 +4,11 @@ import { ReturnProductsDto } from './dto/return-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
-import { product_type } from '../generated/prisma/enums';
+import { color_t, product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { StorageService } from '../storage/storage.service';
+import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 
 @Injectable()
 export class ProductsService {
@@ -62,10 +63,7 @@ export class ProductsService {
       ...(size !== undefined && { size }),
 
       ...(color && {
-        color: {
-          contains: color,
-          mode: 'insensitive',
-        },
+        color: color as color_t,
       }),
     };
   }
@@ -148,10 +146,7 @@ export class ProductsService {
           some: {
             ...(size !== undefined && { size }),
             ...(color && {
-              color: {
-                contains: color,
-                mode: 'insensitive',
-              },
+              color: color as color_t,
             }),
           },
         },
@@ -227,31 +222,62 @@ export class ProductsService {
   }
 
   /**
-   * Busca un unico producto en la base de datos.
+   * Busca un único producto en la base de datos con su marca y sus variantes.
    *
-   * Utiliza un where simple para filtrar por la id del producto.
+   * Trae la marca relacionada y todas las variantes del producto (incluyendo su imagen),
+   * construye los campos del DTO completo y obtiene los colores y talles únicos a partir
+   * de las variantes traídas (sin consulta extra).
    *
    * @param id Id del producto buscado.
    * @throws NotFoundException si el producto no se encuentra en la base de datos.
-   * @returns Producto encontrado.
+   * @returns DTO con los datos completos del producto: id, modelo, descripción, precio,
+   * tipo, material, marca, variantes (con imagen), colores y talles.
    */
-  async getOne(id: number): Promise<ReturnProductsDto> {
-    const product: product | null = await this.prisma.product.findUnique({
+  async getOne(id: number): Promise<ReturnFullPorductDto> {
+    const product = await this.prisma.product.findUnique({
       where: { id },
+      include: {
+        brand: true,
+        product_variant: {
+          include: {
+            image: true,
+          },
+        },
+      },
     });
 
     if (!product) {
       throw new NotFoundException(`Product with id ${id} not found.`);
     }
 
+    const variants = product.product_variant.map((variant) => {
+      const { image, ...rest } = variant;
+      return {
+        ...rest,
+        image: image
+          ? {
+              width: image.width,
+              height: image.height,
+              url: this.bucket.publicUrl(image.object_key),
+            }
+          : undefined,
+      };
+    });
+
+    const colors = [...new Set(variants.map((variant) => variant.color))] as color_t[];
+    const sizes = [...new Set(variants.map((variant) => Number(variant.size)))];
+
     return {
-      data: [product],
-      pagination: {
-        total: 1,
-        page: 0,
-        limit: 1,
-        totalPages: 0,
-      },
+      id: product.id,
+      model: product.model,
+      description: product.description ?? '',
+      price: Number(product.price),
+      type: product.type,
+      material: product.material ?? '',
+      brand: product.brand.name,
+      variants,
+      colors,
+      sizes,
     };
   }
 

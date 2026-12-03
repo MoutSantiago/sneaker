@@ -23,7 +23,7 @@ export default async function Product({
           <section className={styles['info__details']}>
             <h3 className={styles['title']}>Modelo</h3>
             <span className={styles['price']}>$256</span>
-            <p className={styles['description']}>Descriopción</p>
+            <p className={styles['description']}>Descripción</p>
           </section>
 
           <section>
@@ -52,7 +52,7 @@ export default async function Product({
 
           <section className={styles['buttons']}>
             <button>
-              <span className={`icon ${styles['icon--cart']}`}></span>Agregar al acarrito
+              <span className={`icon ${styles['icon--cart']}`}></span>Agregar al carrito
             </button>
             <button>
               <span className={`icon ${styles['icon--favorite']}`}></span>Agregar a favoritos

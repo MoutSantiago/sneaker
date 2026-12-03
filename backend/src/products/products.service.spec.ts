@@ -38,6 +38,7 @@ const mockPrisma = {
 
 describe('ProductsService', () => {
   let service: ProductsService;
+  let module: TestingModule;
 
   const baseProduct: product = {
     id: 1,
@@ -53,15 +54,16 @@ describe('ProductsService', () => {
     id: 1,
     product_id: 1,
     size: { toString: () => '42' } as product_variant['size'],
-    color: 'blanco',
+    color: 'white',
     stock: 10,
     priority: 3,
+    image_id: null,
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
 
-    const module: TestingModule = await Test.createTestingModule({
+    const moduleInstance: TestingModule = await Test.createTestingModule({
       providers: [
         ProductsService,
         { provide: PrismaService, useValue: mockPrisma },
@@ -72,6 +74,7 @@ describe('ProductsService', () => {
       ],
     }).compile();
 
+    module = moduleInstance;
     service = module.get<ProductsService>(ProductsService);
   });
 
@@ -380,15 +383,46 @@ describe('ProductsService', () => {
 
   describe('getOne', () => {
     it('should return the product when found', async () => {
-      mockPrisma.product.findUnique.mockResolvedValue(baseProduct);
+      const productWithRelations = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        product_variant: [
+          { ...baseVariant, image: { id: 1, object_key: 'key1', width: 100, height: 100 } },
+          { ...baseVariant, id: 2, size: { toString: () => '43' } as product_variant['size'], color: 'black', image: null },
+        ],
+      };
+      mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
+      const bucket = module.get<StorageService>(StorageService);
+      jest.spyOn(bucket, 'publicUrl').mockReturnValue('http://bucket/key1');
 
       const result = await service.getOne(1);
 
       expect(mockPrisma.product.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
+        include: {
+          brand: true,
+          product_variant: {
+            include: {
+              image: true,
+            },
+          },
+        },
       });
-      expect(result.data).toEqual([baseProduct]);
-      expect(result.pagination.total).toBe(1);
+      expect(result.id).toBe(1);
+      expect(result.model).toBe('Air Max 90');
+      expect(result.price).toBe(120);
+      expect(result.type).toBe('SHOE');
+      expect(result.material).toBe('cuero');
+      expect(result.brand).toBe('Nike');
+      expect(result.variants).toHaveLength(2);
+      expect(result.variants[0].image).toEqual({
+        width: 100,
+        height: 100,
+        url: 'http://bucket/key1',
+      });
+      expect(result.variants[1].image).toBeUndefined();
+      expect(result.colors).toEqual(expect.arrayContaining(['blanco', 'black']));
+      expect(result.sizes).toEqual(expect.arrayContaining([42, 43]));
     });
 
     it('should throw NotFoundException when product does not exist', async () => {

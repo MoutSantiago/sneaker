@@ -1,6 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
+import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
@@ -58,13 +59,14 @@ export class ProductsController {
   }
 
   /**
-   * Busca un unico producto mediante su id.
+   * Busca un único producto mediante su id.
    *
    * @param id Id del producto buscado.
-   * @returns Producto buscado.
+   * @returns DTO completo del producto encontrado: id, modelo, descripción, precio,
+   * tipo, material, marca, variantes (con imagen), colores y talles.
    */
   @Get(':id')
-  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnProductsDto> {
+  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnFullPorductDto> {
     return await this.service.getOne(id);
   }
 
