@@ -25,6 +25,7 @@ export interface ProductVariant {
   price: number;
   image_id: number | null;
   image: ProductImage | null;
+  colors?: string[];
 }
 
 /**
@@ -49,7 +50,6 @@ export interface Product {
  */
 export interface ReturnVariantsDto {
   data: Array<ProductVariant & { product: Product }>;
-  colors: string[];
   pagination: {
     total: number;
     page: number;

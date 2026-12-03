@@ -49,7 +49,6 @@ export default async function Product({
   const similarProductsData = await getSimilarVariants(product.id, 10);
   const similarProducts: ReturnVariantsDto = similarProductsData ?? {
     data: [],
-    colors: [],
     pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
   };
 
@@ -59,14 +58,14 @@ export default async function Product({
           key={variant.id}
           id={variant.product_id}
           model={variant.product.model}
-          description={variant.product.description ?? 'Descripción'}
+          description={variant.product.description ?? ''}
           price={
             typeof variant.product.price === 'string'
               ? parseFloat(variant.product.price)
-              : (variant.product.price ?? 9.99)
+              : (variant.product.price ?? 0.0)
           }
           image={variant.image ?? undefined}
-          colors={variant.product.colors}
+          colors={variant.colors ?? []}
           stock={variant.stock}
         />
       ))
@@ -78,6 +77,7 @@ export default async function Product({
 
       <section className={styles['reviews']}>
         <Title title='Reseñas' />
+        <button className={styles['reviews__button']}>Crear reseña</button>
         <Review
           name='Axel Sandillú'
           text='Excelente producto, me parecío copado!'

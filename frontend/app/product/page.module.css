@@ -69,6 +69,7 @@
   padding: 4px;
   border: solid 2px var(--border-color);
   border-radius: 12px;
+  cursor: pointer;
 }
 
 .color {
@@ -95,6 +96,14 @@
   border-radius: 0;
   font-size: 0.8rem;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.color__wrapper:hover,
+.size:hover {
+  background-color: #00000005;
+  transform: scale(1.2);
+  transition: transform 0.2s;
 }
 
 .color--selected,
@@ -102,6 +111,13 @@
   color: var(--primary);
   background-color: #00000009;
   border-color: var(--primary);
+  cursor: default;
+}
+
+.color--selected:hover,
+.size--selected:hover {
+  background-color: #00000009;
+  transform: scale(1);
 }
 
 .buttons {
@@ -126,4 +142,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.reviews__button {
+  max-width: 200px;
 }

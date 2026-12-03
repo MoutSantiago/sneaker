@@ -95,4 +95,10 @@ button {
   font-weight: 600;
   color: var(--primary);
   padding: 8px 12px;
+  transition: background-color 0.2s;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0000000f;
 }
