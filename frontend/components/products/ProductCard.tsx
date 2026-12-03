@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ProductCard.module.css';
+import colorStyles from './Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
 import type { ProductCardProps } from '@/types';
@@ -54,7 +55,7 @@ export default function ProductCard({
                     data-testid={`product-card-color-link-${index}`}
                   >
                     <span
-                      className={`${styles['color']} ${styles[colorClass]}`}
+                      className={`${styles['color']} ${colorStyles[colorClass]}`}
                       data-testid={`product-card-color-swatch-${index}`}
                     ></span>
                   </Link>
