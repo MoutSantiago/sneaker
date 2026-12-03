@@ -1,9 +1,9 @@
 import { apiPublic } from '../axios/public';
 
-export async function getVariants() {
+export async function getVariants(limit: number = 12) {
   try {
     const res = await apiPublic.get('/products/variants', {
-      params: { limit: 12 },
+      params: { limit: limit },
     });
     return res.data;
   } catch {

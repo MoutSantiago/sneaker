@@ -59,6 +59,25 @@ export class ProductsController {
   }
 
   /**
+   * Busca variantes de productos similares a uno dado.
+   *
+   * Los productos similares se determinan por compartir atributos como
+   * tipo, marca, categoría, etiquetas, material y uso del producto fuente.
+   * Devuelve máximo una variante por producto, ordenadas por peso ponderado.
+   *
+   * @param id Id del producto fuente.
+   * @param limit Cantidad máxima de variantes a retornar.
+   * @returns Lista de variantes de productos similares.
+   */
+  @Get(':id/similar-variants')
+  async getSimilarVariants(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('limit') limit?: number,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getSimilarVariants(id, limit);
+  }
+
+  /**
    * Busca un único producto mediante su id.
    *
    * @param id Id del producto buscado.

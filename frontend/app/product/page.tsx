@@ -1,8 +1,11 @@
 import ProductClient from './ProductClient';
 import Review from '@/components/Review';
+import Carousel from '@/components/Carousel';
+import VerticalProductCard from '@/components/products/VerticalPorductCard';
+
 import Title from '@/components/Title';
 import styles from './page.module.css';
-import { getFullProduct } from '@/lib/api/products';
+import { getFullProduct, getVariants } from '@/lib/api/products';
 
 /**
  * Página de detalle de un producto.
@@ -28,6 +31,25 @@ export default async function Product({
   const { id, color: queryColor, size: querySize } = await searchParams;
   const querySizeNumber = querySize ? Number(querySize) : undefined;
   const product = await getFullProduct(id);
+  const similarProducts = await getVariants(10);
+  console.log(similarProducts);
+
+  const similarProductsElements = similarProducts.data.map((product: any) => (
+    <VerticalProductCard
+      key={product.id}
+      id={product.id}
+      model={product.product?.model ?? 'Modelo'}
+      description={product.product?.description ?? 'Descripción'}
+      price={
+        typeof product.product?.price === 'string'
+          ? parseFloat(product.product.price)
+          : (product.product?.price ?? 9.99)
+      }
+      image={product.image ?? undefined}
+      colors={product.colors ?? []}
+      stock={product.stock}
+    />
+  ));
 
   return (
     <main className='main'>
@@ -48,6 +70,11 @@ export default async function Product({
           stars={2}
           date={new Date()}
         />
+      </section>
+
+      <section>
+        <Title title='Productos similares' />
+        <Carousel>{similarProductsElements}</Carousel>
       </section>
     </main>
   );

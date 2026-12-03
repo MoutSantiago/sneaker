@@ -25,6 +25,7 @@ const mockService = {
   getManyVariants: jest.fn(),
   getOneVariant: jest.fn(),
   getVariants: jest.fn(),
+  getSimilarVariants: jest.fn(),
 };
 
 describe('ProductsController', () => {
@@ -173,6 +174,21 @@ describe('ProductsController', () => {
       const result = await controller.getVariants(1);
 
       expect(mockService.getVariants).toHaveBeenCalledWith(1);
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getSimilarVariants', () => {
+    it('should call service.getSimilarVariants with the parsed id and limit and return its result', async () => {
+      const expected = {
+        data: [baseVariant],
+        pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
+      };
+      mockService.getSimilarVariants.mockResolvedValue(expected);
+
+      const result = await controller.getSimilarVariants(1, 5);
+
+      expect(mockService.getSimilarVariants).toHaveBeenCalledWith(1, 5);
       expect(result).toEqual(expected);
     });
   });

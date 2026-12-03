@@ -34,7 +34,13 @@ export default function VerticalProductCard({
   return (
     <article className={`${styles['card__container']} card`}>
       <figure className={styles['card__figure']}>
-        <Image className={styles['figure__img']} src={placeholder} alt={model}></Image>
+        <Image
+          className={styles['figure__img']}
+          src={image ? image.url : placeholder}
+          width={image?.width ?? undefined}
+          height={image?.height ?? undefined}
+          alt={model}
+        ></Image>
 
         <fieldset className={styles['card__colors']} data-testid='product-card-colors'>
           <ul className={styles['color__list']}>
