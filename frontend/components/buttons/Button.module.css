@@ -1,0 +1,22 @@
+.button_link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: solid 1px var(--primary);
+  border-radius: 32px;
+  padding: 4px;
+  color: var(--primary);
+  text-decoration: none;
+  margin: 4px;
+  transition: background-color 0.2s;
+}
+
+.button_link:hover {
+  background-color: #0000000f;
+}
+
+.icon--arrow {
+  background-color: var(--primary);
+  -webkit-mask: url('../../public/chevron-right.svg') no-repeat center / contain;
+  mask: url('../../public/chevron-right.svg') no-repeat center / contain;
+}

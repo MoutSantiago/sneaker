@@ -1,0 +1,55 @@
+.card__container {
+  display: flex;
+  flex-direction: column;
+  max-width: 280px;
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform, box-shadow;
+}
+
+.card__container > a {
+  text-decoration: none;
+}
+
+.sale__figure {
+  margin: 0;
+  max-height: 280px;
+  overflow: hidden;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sale__image {
+  width: 100%;
+  max-height: 280px;
+  height: auto;
+  object-fit: contain;
+}
+
+.sale__info {
+  margin: 8px 0;
+}
+
+.sale__title {
+  margin: 0;
+  padding-bottom: 8px;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.sale__percentage {
+  color: var(--green);
+  font-size: 1.2rem;
+  font-weight: 900;
+  margin: 8px 0;
+}
+
+.sale__description {
+  color: var(--foreground-secondary);
+  margin: 8px 0;
+}

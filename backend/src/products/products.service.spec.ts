@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
@@ -11,6 +12,9 @@ jest.mock('../generated/prisma/client', () => ({}));
 jest.mock('../generated/prisma/models', () => ({}));
 jest.mock('../prisma/prisma.service', () => ({
   PrismaService: jest.fn(),
+}));
+jest.mock('../storage/storage.service', () => ({
+  StorageService: jest.fn(),
 }));
 
 import { product, product_variant } from '../generated/prisma/client';
@@ -58,7 +62,14 @@ describe('ProductsService', () => {
     jest.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ProductsService, { provide: PrismaService, useValue: mockPrisma }],
+      providers: [
+        ProductsService,
+        { provide: PrismaService, useValue: mockPrisma },
+        {
+          provide: StorageService,
+          useValue: { upload: jest.fn(), delete: jest.fn(), publicUrl: jest.fn() },
+        },
+      ],
     }).compile();
 
     service = module.get<ProductsService>(ProductsService);
@@ -404,7 +415,7 @@ describe('ProductsService', () => {
           product: {},
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
       expect(result.data).toHaveLength(2);
     });
@@ -424,7 +435,7 @@ describe('ProductsService', () => {
           color: { contains: 'blanco', mode: 'insensitive' },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -441,7 +452,7 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -464,7 +475,7 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true },
+        include: { product: true, image: true },
       });
     });
 
@@ -514,17 +525,27 @@ describe('ProductsService', () => {
   });
 
   describe('getOneVariant', () => {
-    it('should return the variant with its product when found', async () => {
+    it('should return the variant with its product and the product colors when found', async () => {
       const variantWithProduct = { ...baseVariant, product: baseProduct };
       mockPrisma.product_variant.findUnique.mockResolvedValue(variantWithProduct);
+      mockPrisma.product_variant.findMany.mockResolvedValue([
+        { color: 'blanco' },
+        { color: 'negro' },
+      ]);
 
       const result = await service.getOneVariant(1);
 
       expect(mockPrisma.product_variant.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
-        include: { product: true },
+        include: { product: true, image: true },
+      });
+      expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
+        where: { product_id: 1 },
+        select: { color: true },
+        distinct: ['color'],
       });
       expect(result.data).toEqual([variantWithProduct]);
+      expect(result.colors).toEqual(['blanco', 'negro']);
       expect(result.pagination.total).toBe(1);
     });
 
@@ -537,9 +558,12 @@ describe('ProductsService', () => {
   });
 
   describe('getVariants', () => {
-    it('should return all variants of a product with priority > 0', async () => {
-      const variants = [baseVariant, { ...baseVariant, id: 2, priority: 1 }];
-      mockPrisma.product_variant.findMany.mockResolvedValue(variants);
+    it('should return all variants of a product with priority > 0 and its colors', async () => {
+      const variants = [baseVariant, { ...baseVariant, id: 2, priority: 1, color: 'negro' }];
+      const colorRows = [{ color: 'blanco' }, { color: 'negro' }];
+      mockPrisma.product_variant.findMany
+        .mockResolvedValueOnce(variants)
+        .mockResolvedValueOnce(colorRows);
 
       const result = await service.getVariants(1);
 
@@ -548,18 +572,26 @@ describe('ProductsService', () => {
           product_id: 1,
           priority: { gt: 0 },
         },
+        include: { image: true },
+      });
+      expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
+        where: { product_id: 1 },
+        select: { color: true },
+        distinct: ['color'],
       });
       expect(result.data).toEqual(variants);
+      expect(result.colors).toEqual(['blanco', 'negro']);
       expect(result.pagination.total).toBe(2);
       expect(result.pagination.limit).toBe(2);
     });
 
-    it('should return empty array when product has no variants with priority > 0', async () => {
-      mockPrisma.product_variant.findMany.mockResolvedValue([]);
+    it('should return empty array and no colors when product has no variants with priority > 0', async () => {
+      mockPrisma.product_variant.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
 
       const result = await service.getVariants(1);
 
       expect(result.data).toEqual([]);
+      expect(result.colors).toEqual([]);
       expect(result.pagination.total).toBe(0);
     });
   });

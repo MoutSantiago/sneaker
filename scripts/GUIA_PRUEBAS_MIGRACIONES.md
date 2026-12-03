@@ -1,6 +1,6 @@
 # Guía de pruebas — Script de migraciones de base de datos
 
-Esta guía explica, paso a paso, cómo validar que el script de migraciones (`scripts/migrate.js`) cumple los criterios de aceptación de la issue. Está pensada para que otra persona del equipo la ejecute de punta a punta y reporte el resultado antes de abrir el PR.
+Esta guía explica, paso a paso, cómo validar que el script de migraciones (`scripts/migrations/migrate.js`) cumple los criterios de aceptación de la issue. Está pensada para que otra persona del equipo la ejecute de punta a punta y reporte el resultado antes de abrir el PR.
 
 ---
 
@@ -122,7 +122,7 @@ Pegá esto una vez en la terminal (duran mientras no la cierres):
 
 ```powershell
 function Run-Migraciones {
-  node --env-file=.env -e "require('./migrate').main(process.env, process.env.TEST_MIGRATIONS_DIR).then((code) => { process.exitCode = code; })"
+  node --env-file=.env -e "require('./migrations/migrate').main(process.env, process.env.TEST_MIGRATIONS_DIR).then((code) => { process.exitCode = code; })"
   "Código de salida: $LASTEXITCODE"
 }
 
@@ -314,7 +314,7 @@ $env:TEST_MIGRATIONS_DIR = "$env:TEMP\sneaker-migrations-test"
 Se ejecuta el script **sin** `--env-file`, así no encuentra las URLs (funciona si no tenés `DATABASE_URL` ni `MIGRATIONS_DATABASE_URL` definidas en la terminal):
 
 ```powershell
-node migrate.js
+node migrations/migrate.js
 "Código de salida: $LASTEXITCODE"
 ```
 

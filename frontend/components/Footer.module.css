@@ -1,0 +1,87 @@
+.footer {
+  display: flex;
+  background-color: var(--primary);
+  padding: 24px 64px;
+  color: var(--foreground-light);
+  user-select: none;
+}
+
+.footer__section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  padding: 12px 0;
+}
+
+.footer__section:nth-child(2) {
+  gap: 24px;
+  width: 36%;
+  border: solid 1px #ffffff;
+  border-top: none;
+  border-bottom: none;
+}
+
+.footer__list {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+  list-style: none;
+  padding: 0;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.list--icons {
+  flex-direction: row;
+  gap: 16px;
+  flex-grow: 0;
+}
+
+.icon--youtube {
+  -webkit-mask: url('../public/youtube.svg') no-repeat center / contain;
+  mask: url('../public/youtube.svg') no-repeat center / contain;
+}
+
+.icon--facebook {
+  -webkit-mask: url('../public/facebook.svg') no-repeat center / contain;
+  mask: url('../public/facebook.svg') no-repeat center / contain;
+}
+
+.icon--twitter {
+  -webkit-mask: url('../public/x.svg') no-repeat center / contain;
+  mask: url('../public/x.svg') no-repeat center / contain;
+}
+
+.icon--instagram {
+  -webkit-mask: url('../public/instagram.svg') no-repeat center / contain;
+  mask: url('../public/instagram.svg') no-repeat center / contain;
+}
+
+.icon--linkedin {
+  -webkit-mask: url('../public/linkedin.svg') no-repeat center / contain;
+  mask: url('../public/linkedin.svg') no-repeat center / contain;
+}
+
+.title {
+  font-size: 1.22rem;
+}
+
+.copyright {
+  font-size: 0.94rem;
+  font-weight: 400;
+}
+
+.link {
+  color: var(--foreground-light);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.selectable {
+  user-select: text;
+}

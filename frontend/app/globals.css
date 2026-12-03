@@ -1,17 +1,75 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #f6f6f6;
+  --foreground: #252b42;
+  --foreground-secondary: #737373;
+  --foreground-light: #fdf6f6;
+  --primary: #991218;
+  --primary-focus: #b92238;
+  --header-background: #ffffff;
+  --card-background: #ffffff;
+  --card-background-2: #f6f6f6;
+  --green: #23856d;
+  --muted: #bdbdbd;
+  --border-color: #d9d9d9;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+.title {
+  font-size: 2.8rem;
+  font-weight: 900;
+  margin: 0;
+  margin-top: 16px;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  margin: 0;
+  margin-bottom: 16px;
+}
+
+/* ===== Componentes reutilizables: tarjetas ===== */
+.card {
+  box-sizing: border-box;
+  background-color: var(--card-background);
+  border-radius: 14px;
+  box-shadow: 0 0 10px #00000030;
+  padding: 16px;
+  border: solid 1px var(--border-color);
+}
+
+.card--column {
+  flex-direction: column;
+}
+
+.card--lift:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 20px #00000030;
+}
+
+/* ===== Componentes reutilizables: iconos ===== */
+.icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  flex-grow: 0;
+}
+
+.icon--primary {
+  background-color: var(--primary);
+}
+
+.icon--light {
+  background-color: var(--foreground-light);
+}
+
+/* ===== Utilidades de texto ===== */
+.text-secondary {
+  color: var(--foreground-secondary);
 }
