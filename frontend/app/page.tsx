@@ -11,46 +11,8 @@ import { getVariants } from '@/lib/api/products';
 import styles from './page.module.css';
 import title_img from '@/public/home_page_header.png';
 import { getUsages } from '@/lib/api/usages';
-
-interface VariantImage {
-  width: number | null;
-  height: number | null;
-  url: string;
-}
-
-interface VariantProduct {
-  id: number;
-  model: string;
-  description: string | null;
-  price: string | number;
-  type: string;
-  material: string | null;
-  brand_id: number;
-}
-
-interface Variant {
-  id: number;
-  product_id: number;
-  size: string | number;
-  color: string;
-  stock: number;
-  priority: number;
-  image_id: number | null;
-  product: VariantProduct;
-  image: VariantImage | null;
-  colors: string[];
-}
-
-interface VariantResponse {
-  data: Variant[];
-  colors: string[];
-  pagination: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
+import { ProductVariant, ReturnVariantsDto } from '@/types';
+import type { Product } from '@/types';
 
 interface UsageImage {
   width: number | null;
@@ -82,23 +44,23 @@ function UsagesLoading() {
 }
 
 async function ProductsSection() {
-  const { data: variants = [] }: VariantResponse = await getVariants();
+  const { data: variants = [] }: ReturnVariantsDto = await getVariants();
 
   return (
     <section className={styles['products']}>
-      {variants.map((variant: Variant) => (
+      {variants.map((variant: ProductVariant & { product: Product }) => (
         <ProductCard
           key={variant.id}
-          id={variant.id}
-          model={variant.product?.model ?? 'Modelo'}
-          description={variant.product?.description ?? 'Descripción'}
+          id={variant.product_id}
+          model={variant.product.model}
+          description={variant.product.description ?? 'Descripción'}
           price={
-            typeof variant.product?.price === 'string'
+            typeof variant.product.price === 'string'
               ? parseFloat(variant.product.price)
-              : (variant.product?.price ?? 9.99)
+              : (variant.product.price ?? 9.99)
           }
           image={variant.image ?? undefined}
-          colors={variant.colors ?? []}
+          colors={variant.product.colors ?? []}
           stock={variant.stock}
         />
       ))}

@@ -5,52 +5,14 @@ import Image from 'next/image';
 import styles from './page.module.css';
 import colorStyles from '@/components/products/Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
-
-/**
- * Representa una variante de producto con sus datos de imagen y precio.
- */
-type Variant = {
-  /** ID de la variante. */
-  id: number;
-  /** ID del producto al que pertenece. */
-  product_id: number;
-  /** Talle de la variante. */
-  size: number;
-  /** Color de la variante. */
-  color: string;
-  /** Cantidad disponible en stock. */
-  stock: number;
-  /** Prioridad de la variante para ordenado o filtrado. */
-  priority: number;
-  /** Precio de la variante. */
-  price: number;
-  /** Imagen asociada a la variante (puede ser nula). */
-  image?: {
-    width: number | null;
-    height: number | null;
-    url: string;
-  } | null;
-  /** ID de la imagen asociada (puede ser nulo). */
-  image_id: number | null;
-};
+import { Product, ProductVariant } from '@/types';
 
 /**
  * Propiedades del componente ProductClient.
  */
 type ProductClientProps = {
   /** Datos completos del producto obtenidos del servidor. */
-  product: {
-    id: number;
-    model: string;
-    description: string | null;
-    price: number;
-    type: string;
-    material: string | null;
-    brand: { name: string };
-    variants: Variant[];
-    colors: string[];
-    sizes: number[];
-  };
+  product: Product;
   /** Color inicial seleccionado (viene de los query params). Opcional. */
   initialColor?: string;
   /** Talle inicial seleccionado (viene de los query params). Opcional. */

@@ -10,10 +10,11 @@ const mockProduct = {
   price: 120.5,
   type: 'SHOE',
   material: 'Cuero',
+  brand_id: 1,
   brand: { name: 'Nike' },
   variants: [
-    { id: 1, product_id: 1, size: 42, color: 'black', stock: 5, priority: 1, price: 120.5, image: { width: 800, height: 800, url: '/black-42.jpg' }, image_id: 1 },
-    { id: 2, product_id: 1, size: 43, color: 'black', stock: 3, priority: 1, price: 120.5, image: { width: 800, height: 800, url: '/black-43.jpg' }, image_id: 2 },
+    { id: 1, product_id: 1, size: 42, color: 'black', stock: 5, priority: 1, price: 120.5, image: { id: 1, width: 800, height: 800, url: '/black-42.jpg', object_key: 'key1', mime_type: 'image/jpeg', size_bytes: 1000, created_at: '2026-01-01' }, image_id: 1 },
+    { id: 2, product_id: 1, size: 43, color: 'black', stock: 3, priority: 1, price: 120.5, image: { id: 2, width: 800, height: 800, url: '/black-43.jpg', object_key: 'key2', mime_type: 'image/jpeg', size_bytes: 1000, created_at: '2026-01-01' }, image_id: 2 },
     { id: 3, product_id: 1, size: 42, color: 'white', stock: 0, priority: 1, price: 120.5, image: null, image_id: null },
   ],
   colors: ['black', 'white'],

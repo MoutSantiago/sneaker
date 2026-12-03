@@ -5,7 +5,9 @@ import VerticalProductCard from '@/components/products/VerticalPorductCard';
 
 import Title from '@/components/Title';
 import styles from './page.module.css';
-import { getFullProduct, getVariants } from '@/lib/api/products';
+import { getFullProduct, getSimilarVariants } from '@/lib/api/products';
+import { ReturnVariantsDto } from '@/types';
+import type { Product } from '@/types';
 
 /**
  * Página de detalle de un producto.
@@ -30,26 +32,45 @@ export default async function Product({
 }) {
   const { id, color: queryColor, size: querySize } = await searchParams;
   const querySizeNumber = querySize ? Number(querySize) : undefined;
-  const product = await getFullProduct(id);
-  const similarProducts = await getVariants(10);
-  console.log(similarProducts);
+  const productData = await getFullProduct(id);
+  const product: Product = productData ?? {
+    id,
+    model: 'Producto no encontrado',
+    description: null,
+    price: 0,
+    type: 'SHOE',
+    material: null,
+    brand_id: 0,
+    brand: { name: '' },
+    variants: [],
+    colors: [],
+    sizes: [],
+  };
+  const similarProductsData = await getSimilarVariants(product.id, 10);
+  const similarProducts: ReturnVariantsDto = similarProductsData ?? {
+    data: [],
+    colors: [],
+    pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
+  };
 
-  const similarProductsElements = similarProducts.data.map((product: any) => (
-    <VerticalProductCard
-      key={product.id}
-      id={product.id}
-      model={product.product?.model ?? 'Modelo'}
-      description={product.product?.description ?? 'Descripción'}
-      price={
-        typeof product.product?.price === 'string'
-          ? parseFloat(product.product.price)
-          : (product.product?.price ?? 9.99)
-      }
-      image={product.image ?? undefined}
-      colors={product.colors ?? []}
-      stock={product.stock}
-    />
-  ));
+  const similarProductsElements = similarProducts
+    ? similarProducts.data.map((variant) => (
+        <VerticalProductCard
+          key={variant.id}
+          id={variant.product_id}
+          model={variant.product.model}
+          description={variant.product.description ?? 'Descripción'}
+          price={
+            typeof variant.product.price === 'string'
+              ? parseFloat(variant.product.price)
+              : (variant.product.price ?? 9.99)
+          }
+          image={variant.image ?? undefined}
+          colors={variant.product.colors}
+          stock={variant.stock}
+        />
+      ))
+    : undefined;
 
   return (
     <main className='main'>
