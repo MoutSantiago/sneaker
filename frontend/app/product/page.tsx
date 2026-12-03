@@ -1,65 +1,37 @@
-import VerticalProductCard from '@/components/products/VerticalPorductCard';
-import Image from 'next/image';
+import ProductClient from './ProductClient';
 import Review from '@/components/Review';
-import styles from './page.module.css';
-import colorStyles from '@/components/products/Colors.module.css';
 import Title from '@/components/Title';
-import placeholder from '@/public/placeholder.webp';
+import styles from './page.module.css';
+import { getFullProduct } from '@/lib/api/products';
 
+/**
+ * Página de detalle de un producto.
+ *
+ * Es un Server Component que obtiene la información completa del producto
+ * mediante la API (`getFullProduct`), determina la variante inicial en base
+ * a los query params `color` y `size`, y la pasa al componente cliente
+ * `ProductClient` para manejar la selección interactiva de color y talle.
+ * Renderiza también la sección de reseñas debajo del producto, ambos dentro
+ * de un mismo `<main>`.
+ *
+ * @param searchParams - Parámetros de consulta de la URL. Contiene:
+ *   - `id`: ID del producto a mostrar.
+ *   - `color` (opcional): Color de la variante seleccionada inicialmente.
+ *   - `size` (opcional): Talle de la variante seleccionada inicialmente.
+ * @returns El JSX de la página del producto.
+ */
 export default async function Product({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: number; color?: string; size?: number }>;
+  searchParams: Promise<{ id: number; color?: string; size?: number }>;
 }) {
-  const { id, color, size } = await searchParams;
+  const { id, color: queryColor, size: querySize } = await searchParams;
+  const querySizeNumber = querySize ? Number(querySize) : undefined;
+  const product = await getFullProduct(id);
 
   return (
     <main className='main'>
-      <section className={styles['product']}>
-        <picture className={styles['product__picture']}>
-          <Image className={styles['product__image']} src={placeholder} alt={'hola'}></Image>
-        </picture>
-        <div className={styles['product__info']}>
-          <section className={styles['info__details']}>
-            <h3 className={styles['title']}>Modelo</h3>
-            <span className={styles['price']}>$256</span>
-            <p className={styles['description']}>Descripción</p>
-          </section>
-
-          <section>
-            <h4 className={styles['subtitle']}>Color:</h4>
-            <div className={styles['colors']}>
-              <div className={styles['color__wrapper']}>
-                <span className={`${styles.color} ${colorStyles['color--red']}`}></span>
-              </div>
-              <div className={styles['color__wrapper']}>
-                <span className={`${styles.color} ${colorStyles['color--green']}`}></span>
-              </div>
-              <div className={`${styles['color__wrapper']} ${styles['color--selected']}`}>
-                <span className={`${styles.color} ${colorStyles['color--gray']}`}></span>
-              </div>
-            </div>
-          </section>
-
-          <section>
-            <h4 className={styles['subtitle']}>Talle:</h4>
-            <div className={styles['sizes']}>
-              <button className={`${styles['size']} ${styles['size--selected']}`}>36</button>
-              <button className={styles['size']}>36</button>
-              <button className={styles['size']}>36</button>
-            </div>
-          </section>
-
-          <section className={styles['buttons']}>
-            <button>
-              <span className={`icon ${styles['icon--cart']}`}></span>Agregar al carrito
-            </button>
-            <button>
-              <span className={`icon ${styles['icon--favorite']}`}></span>Agregar a favoritos
-            </button>
-          </section>
-        </div>
-      </section>
+      <ProductClient product={product} initialColor={queryColor} initialSize={querySizeNumber} />
 
       <section className={styles['reviews']}>
         <Title title='Reseñas' />

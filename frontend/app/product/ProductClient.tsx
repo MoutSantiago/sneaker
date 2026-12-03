@@ -1,0 +1,229 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import styles from './page.module.css';
+import colorStyles from '@/components/products/Colors.module.css';
+import placeholder from '@/public/placeholder.webp';
+
+/**
+ * Representa una variante de producto con sus datos de imagen y precio.
+ */
+type Variant = {
+  /** ID de la variante. */
+  id: number;
+  /** ID del producto al que pertenece. */
+  product_id: number;
+  /** Talle de la variante. */
+  size: number;
+  /** Color de la variante. */
+  color: string;
+  /** Cantidad disponible en stock. */
+  stock: number;
+  /** Prioridad de la variante para ordenado o filtrado. */
+  priority: number;
+  /** Precio de la variante. */
+  price: number;
+  /** Imagen asociada a la variante (puede ser nula). */
+  image?: {
+    width: number | null;
+    height: number | null;
+    url: string;
+  } | null;
+  /** ID de la imagen asociada (puede ser nulo). */
+  image_id: number | null;
+};
+
+/**
+ * Propiedades del componente ProductClient.
+ */
+type ProductClientProps = {
+  /** Datos completos del producto obtenidos del servidor. */
+  product: {
+    id: number;
+    model: string;
+    description: string | null;
+    price: number;
+    type: string;
+    material: string | null;
+    brand: { name: string };
+    variants: Variant[];
+    colors: string[];
+    sizes: number[];
+  };
+  /** Color inicial seleccionado (viene de los query params). Opcional. */
+  initialColor?: string;
+  /** Talle inicial seleccionado (viene de los query params). Opcional. */
+  initialSize?: number;
+};
+
+/**
+ * Componente cliente del detalle de producto.
+ *
+ * Maneja con `useState` la selección interactiva de color y talle. Al
+ * inicializarse, si los query params no coinciden con ninguna variante se
+ * usa la primera disponible. Al cambiar de color o talle, intenta mantener
+ * el otro valor si existe una variante que coincida con ambos; de lo
+ * contrario, toma la primera variante del nuevo valor y ajusta el otro
+ * campo en consecuencia.
+ *
+ * @param product - Datos completos del producto.
+ * @param initialColor - Color inicial seleccionado (opcional).
+ * @param initialSize - Talle inicial seleccionado (opcional).
+ * @returns El JSX de la sección del producto con sus variantes, colores y talles.
+ */
+export default function ProductClient({ product, initialColor, initialSize }: ProductClientProps) {
+  const variants = product.variants;
+  const [selectedColor, setSelectedColor] = useState<string | undefined>(initialColor);
+  const [selectedSize, setSelectedSize] = useState<number | undefined>(initialSize);
+
+  /**
+   * Inicializa la selección al montar el componente.
+   * Si los query params no coinciden con ninguna variante, se usa la primera disponible.
+   */
+  useEffect(() => {
+    if (variants.length === 0) return;
+
+    const exact = variants.find((v) => v.color === initialColor && Number(v.size) === initialSize);
+
+    if (exact) {
+      setSelectedColor(initialColor);
+      setSelectedSize(initialSize);
+    } else {
+      setSelectedColor(variants[0].color);
+      setSelectedSize(Number(variants[0].size));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [variants, initialColor, initialSize]);
+
+  const selectedVariant = variants.find(
+    (v) => v.color === selectedColor && Number(v.size) === selectedSize,
+  );
+
+  /**
+   * Selecciona un color.
+   *
+   * Si hay varias variantes con ese color, intenta mantener el talle
+   * actualmente seleccionado. Si no existe ninguna variante con ese color
+   * y talle, toma la primera variante de ese color y actualiza el talle
+   * al que tiene.
+   *
+   * @param color - Color a seleccionar.
+   */
+  const handleSelectColor = (color: string) => {
+    const byColor = variants.filter((v) => v.color === color);
+    if (byColor.length === 0) return;
+
+    const withCurrentSize = byColor.find((v) => Number(v.size) === selectedSize);
+    const chosen = withCurrentSize ?? byColor[0];
+
+    setSelectedColor(color);
+    setSelectedSize(Number(chosen.size));
+  };
+
+  /**
+   * Selecciona un talle.
+   *
+   * Si hay varias variantes con ese talle, intenta mantener el color
+   * actualmente seleccionado. Si no existe ninguna variante con ese talle
+   * y color, toma la primera variante de ese talle y actualiza el color
+   * al que tiene.
+   *
+   * @param size - Talle a seleccionar.
+   */
+  const handleSelectSize = (size: number) => {
+    const bySize = variants.filter((v) => Number(v.size) === size);
+    if (bySize.length === 0) return;
+
+    const withCurrentColor = bySize.find((v) => v.color === selectedColor);
+    const chosen = withCurrentColor ?? bySize[0];
+
+    setSelectedSize(size);
+    setSelectedColor(chosen.color);
+  };
+
+  /**
+   * Precio de la variante seleccionada, o del producto si no hay variante seleccionada.
+   */
+  const variantPrice = selectedVariant?.price
+    ? Number(selectedVariant.price).toFixed(2)
+    : Number(product.price).toFixed(2);
+
+  return (
+    <section className={styles['product']}>
+      <picture className={styles['product__picture']}>
+        <Image
+          className={styles['product__image']}
+          src={selectedVariant?.image?.url ?? placeholder ?? '/placeholder.webp'}
+          alt={product.model}
+          width={selectedVariant?.image?.width ?? undefined}
+          height={selectedVariant?.image?.height ?? undefined}
+          priority
+        />
+      </picture>
+      <div className={styles['product__info']}>
+        <section className={styles['info__details']}>
+          <h3 className={styles['title']}>{product.model}</h3>
+          <span className={styles['price']}>${variantPrice}</span>
+          <p className={styles['description']}>{product.description}</p>
+          {selectedVariant && (
+            <p className={styles['stock']}>Stock disponible: {selectedVariant.stock}</p>
+          )}
+        </section>
+
+        <section>
+          <h4 className={styles['subtitle']}>Color:</h4>
+          <div className={styles['colors']}>
+            {product.colors.map((color) => (
+              <div
+                key={color}
+                onClick={() => handleSelectColor(color)}
+                className={
+                  selectedColor === color
+                    ? `${styles['color__wrapper']} ${styles['color--selected']}`
+                    : styles['color__wrapper']
+                }
+              >
+                <span
+                  className={`${styles.color} ${
+                    colorStyles[`color--${color}` as keyof typeof colorStyles]
+                  }`}
+                ></span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h4 className={styles['subtitle']}>Talle:</h4>
+          <div className={styles['sizes']}>
+            {product.sizes.map((size) => (
+              <button
+                key={size}
+                onClick={() => handleSelectSize(size)}
+                className={
+                  selectedSize === size
+                    ? `${styles['size']} ${styles['size--selected']}`
+                    : styles['size']
+                }
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles['buttons']}>
+          <button>
+            <span className={`icon ${styles['icon--cart']}`}></span>
+            Agregar al carrito
+          </button>
+          <button>
+            <span className={`icon ${styles['icon--favorite']}`}></span>
+            Agregar a favoritos
+          </button>
+        </section>
+      </div>
+    </section>
+  );
+}

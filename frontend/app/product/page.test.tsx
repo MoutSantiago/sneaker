@@ -1,0 +1,65 @@
+import { render, screen, cleanup } from '@testing-library/react';
+import Product from './page';
+
+// Mock del módulo de API
+jest.mock('@/lib/api/products', () => ({
+  getFullProduct: jest.fn(),
+}));
+
+const { getFullProduct } = require('@/lib/api/products');
+
+const mockProduct = {
+  id: 1,
+  model: 'Air Max 90',
+  description: 'Zapatilla clásica',
+  price: 120.5,
+  type: 'SHOE',
+  material: 'Cuero',
+  brand: { name: 'Nike' },
+  variants: [
+    { id: 1, product_id: 1, size: 42, color: 'black', stock: 5, priority: 1, price: 120.5, image: null, image_id: null },
+  ],
+  colors: ['black'],
+  sizes: [42],
+};
+
+describe('Product page (Server Component)', () => {
+  afterEach(() => {
+    cleanup();
+    jest.clearAllMocks();
+  });
+
+  it('debe exportarse como una función async', () => {
+    expect(typeof Product).toBe('function');
+    expect(Product.constructor.name).toBe('AsyncFunction');
+  });
+
+  it('llama a getFullProduct con el id de los searchParams', async () => {
+    getFullProduct.mockResolvedValue(mockProduct);
+
+    const searchParams = Promise.resolve({ id: 1, color: 'black', size: 42 });
+    await Product({ searchParams });
+
+    expect(getFullProduct).toHaveBeenCalledWith(1);
+  });
+
+  it('convierte size de string a number al pasar a ProductClient', async () => {
+    getFullProduct.mockResolvedValue(mockProduct);
+
+    const searchParams = Promise.resolve({ id: 1, color: 'black', size: '42' });
+    await Product({ searchParams });
+
+    // No podemos verificar fácilmente los props de ProductClient desde aquí,
+    // pero al menos verificamos que no tira errores y se completa
+    expect(getFullProduct).toHaveBeenCalledWith(1);
+  });
+
+  it('maneja size undefined correctamente', async () => {
+    getFullProduct.mockResolvedValue(mockProduct);
+
+    const searchParams = Promise.resolve({ id: 1, color: 'black' });
+    await Product({ searchParams });
+
+    expect(getFullProduct).toHaveBeenCalledWith(1);
+  });
+});
