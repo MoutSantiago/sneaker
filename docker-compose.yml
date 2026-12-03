@@ -8,7 +8,7 @@ services:
     environment:
       PORT: 3000
       NODE_ENV: production
-      DATABASE_URL: 'postgresql://sneaker:sneaker@localhost:5433/sneaker?schema=public'
+      DATABASE_URL: 'postgresql://sneaker:sneaker@host.docker.internal:5433/sneaker?schema=public'
     ports:
       - '3000:3000'
     restart: unless-stopped
