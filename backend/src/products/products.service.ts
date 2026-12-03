@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CatalogProduct, ReturnProductsDto } from './dto/return-product.dto';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
@@ -130,69 +131,46 @@ export class ProductsService {
   }
 
   /**
-   * Busca en la base de datos mediante Prisma.
+   * Genera el filtro de productos del catálogo en base a las queries.
    *
-   * Guarda toda la información de filtrado en una constante where, que luego
-   * es usada para hacer la consulta a la base de datos.
-   * Por ultimo genera una estructura de retorno con la lista de los productos
-   * y con la información de paginación.
+   * Marca, tipo, uso, categoría y color aceptan varios valores: el producto pasa
+   * si coincide EXACTAMENTE con alguno de ellos. El color y el rango de talle se
+   * evalúan sobre la misma variante. Una lista vacía o ausente no filtra.
    *
-   * @param query Queries de filtrado.
-   * @returns Lista con los productos encontrados.
+   * @param query Queries de filtrado del catálogo.
+   * @returns Filtro de Prisma para la tabla de productos.
    */
-  async getMany(query: ProductsQueryDto): Promise<ReturnProductsDto> {
-    const {
-      brand,
-      size,
-      color,
-      minPrice,
-      maxPrice,
-      type,
-      usage,
-      sortBy = 'model',
-      order = 'asc',
-      page = 1,
-      limit = 10,
-    } = query;
+  private buildCatalogFilter(query: CatalogQueryDto): productWhereInput {
+    const { brand, type, usage, category, color, minSize, maxSize, minPrice, maxPrice } = query;
+    const hasSize = minSize !== undefined || maxSize !== undefined;
+    const hasColor = color !== undefined && color.length > 0;
 
-    const where: productWhereInput = {
-      ...(brand && {
-        brand: {
-          name: {
-            contains: brand,
-            mode: 'insensitive',
-          },
-        },
-      }),
+    return {
+      ...(brand?.length ? { brand: { name: { in: brand } } } : {}),
 
-      ...(type && { type: type as product_type }),
+      ...(type?.length ? { type: { in: type } } : {}),
 
-      ...(usage && {
-        product_use: {
-          some: {
-            usage: {
-              name: {
-                contains: usage,
-                mode: 'insensitive',
+      ...(usage?.length ? { product_use: { some: { usage: { name: { in: usage } } } } } : {}),
+
+      ...(category?.length
+        ? { has_category: { some: { category: { name: { in: category } } } } }
+        : {}),
+
+      ...(hasSize || hasColor
+        ? {
+            product_variant: {
+              some: {
+                ...(hasSize && {
+                  size: {
+                    ...(minSize !== undefined && { gte: minSize }),
+                    ...(maxSize !== undefined && { lte: maxSize }),
+                  },
+                }),
+                ...(hasColor && { color: { in: color } }),
               },
             },
-          },
-        },
-      }),
-
-      ...((size !== undefined || color !== undefined) && {
-        product_variant: {
-          some: {
-            ...(size !== undefined && { size }),
-            ...(color && {
-              color: {
-                contains: color,
-                mode: 'insensitive',
-              },
-            }),
-          },
-        },
-      }),
+          }
+        : {}),
 
       ...((minPrice !== undefined || maxPrice !== undefined) && {
         price: {
@@ -201,6 +179,22 @@ export class ProductsService {
         },
       }),
     };
+  }
+
+  /**
+   * Busca en la base de datos mediante Prisma.
+   *
+   * Arma el filtro con buildCatalogFilter y lo usa para consultar los productos
+   * y contar el total. Por ultimo genera una estructura de retorno con la lista
+   * de los productos (con su imagen) y con la información de paginación.
+   *
+   * @param query Queries de filtrado del catálogo.
+   * @returns Lista con los productos encontrados.
+   */
+  async getMany(query: CatalogQueryDto): Promise<ReturnProductsDto> {
+    const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
+
+    const where = this.buildCatalogFilter(query);
 
     const [products, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({

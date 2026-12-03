@@ -4,6 +4,7 @@ import { ReturnProductsDto } from './dto/return-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 
 /**
  * Controlador de las rutas del CRUD de productos.
@@ -19,7 +20,7 @@ export class ProductsController {
    * @returns Lista de productos.
    */
   @Get()
-  async getMany(@Query() query: ProductsQueryDto): Promise<ReturnProductsDto> {
+  async getMany(@Query() query: CatalogQueryDto): Promise<ReturnProductsDto> {
     return await this.service.getMany(query);
   }
 

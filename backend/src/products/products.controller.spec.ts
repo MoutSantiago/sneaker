@@ -3,6 +3,7 @@ import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 
 // Mock de los módulos generados de Prisma para evitar cargar el cliente real
 // (usa imports .js con moduleFormat cjs que Jest no resuelve en este entorno).
@@ -62,7 +63,7 @@ describe('ProductsController', () => {
 
   describe('getMany', () => {
     it('should call service.getMany with the query and return its result', async () => {
-      const query: ProductsQueryDto = { brand: 'nike', page: 1, limit: 10 };
+      const query: CatalogQueryDto = { brand: ['nike'], page: 1, limit: 10 };
       const expected = {
         data: [baseProduct],
         pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
