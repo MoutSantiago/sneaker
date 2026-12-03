@@ -6,6 +6,21 @@ import Link from 'next/link';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
 
+/**
+ * Componente VerticalProductCard que muestra una tarjeta de producto en disposición vertical con imagen, colores, precio y acciones.
+ *
+ * @component
+ * @param {ProductCardProps} props - Props de la tarjeta de producto
+ * @param {number} props.id - Identificador único del producto
+ * @param {string} props.model - Nombre del modelo del producto
+ * @param {string} props.description - Descripción del producto
+ * @param {number} props.price - Precio del producto en dólares
+ * @param {string} props.image - URL de la imagen del producto (actualmente no se usa, usa import estático)
+ * @param {string[]} props.colors - Opciones de color disponibles
+ * @param {number} [props.sale] - Porcentaje de descuento opcional
+ * @param {number} [props.stock] - Cantidad de stock opcional
+ * @returns {JSX.Element} Artículo de la tarjeta de producto con figura, colores, precio y enlaces de acción
+ */
 export default function VerticalProductCard({
   id,
   model,

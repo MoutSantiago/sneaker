@@ -1,7 +1,8 @@
 .review {
   box-sizing: border-box;
   width: 100%;
-  padding: 16px 32px;
+  padding-bottom: 16px;
+  border-bottom: solid 2px var(--border-color);
 }
 
 .review__stars {

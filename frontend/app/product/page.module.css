@@ -1,0 +1,129 @@
+.product {
+  display: flex;
+  padding-bottom: 16px;
+  border-bottom: solid 2px var(--border-color);
+}
+
+.product__picture {
+  flex-grow: 1;
+  border: solid 1px var(--border-color);
+  border-radius: 7px;
+  padding: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 20px #00000020;
+}
+
+.product__image {
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+
+.product__info {
+  box-sizing: border-box;
+  width: 100%;
+  flex-grow: 1;
+  padding: 16px 0 16px 16px;
+}
+
+.info__details {
+  padding-bottom: 16px;
+  border-bottom: solid 2px var(--border-color);
+}
+
+.title {
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 500;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin: 4px 0;
+}
+
+.price {
+  font-size: 1.4rem;
+  color: var(--green);
+  font-weight: 800;
+}
+
+.description {
+  color: var(--foreground-secondary);
+}
+
+.colors {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: solid 2px var(--border-color);
+}
+
+.color__wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1/1;
+  padding: 4px;
+  border: solid 2px var(--border-color);
+  border-radius: 12px;
+}
+
+.color {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: solid 2px var(--border-color);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sizes {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 32px;
+}
+
+.size {
+  background-color: transparent;
+  padding: 6px 20px;
+  border: solid 2px var(--border-color);
+  border-radius: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.color--selected,
+.size--selected {
+  color: var(--primary);
+  background-color: #00000009;
+  border-color: var(--primary);
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.icon--cart {
+  background-color: var(--primary);
+  -webkit-mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
+  mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
+}
+
+.icon--favorite {
+  background-color: var(--primary);
+  -webkit-mask: url('../../public/heart.svg') no-repeat center / contain;
+  mask: url('../../public/heart.svg') no-repeat center / contain;
+}
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

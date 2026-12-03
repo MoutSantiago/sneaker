@@ -1,6 +1,18 @@
 import { ReviewProps } from '@/types';
 import styles from './Review.module.css';
 
+/**
+ * Componente Review que muestra una reseña de producto con calificación por estrellas, fecha, usuario y texto.
+ *
+ * @component
+ * @param {ReviewProps} props - Props de la reseña
+ * @param {string} props.name - Nombre del usuario que escribió la reseña
+ * @param {string} props.text - Texto de la reseña
+ * @param {Date} props.date - Fecha de la reseña
+ * @param {number} props.stars - Calificación en estrellas (1 a 5)
+ * @returns {JSX.Element} Artículo de reseña con estrellas, fecha, nombre de usuario y texto
+ */
+
 function dateToString(date: Date) {
   const yyyy = date.getFullYear();
   const dd = String(date.getDate()).padStart(2, '0');
