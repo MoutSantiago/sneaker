@@ -1,38 +1,16 @@
 services:
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: sneaker
-      POSTGRES_PASSWORD: sneaker
-      POSTGRES_DB: sneaker
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sneaker -d sneaker"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    restart: unless-stopped
-    networks:
-      - sneaker-prod
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     env_file:
-      - ./backend/.env.production
+      - ./backend/.env
     environment:
       PORT: 3000
-      DATABASE_URL: "postgresql://sneaker:sneaker@db:5432/sneaker?schema=public"
       NODE_ENV: production
+      DATABASE_URL: 'postgresql://sneaker:sneaker@localhost:5433/sneaker?schema=public'
     ports:
-      - "3000:3000"
-    depends_on:
-      db:
-        condition: service_healthy
+      - '3000:3000'
     restart: unless-stopped
     networks:
       - sneaker-prod
@@ -42,13 +20,13 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     env_file:
-      - ./frontend/.env.production
+      - ./frontend/.env
     environment:
       NEXT_PUBLIC_API_URL: http://localhost:3000
       HOSTNAME: 0.0.0.0
       NODE_ENV: production
     ports:
-      - "3001:3000"
+      - '3001:3000'
     depends_on:
       - backend
     restart: unless-stopped
@@ -58,6 +36,3 @@ services:
 networks:
   sneaker-prod:
     driver: bridge
-
-volumes:
-  postgres_data:
