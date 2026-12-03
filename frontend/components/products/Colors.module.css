@@ -30,7 +30,7 @@
   background: linear-gradient(to right, #8b4513 50%, #d2b48c 50%);
 }
 
-.color--navy-blue {
+.color--navy_blue {
   background: linear-gradient(to right, #000080 50%, #4169e1 50%);
 }
 
@@ -38,7 +38,7 @@
   background: linear-gradient(to right, #800020 50%, #c04050 50%);
 }
 
-.color--olive-green {
+.color--olive_green {
   background: linear-gradient(to right, #556b2f 50%, #808000 50%);
 }
 
@@ -46,7 +46,7 @@
   background: linear-gradient(to right, #0000ff 50%, #6495ed 50%);
 }
 
-.color--light-blue {
+.color--light_blue {
   background: linear-gradient(to right, #87ceeb 50%, #add8e6 50%);
 }
 
@@ -70,7 +70,7 @@
   background: linear-gradient(to right, #fffdd0 50%, #ffffe0 50%);
 }
 
-.color--off-white {
+.color--off_white {
   background: linear-gradient(to right, #f8f8ff 50%, #f5f5f5 50%);
 }
 
