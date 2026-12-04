@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import type { CatalogQuery, CatalogResponse } from './catalog';
 
 /**
  * Props del componente ProductCard.
@@ -85,4 +86,15 @@ export interface CarouselProps {
 export interface ButtonLinkProps {
   href: string;
   text: string;
+}
+
+/**
+ * Props del componente ProductGrid.
+ * @interface ProductGridProps
+ */
+export interface ProductGridProps {
+  /** Primera página de productos, ya cargada en el servidor. */
+  initial: CatalogResponse;
+  /** Filtros y orden que se aplican al pedir más páginas. */
+  query: CatalogQuery;
 }

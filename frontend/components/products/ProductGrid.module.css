@@ -1,0 +1,46 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.empty {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--foreground-secondary);
+}
+
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 32px 0;
+}
+
+.more__button {
+  min-width: 225px;
+  padding: 18px 32px;
+  border: solid 1px var(--primary);
+  border-radius: 32px;
+  background-color: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.more__button:hover:not(:disabled) {
+  background-color: #0000000f;
+}
+
+.more__button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.more__error {
+  margin: 0;
+  color: var(--primary);
+}
