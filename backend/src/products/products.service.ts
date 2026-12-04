@@ -231,13 +231,16 @@ export class ProductsService {
    * @param id Id del producto buscado.
    * @throws NotFoundException si el producto no se encuentra en la base de datos.
    * @returns DTO con los datos completos del producto: id, modelo, descripción, precio,
-   * tipo, material, marca, variantes (con imagen), colores y talles.
+   * tipo, material, marca, uso, variantes (con imagen), colores y talles.
    */
   async getOne(id: number): Promise<ReturnFullPorductDto> {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
         brand: true,
+        has_category: { include: { category: true } },
+        has_tag: { include: { tag: true } },
+        product_use: { include: { usage: true } },
         product_variant: {
           include: {
             image: true,
@@ -275,9 +278,12 @@ export class ProductsService {
       type: product.type,
       material: product.material ?? '',
       brand: product.brand.name,
+      usages: product.product_use.map((pu) => pu.usage.name),
       variants,
       colors,
       sizes,
+      tags: product.has_tag.map((ht) => ht.tag.name),
+      categories: product.has_category.map((hc) => hc.category.name),
     };
   }
 

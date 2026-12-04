@@ -123,6 +123,29 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
     ? Number(selectedVariant.price).toFixed(2)
     : Number(product.price).toFixed(2);
 
+  const typeParser = (type: string) => {
+    switch (type) {
+      case 'SHOE':
+        return 'zapatillas';
+      case 'SHOELACE':
+        return 'cordón';
+      case 'INSOLE':
+        return 'plantilla';
+      case 'SOCK':
+        return 'medias';
+    }
+  };
+
+  /**
+   * Tags del producto: una con el usage y el resto con las tags y categories.
+   */
+  const productTags = [
+    ...(product.type ? [typeParser(product.type)] : []),
+    ...(product.usages ?? []),
+    ...(product.tags ?? []),
+    ...(product.categories ?? []),
+  ];
+
   return (
     <section className={styles['product']}>
       <picture className={styles['product__picture']}>
@@ -139,17 +162,16 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
         <section className={styles['info__details']}>
           <h3 className={styles['title']}>{product.model}</h3>
           <div className={styles['tags']}>
-            <span className='tag'>Zapatillas</span>
-            <span className='tag'>Basquet</span>
-            <span className='tag'>Livianas</span>
-            <span className='tag'>Duraderas</span>
-            <span className='tag'>Goma</span>
-            <span className='tag'>Epicas</span>
+            {productTags.map((tag, index) => (
+              <span key={index} className='tag'>
+                {tag}
+              </span>
+            ))}
           </div>
           <p className={styles['description']}>{product.description}</p>
           <div className={styles['other__details']}>
-            <p>Marca: Nike</p>
-            <p>Material: Lana</p>
+            <p>Marca: {`${product.brand}`}</p>
+            <p>Material: {product.material}</p>
             {selectedVariant && <p>Stock disponible: {selectedVariant.stock}</p>}
           </div>
           <span className={styles['price']}>${variantPrice}</span>

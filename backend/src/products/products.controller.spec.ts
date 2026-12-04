@@ -163,17 +163,17 @@ describe('ProductsController', () => {
   });
 
   describe('getVariants', () => {
-    it('should call service.getVariants with the parsed id and return its result', async () => {
+    it('should call service.getOneVariant with the parsed id and return its result', async () => {
       const variants = [baseVariant];
       const expected = {
         data: variants,
         pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
       };
-      mockService.getVariants.mockResolvedValue(expected);
+      mockService.getOneVariant.mockResolvedValue(expected);
 
       const result = await controller.getVariants(1);
 
-      expect(mockService.getVariants).toHaveBeenCalledWith(1);
+      expect(mockService.getOneVariant).toHaveBeenCalledWith(1);
       expect(result).toEqual(expected);
     });
   });

@@ -43,6 +43,9 @@ export interface Product {
   variants: ProductVariant[];
   colors: string[];
   sizes: number[];
+  usages?: string[];
+  tags?: string[];
+  categories?: string[];
 }
 
 /**

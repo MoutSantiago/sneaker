@@ -46,6 +46,10 @@ export class ReturnFullPorductDto {
 
   @IsArray()
   @IsNotEmpty()
+  usages: string[];
+
+  @IsArray()
+  @IsNotEmpty()
   variants: Variant[];
 
   @IsArray()
@@ -55,4 +59,10 @@ export class ReturnFullPorductDto {
   @IsArray()
   @IsNotEmpty()
   sizes: number[];
+
+  @IsArray()
+  tags: string[];
+
+  @IsArray()
+  categories: string[];
 }

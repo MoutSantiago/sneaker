@@ -136,7 +136,7 @@ describe('ProductsService', () => {
           product_variant: {
             some: {
               size: '42',
-              color: { contains: 'white', mode: 'insensitive' },
+              color: { equals: 'white' },
             },
           },
         },
@@ -220,7 +220,7 @@ describe('ProductsService', () => {
           product_variant: {
             some: {
               size: '41',
-              color: { contains: 'black', mode: 'insensitive' },
+              color: { equals: 'black' },
             },
           },
           price: { gte: 80, lte: 150 },
@@ -382,10 +382,16 @@ describe('ProductsService', () => {
   });
 
   describe('getOne', () => {
-    it('should return the product when found', async () => {
+    it('should return the product with its usage when found', async () => {
       const productWithRelations = {
         ...baseProduct,
         brand: { id: 1, name: 'Nike' },
+        has_category: [{ category: { id: 10, name: 'Deportes' } }],
+        has_tag: [{ tag: { id: 20, name: 'running' } }],
+        product_use: [
+          { usage: { id: 30, name: 'running' } },
+          { usage: { id: 31, name: 'training' } },
+        ],
         product_variant: [
           { ...baseVariant, image: { id: 1, object_key: 'key1', width: 100, height: 100 } },
           {
@@ -407,6 +413,9 @@ describe('ProductsService', () => {
         where: { id: 1 },
         include: {
           brand: true,
+          has_category: { include: { category: true } },
+          has_tag: { include: { tag: true } },
+          product_use: { include: { usage: true } },
           product_variant: {
             include: {
               image: true,
@@ -420,6 +429,9 @@ describe('ProductsService', () => {
       expect(result.type).toBe('SHOE');
       expect(result.material).toBe('cuero');
       expect(result.brand).toBe('Nike');
+      expect(result.usages).toEqual(['running', 'training']);
+      expect(result.tags).toEqual(['running']);
+      expect(result.categories).toEqual(['Deportes']);
       expect(result.variants).toHaveLength(2);
       expect(result.variants[0].image).toEqual({
         width: 100,
@@ -472,7 +484,7 @@ describe('ProductsService', () => {
             brand: { name: { contains: 'nike', mode: 'insensitive' } },
           },
           size: '42',
-          color: { contains: 'white', mode: 'insensitive' },
+          color: { equals: 'white' },
           priority: { gt: 0 },
         },
         include: { product: true, image: true },

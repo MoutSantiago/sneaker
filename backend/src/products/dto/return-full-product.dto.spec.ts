@@ -25,6 +25,9 @@ describe('ReturnFullPorductDto', () => {
     type: 'SHOE',
     material: 'Cuero',
     brand: 'Nike',
+    usages: ['running'],
+    tags: ['running'],
+    categories: ['Deportes'],
     variants: [
       {
         id: 10,
