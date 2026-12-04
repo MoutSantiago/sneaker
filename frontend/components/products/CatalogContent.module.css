@@ -1,0 +1,11 @@
+.header {
+  margin-bottom: 8px;
+}
+
+.count {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0.5px;
+}

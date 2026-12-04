@@ -1,4 +1,4 @@
-import { buildCatalogParams, parseCatalogQuery } from './catalog-query';
+import { buildCatalogParams, buildSearchHref, parseCatalogQuery } from './catalog-query';
 import type { CatalogQuery } from '@/types';
 
 /**
@@ -129,6 +129,48 @@ describe('lib/catalog-query', () => {
       };
 
       expect(parseCatalogQuery(buildCatalogParams(query))).toEqual(query);
+    });
+  });
+
+  describe('buildSearchHref', () => {
+    it('should return the bare catalog path when nothing is selected', () => {
+      expect(buildSearchHref(emptyQuery)).toBe('/search');
+    });
+
+    it('should put the selection in the query string with readable commas', () => {
+      const query: CatalogQuery = {
+        ...emptyQuery,
+        brand: ['Nike', 'Puma'],
+        type: ['SHOE'],
+        minPrice: 50,
+        sortBy: 'price',
+        order: 'desc',
+      };
+
+      expect(buildSearchHref(query)).toBe(
+        '/search?brand=Nike,Puma&type=SHOE&minPrice=50&sortBy=price&order=desc',
+      );
+    });
+
+    it('should encode the values that need it', () => {
+      expect(buildSearchHref({ ...emptyQuery, color: ['navy blue'] })).toBe(
+        '/search?color=navy+blue',
+      );
+    });
+
+    it('should produce a URL that parseCatalogQuery reads back to the same selection', () => {
+      const query: CatalogQuery = {
+        ...emptyQuery,
+        brand: ['Nike', 'Puma'],
+        color: ['navy blue'],
+        minSize: 38,
+        maxPrice: 150,
+        sortBy: 'price',
+      };
+
+      const url = new URL(buildSearchHref(query), 'http://localhost');
+
+      expect(parseCatalogQuery(Object.fromEntries(url.searchParams))).toEqual(query);
     });
   });
 });

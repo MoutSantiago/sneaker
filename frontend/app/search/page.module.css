@@ -1,0 +1,13 @@
+.catalog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1072px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.catalog__loading {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--foreground-secondary);
+}

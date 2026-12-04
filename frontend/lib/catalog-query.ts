@@ -144,3 +144,16 @@ export function buildCatalogParams(
 
   return params;
 }
+
+/**
+ * Arma la dirección del catálogo (`/search`) para una selección de filtros y orden.
+ * Es la misma selección que lee parseCatalogQuery, así que sirve para los enlaces y para la
+ * `key` de la grilla. Las comas de las listas se dejan sin codificar para que la URL se lea bien.
+ *
+ * @param query - Selección de filtros y orden.
+ * @returns La ruta con sus parámetros, o `/search` si no hay nada que poner.
+ */
+export function buildSearchHref(query: CatalogQuery): string {
+  const search = new URLSearchParams(buildCatalogParams(query)).toString().replace(/%2C/g, ',');
+  return search ? `/search?${search}` : '/search';
+}

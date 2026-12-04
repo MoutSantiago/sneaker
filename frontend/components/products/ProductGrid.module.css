@@ -15,24 +15,27 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin: 32px 0;
+  margin: 8px 0 32px;
 }
 
 .more__button {
   min-width: 225px;
-  padding: 18px 32px;
-  border: solid 1px var(--primary);
-  border-radius: 32px;
-  background-color: transparent;
-  color: var(--primary);
+  padding: 15px 40px;
+  border: none;
+  border-radius: 40px;
+  background-color: var(--primary);
+  color: var(--foreground-light);
   font: inherit;
-  font-weight: 600;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: 0.1px;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .more__button:hover:not(:disabled) {
-  background-color: #0000000f;
+  background-color: var(--primary-focus);
 }
 
 .more__button:disabled {
