@@ -1,4 +1,10 @@
-import { buildCatalogParams, buildSearchHref, parseCatalogQuery } from './catalog-query';
+import {
+  buildCatalogParams,
+  buildSearchHref,
+  isFilterSelected,
+  parseCatalogQuery,
+  toggleFilterValue,
+} from './catalog-query';
 import type { CatalogQuery } from '@/types';
 
 /**
@@ -171,6 +177,72 @@ describe('lib/catalog-query', () => {
       const url = new URL(buildSearchHref(query), 'http://localhost');
 
       expect(parseCatalogQuery(Object.fromEntries(url.searchParams))).toEqual(query);
+    });
+  });
+
+  describe('isFilterSelected', () => {
+    it('should tell whether a value is selected in a group', () => {
+      const query: CatalogQuery = { ...emptyQuery, brand: ['Nike'], type: ['SHOE'] };
+
+      expect(isFilterSelected(query, 'brand', 'Nike')).toBe(true);
+      expect(isFilterSelected(query, 'brand', 'Puma')).toBe(false);
+      expect(isFilterSelected(query, 'type', 'SHOE')).toBe(true);
+      expect(isFilterSelected(query, 'color', 'black')).toBe(false);
+    });
+  });
+
+  describe('toggleFilterValue', () => {
+    it('should add a value that is not selected', () => {
+      const result = toggleFilterValue(emptyQuery, 'brand', 'Nike');
+
+      expect(result.brand).toEqual(['Nike']);
+    });
+
+    it('should keep the values that were already selected when adding another', () => {
+      const result = toggleFilterValue({ ...emptyQuery, brand: ['Nike'] }, 'brand', 'Puma');
+
+      expect(result.brand).toEqual(['Nike', 'Puma']);
+    });
+
+    it('should remove a value that is already selected', () => {
+      const result = toggleFilterValue({ ...emptyQuery, brand: ['Nike', 'Puma'] }, 'brand', 'Nike');
+
+      expect(result.brand).toEqual(['Puma']);
+    });
+
+    it('should not touch the other groups or the sort', () => {
+      const query: CatalogQuery = {
+        ...emptyQuery,
+        color: ['black'],
+        sortBy: 'price',
+        order: 'desc',
+      };
+
+      const result = toggleFilterValue(query, 'usage', 'running');
+
+      expect(result).toEqual({ ...query, usage: ['running'] });
+    });
+
+    it('should not modify the original selection', () => {
+      const query: CatalogQuery = { ...emptyQuery, brand: ['Nike'] };
+
+      toggleFilterValue(query, 'brand', 'Puma');
+
+      expect(query.brand).toEqual(['Nike']);
+    });
+
+    it('should toggle product types', () => {
+      const added = toggleFilterValue(emptyQuery, 'type', 'SHOE');
+      const removed = toggleFilterValue(added, 'type', 'SHOE');
+
+      expect(added.type).toEqual(['SHOE']);
+      expect(removed.type).toEqual([]);
+    });
+
+    it('should ignore a product type that does not exist', () => {
+      const result = toggleFilterValue(emptyQuery, 'type', 'HACK');
+
+      expect(result).toBe(emptyQuery);
     });
   });
 });

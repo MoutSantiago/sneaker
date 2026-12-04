@@ -1,7 +1,7 @@
 .catalog {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1072px;
+  max-width: 1400px;
   margin: 0 auto;
   /* El header del sitio es fixed (alto ~73px): se reserva ese espacio más 16px de aire. */
   padding: 89px 16px 16px;

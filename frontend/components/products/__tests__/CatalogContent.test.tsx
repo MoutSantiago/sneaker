@@ -32,7 +32,7 @@ const filters: CatalogFiltersResponse = {
   total: 2,
   types: [{ value: 'SHOE', count: 2 }],
   categories: [],
-  brands: [],
+  brands: [{ value: 'Nike', count: 2 }],
   colors: [],
   usages: [],
   price: { min: null, max: null },
@@ -101,5 +101,12 @@ describe('CatalogContent', () => {
 
     expect(screen.getByTestId('catalog-count')).toHaveTextContent('0 resultados');
     expect(screen.getByTestId('product-grid-empty')).toBeInTheDocument();
+  });
+
+  it('muestra el panel de filtros con las opciones de la API', async () => {
+    await renderContent({ brand: 'Nike' });
+
+    expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nike')).toBeChecked();
   });
 });

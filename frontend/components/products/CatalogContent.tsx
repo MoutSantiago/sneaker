@@ -1,4 +1,5 @@
 import ProductGrid from './ProductGrid';
+import FiltersPanel from './FiltersPanel';
 import TypeChips from './TypeChips';
 import { getCatalogFilters, getCatalogProducts } from '@/lib/api/products';
 import { buildSearchHref, parseCatalogQuery } from '@/lib/catalog-query';
@@ -26,15 +27,19 @@ export default async function CatalogContent({ searchParams }: CatalogContentPro
   const { total } = catalog.pagination;
 
   return (
-    <>
-      <header className={styles['header']}>
-        <h1 className={styles['count']} data-testid='catalog-count'>
-          {total === 1 ? '1 resultado' : `${total} resultados`}
-        </h1>
-        <TypeChips query={query} types={filters.types} />
-      </header>
+    <div className={styles['layout']}>
+      <FiltersPanel query={query} filters={filters} />
 
-      <ProductGrid key={buildSearchHref(query)} initial={catalog} query={query} />
-    </>
+      <div className={styles['results']}>
+        <header className={styles['header']}>
+          <h1 className={styles['count']} data-testid='catalog-count'>
+            {total === 1 ? '1 resultado' : `${total} resultados`}
+          </h1>
+          <TypeChips query={query} types={filters.types} />
+        </header>
+
+        <ProductGrid key={buildSearchHref(query)} initial={catalog} query={query} />
+      </div>
+    </div>
   );
 }

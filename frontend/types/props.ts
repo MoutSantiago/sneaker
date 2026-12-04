@@ -1,5 +1,10 @@
 import { ReactNode } from 'react';
-import type { CatalogQuery, CatalogResponse, FilterOption } from './catalog';
+import type {
+  CatalogFiltersResponse,
+  CatalogQuery,
+  CatalogResponse,
+  FilterOption,
+} from './catalog';
 
 /**
  * Props del componente ProductCard.
@@ -117,4 +122,15 @@ export interface TypeChipsProps {
 export interface CatalogContentProps {
   /** Parámetros de la URL, tal como los entrega Next.js. */
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * Props del componente FiltersPanel.
+ * @interface FiltersPanelProps
+ */
+export interface FiltersPanelProps {
+  /** Filtros y orden actuales: define qué opciones están tildadas. */
+  query: CatalogQuery;
+  /** Opciones de cada grupo con sus contadores (de GET /products/filters). */
+  filters: CatalogFiltersResponse;
 }

@@ -157,3 +157,51 @@ export function buildSearchHref(query: CatalogQuery): string {
   const search = new URLSearchParams(buildCatalogParams(query)).toString().replace(/%2C/g, ',');
   return search ? `/search?${search}` : '/search';
 }
+
+/**
+ * Grupos de filtros que se eligen con checkboxes.
+ */
+export type FilterGroup = 'brand' | 'type' | 'color' | 'usage' | 'category';
+
+/**
+ * Indica si un valor está elegido dentro de un grupo de filtros.
+ *
+ * @param query - Selección de filtros y orden.
+ * @param group - Grupo de filtros.
+ * @param value - Valor a buscar.
+ * @returns true si el valor está elegido.
+ */
+export function isFilterSelected(query: CatalogQuery, group: FilterGroup, value: string): boolean {
+  return (query[group] as string[]).includes(value);
+}
+
+/**
+ * Agrega un valor a un grupo de filtros, o lo saca si ya estaba. No modifica la selección
+ * original. Un tipo de producto inválido se ignora y devuelve la selección sin cambios.
+ *
+ * @param query - Selección de filtros y orden.
+ * @param group - Grupo de filtros.
+ * @param value - Valor a agregar o sacar.
+ * @returns Nueva selección.
+ */
+export function toggleFilterValue(
+  query: CatalogQuery,
+  group: FilterGroup,
+  value: string,
+): CatalogQuery {
+  if (group === 'type') {
+    if (!isProductType(value)) {
+      return query;
+    }
+
+    const next = query.type.includes(value)
+      ? query.type.filter((item) => item !== value)
+      : [...query.type, value];
+    return { ...query, type: next };
+  }
+
+  const next = query[group].includes(value)
+    ? query[group].filter((item) => item !== value)
+    : [...query[group], value];
+  return { ...query, [group]: next };
+}
