@@ -17,6 +17,8 @@ export interface ProductCardProps {
   colors: string[];
   sale?: number;
   stock?: number;
+  /** Si es true, muestra nombre y precio siempre y oculta descripción, colores y botón (catálogo). */
+  alwaysShowInfo?: boolean;
 }
 
 /**

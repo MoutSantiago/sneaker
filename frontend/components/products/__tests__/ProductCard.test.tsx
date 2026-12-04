@@ -29,7 +29,9 @@ describe('ProductCard', () => {
 
   it('muestra la descripción', () => {
     render(<ProductCard {...defaultProps} />);
-    expect(screen.getByTestId('product-card-description')).toHaveTextContent('Zapatillas deportivas cómodas para correr');
+    expect(screen.getByTestId('product-card-description')).toHaveTextContent(
+      'Zapatillas deportivas cómodas para correr',
+    );
   });
 
   it('muestra el precio original', () => {
@@ -47,7 +49,10 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
     expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product/1');
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'aria-label',
+      'Color black',
+    );
   });
 
   it('muestra las acciones de favoritos y carrito', () => {
@@ -119,5 +124,38 @@ describe('ProductCard', () => {
 
     rerender(<ProductCard {...defaultProps} sale={100} />);
     expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$0.00');
+  });
+
+  describe('variante estática (alwaysShowInfo)', () => {
+    it('aplica la clase estática al contenedor', () => {
+      render(<ProductCard {...defaultProps} alwaysShowInfo />);
+      expect(screen.getByTestId('product-card')).toHaveClass('card__container--static');
+    });
+
+    it('muestra imagen, nombre y precio con dos decimales', () => {
+      render(<ProductCard {...defaultProps} price={100} alwaysShowInfo />);
+      expect(screen.getByTestId('product-card-image')).toBeInTheDocument();
+      expect(screen.getByTestId('product-card-title')).toHaveTextContent('Air Max 270');
+      expect(screen.getByTestId('product-card-original-price')).toHaveTextContent('$100.00');
+    });
+
+    it('mantiene las acciones de favoritos y carrito', () => {
+      render(<ProductCard {...defaultProps} alwaysShowInfo />);
+      expect(screen.getByTestId('product-card-favorites')).toBeInTheDocument();
+      expect(screen.getByTestId('product-card-cart')).toBeInTheDocument();
+    });
+
+    it('no muestra descripción, colores ni el enlace "Ver producto"', () => {
+      render(<ProductCard {...defaultProps} alwaysShowInfo />);
+      expect(screen.queryByTestId('product-card-description')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('product-card-colors')).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Ver producto' })).not.toBeInTheDocument();
+    });
+
+    it('sin la prop conserva el comportamiento original', () => {
+      render(<ProductCard {...defaultProps} />);
+      expect(screen.getByTestId('product-card')).not.toHaveClass('card__container--static');
+      expect(screen.getByTestId('product-card-description')).toBeInTheDocument();
+    });
   });
 });
