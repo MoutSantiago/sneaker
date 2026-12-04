@@ -124,7 +124,7 @@ describe('ProductsService', () => {
     const expectedFindMany = (where: object, extra: object = {}) => ({
       where,
       include: expectedInclude,
-      orderBy: { model: 'asc' },
+      orderBy: [{ model: 'asc' }, { id: 'asc' }],
       skip: 0,
       take: 10,
       ...extra,
@@ -265,7 +265,7 @@ describe('ProductsService', () => {
       await service.getMany({ sortBy: 'price', order: 'desc' });
 
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(
-        expectedFindMany({}, { orderBy: { price: 'desc' } }),
+        expectedFindMany({}, { orderBy: [{ price: 'desc' }, { id: 'asc' }] }),
       );
     });
 

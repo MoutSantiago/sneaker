@@ -235,9 +235,7 @@ export class ProductsService {
             include: { image: true },
           },
         },
-        orderBy: {
-          [sortBy]: order,
-        },
+        orderBy: [{ [sortBy]: order }, { id: 'asc' }],
         skip: (page - 1) * limit,
         take: limit,
       }),
