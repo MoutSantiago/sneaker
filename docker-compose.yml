@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DATABASE_URL: 'postgresql://sneaker:sneaker@host.docker.internal:5433/sneaker?schema=public'
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+    networks:
+      - sneaker-prod
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    env_file:
+      - ./frontend/.env
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+      HOSTNAME: 0.0.0.0
+      NODE_ENV: production
+    ports:
+      - '3001:3000'
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - sneaker-prod
+
+networks:
+  sneaker-prod:
+    driver: bridge
