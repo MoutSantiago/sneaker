@@ -26,6 +26,7 @@ const mockService = {
   getManyVariants: jest.fn(),
   getOneVariant: jest.fn(),
   getVariants: jest.fn(),
+  getFilters: jest.fn(),
 };
 
 describe('ProductsController', () => {
@@ -102,6 +103,28 @@ describe('ProductsController', () => {
 
       const result = await controller.search(query);
 
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getFilters', () => {
+    it('should call service.getFilters with the query and return its result', async () => {
+      const query: CatalogQueryDto = { brand: ['nike'], minSize: 40 };
+      const expected = {
+        total: 1,
+        types: [{ value: 'SHOE', count: 1 }],
+        categories: [],
+        brands: [{ value: 'nike', count: 1 }],
+        colors: [],
+        usages: [],
+        price: { min: 10, max: 20 },
+        size: { min: 38, max: 44 },
+      };
+      mockService.getFilters.mockResolvedValue(expected);
+
+      const result = await controller.getFilters(query);
+
+      expect(mockService.getFilters).toHaveBeenCalledWith(query);
       expect(result).toEqual(expected);
     });
   });

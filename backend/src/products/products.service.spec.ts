@@ -29,11 +29,18 @@ const mockPrisma = {
     findMany: jest.fn(),
     findUnique: jest.fn(),
     count: jest.fn(),
+    groupBy: jest.fn(),
+    aggregate: jest.fn(),
   },
   product_variant: {
     findMany: jest.fn(),
     findUnique: jest.fn(),
+    groupBy: jest.fn(),
+    aggregate: jest.fn(),
   },
+  brand: { findMany: jest.fn() },
+  category: { findMany: jest.fn() },
+  usage: { findMany: jest.fn() },
   $transaction: jest.fn(),
 };
 
@@ -187,7 +194,9 @@ describe('ProductsService', () => {
 
       await service.getMany({ color: ['black', 'white'] });
 
-      const where = { product_variant: { some: { color: { in: ['black', 'white'] } } } };
+      const where = {
+        product_variant: { some: { priority: { gt: 0 }, color: { in: ['black', 'white'] } } },
+      };
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany(where));
     });
 
@@ -196,7 +205,9 @@ describe('ProductsService', () => {
 
       await service.getMany({ minSize: 38, maxSize: 44.5 });
 
-      const where = { product_variant: { some: { size: { gte: 38, lte: 44.5 } } } };
+      const where = {
+        product_variant: { some: { priority: { gt: 0 }, size: { gte: 38, lte: 44.5 } } },
+      };
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany(where));
     });
 
@@ -208,11 +219,11 @@ describe('ProductsService', () => {
 
       expect(mockPrisma.product.findMany).toHaveBeenNthCalledWith(
         1,
-        expectedFindMany({ product_variant: { some: { size: { gte: 40 } } } }),
+        expectedFindMany({ product_variant: { some: { priority: { gt: 0 }, size: { gte: 40 } } } }),
       );
       expect(mockPrisma.product.findMany).toHaveBeenNthCalledWith(
         2,
-        expectedFindMany({ product_variant: { some: { size: { lte: 42 } } } }),
+        expectedFindMany({ product_variant: { some: { priority: { gt: 0 }, size: { lte: 42 } } } }),
       );
     });
 
@@ -222,7 +233,9 @@ describe('ProductsService', () => {
       await service.getMany({ color: ['black'], minSize: 40, maxSize: 42 });
 
       const where = {
-        product_variant: { some: { size: { gte: 40, lte: 42 }, color: { in: ['black'] } } },
+        product_variant: {
+          some: { priority: { gt: 0 }, size: { gte: 40, lte: 42 }, color: { in: ['black'] } },
+        },
       };
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany(where));
     });
@@ -293,7 +306,7 @@ describe('ProductsService', () => {
             product_use: { some: { usage: { name: { in: ['running'] } } } },
             has_category: { some: { category: { name: { in: ['Hombre'] } } } },
             product_variant: {
-              some: { size: { gte: 41, lte: 43 }, color: { in: ['black'] } },
+              some: { priority: { gt: 0 }, size: { gte: 41, lte: 43 }, color: { in: ['black'] } },
             },
             price: { gte: 80, lte: 150 },
           },
@@ -335,6 +348,244 @@ describe('ProductsService', () => {
       const result = await service.getMany({});
 
       expect(result.data[0].image).toBeUndefined();
+    });
+  });
+
+  describe('getFilters', () => {
+    const visible = { priority: { gt: 0 } };
+
+    /** Simula un valor Decimal de la base (Prisma devuelve objetos, no números). */
+    const decimal = (value: string) => ({ toString: () => value });
+
+    // Resultados que devuelve Prisma para un catálogo vacío.
+    const emptyCatalog = {
+      total: 0,
+      types: [],
+      brands: [],
+      categories: [],
+      usages: [],
+      colors: [],
+      colorPairs: [],
+      price: { _min: { price: null }, _max: { price: null } },
+      size: { _min: { size: null }, _max: { size: null } },
+    };
+
+    /**
+     * Define lo que devuelve cada consulta de Prisma que usa getFilters.
+     *
+     * @param data - Resultados que reemplazan a los de un catálogo vacío.
+     */
+    const givenCatalog = (data: Record<string, unknown> = {}) => {
+      const catalog = { ...emptyCatalog, ...data };
+      mockPrisma.product.count.mockResolvedValue(catalog.total);
+      mockPrisma.product.groupBy.mockResolvedValue(catalog.types);
+      mockPrisma.brand.findMany.mockResolvedValue(catalog.brands);
+      mockPrisma.category.findMany.mockResolvedValue(catalog.categories);
+      mockPrisma.usage.findMany.mockResolvedValue(catalog.usages);
+      // Hay dos groupBy sobre variantes: se distinguen por los campos agrupados.
+      mockPrisma.product_variant.groupBy.mockImplementation(({ by }: { by: string[] }) =>
+        Promise.resolve(by.length === 1 ? catalog.colors : catalog.colorPairs),
+      );
+      mockPrisma.product.aggregate.mockResolvedValue(catalog.price);
+      mockPrisma.product_variant.aggregate.mockResolvedValue(catalog.size);
+    };
+
+    it('should return the options of every group with their counts', async () => {
+      givenCatalog({
+        total: 7,
+        types: [
+          { type: 'SHOE', _count: { _all: 5 } },
+          { type: 'SOCK', _count: { _all: 2 } },
+        ],
+        brands: [
+          { name: 'Adidas', _count: { product: 3 } },
+          { name: 'Nike', _count: { product: 4 } },
+        ],
+        categories: [{ name: 'Hombre', _count: { has_category: 6 } }],
+        usages: [{ name: 'running', _count: { product_use: 2 } }],
+        colors: [
+          { color: 'black', _count: { _all: 3 } },
+          { color: 'white', _count: { _all: 1 } },
+        ],
+        colorPairs: [
+          { color: 'black', product_id: 1, _count: { _all: 2 } },
+          { color: 'black', product_id: 2, _count: { _all: 1 } },
+          { color: 'white', product_id: 1, _count: { _all: 1 } },
+        ],
+        price: { _min: { price: decimal('15.00') }, _max: { price: decimal('220.00') } },
+        size: { _min: { size: decimal('35.5') }, _max: { size: decimal('47.0') } },
+      });
+
+      const result = await service.getFilters({});
+
+      expect(result).toEqual({
+        total: 7,
+        types: [
+          { value: 'SHOELACE', count: 0 },
+          { value: 'SHOE', count: 5 },
+          { value: 'INSOLE', count: 0 },
+          { value: 'SOCK', count: 2 },
+        ],
+        categories: [{ value: 'Hombre', count: 6 }],
+        brands: [
+          { value: 'Adidas', count: 3 },
+          { value: 'Nike', count: 4 },
+        ],
+        colors: [
+          { value: 'black', count: 2 },
+          { value: 'white', count: 1 },
+        ],
+        usages: [{ value: 'running', count: 2 }],
+        price: { min: 15, max: 220 },
+        size: { min: 35.5, max: 47 },
+      });
+    });
+
+    it('should always list the four product types, with zero when none match', async () => {
+      givenCatalog();
+
+      const result = await service.getFilters({});
+
+      expect(result.types).toEqual([
+        { value: 'SHOELACE', count: 0 },
+        { value: 'SHOE', count: 0 },
+        { value: 'INSOLE', count: 0 },
+        { value: 'SOCK', count: 0 },
+      ]);
+    });
+
+    it('should keep every catalog color in the list with zero when none matches', async () => {
+      givenCatalog({
+        colors: [
+          { color: 'black', _count: { _all: 3 } },
+          { color: 'red', _count: { _all: 1 } },
+        ],
+      });
+
+      const result = await service.getFilters({});
+
+      expect(result.colors).toEqual([
+        { value: 'black', count: 0 },
+        { value: 'red', count: 0 },
+      ]);
+    });
+
+    it('should return null limits when there is no data', async () => {
+      givenCatalog();
+
+      const result = await service.getFilters({});
+
+      expect(result.price).toEqual({ min: null, max: null });
+      expect(result.size).toEqual({ min: null, max: null });
+    });
+
+    it('should calculate the price and size limits over the whole visible catalog', async () => {
+      givenCatalog();
+
+      await service.getFilters({ minPrice: 50, minSize: 40 });
+
+      expect(mockPrisma.product.aggregate).toHaveBeenCalledWith({
+        _min: { price: true },
+        _max: { price: true },
+      });
+      expect(mockPrisma.product_variant.aggregate).toHaveBeenCalledWith({
+        _min: { size: true },
+        _max: { size: true },
+        where: visible,
+      });
+    });
+
+    it('should not apply the selection of a group to its own counters', async () => {
+      givenCatalog();
+      const query = {
+        brand: ['Nike'],
+        type: ['SHOE' as const],
+        usage: ['running'],
+        category: ['Hombre'],
+        color: ['black'],
+        minPrice: 10,
+      };
+      // Cada parte del filtro completo, para armar "todo menos un grupo".
+      const parts = {
+        brand: { brand: { name: { in: ['Nike'] } } },
+        type: { type: { in: ['SHOE'] } },
+        usage: { product_use: { some: { usage: { name: { in: ['running'] } } } } },
+        category: { has_category: { some: { category: { name: { in: ['Hombre'] } } } } },
+        color: { product_variant: { some: { priority: { gt: 0 }, color: { in: ['black'] } } } },
+        price: { price: { gte: 10 } },
+      };
+      const whereWithout = (omitted?: keyof typeof parts) =>
+        Object.assign(
+          {},
+          ...Object.entries(parts)
+            .filter(([key]) => key !== omitted)
+            .map(([, value]) => value),
+        ) as Record<string, unknown>;
+
+      await service.getFilters(query);
+
+      // El total usa todos los filtros.
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: whereWithout() });
+      expect(mockPrisma.product.groupBy).toHaveBeenCalledWith({
+        by: ['type'],
+        where: whereWithout('type'),
+        _count: { _all: true },
+      });
+      expect(mockPrisma.brand.findMany).toHaveBeenCalledWith({
+        select: { name: true, _count: { select: { product: { where: whereWithout('brand') } } } },
+        orderBy: { name: 'asc' },
+      });
+      expect(mockPrisma.category.findMany).toHaveBeenCalledWith({
+        select: {
+          name: true,
+          _count: {
+            select: { has_category: { where: { product: whereWithout('category') } } },
+          },
+        },
+        orderBy: { name: 'asc' },
+      });
+      expect(mockPrisma.usage.findMany).toHaveBeenCalledWith({
+        select: {
+          name: true,
+          _count: { select: { product_use: { where: { product: whereWithout('usage') } } } },
+        },
+        orderBy: { name: 'asc' },
+      });
+      expect(mockPrisma.product_variant.groupBy).toHaveBeenCalledWith({
+        by: ['color', 'product_id'],
+        where: { ...visible, product: whereWithout('color') },
+        _count: { _all: true },
+      });
+    });
+
+    it('should count colors only on visible variants inside the size range', async () => {
+      givenCatalog();
+
+      await service.getFilters({ minSize: 40, maxSize: 42 });
+
+      const sizeRange = { gte: 40, lte: 42 };
+      expect(mockPrisma.product_variant.groupBy).toHaveBeenCalledWith({
+        by: ['color', 'product_id'],
+        where: {
+          ...visible,
+          size: sizeRange,
+          product: { product_variant: { some: { ...visible, size: sizeRange } } },
+        },
+        _count: { _all: true },
+      });
+    });
+
+    it('should list every color of the catalog regardless of the current selection', async () => {
+      givenCatalog();
+
+      await service.getFilters({ color: ['black'] });
+
+      expect(mockPrisma.product_variant.groupBy).toHaveBeenCalledWith({
+        by: ['color'],
+        where: visible,
+        _count: { _all: true },
+        orderBy: { color: 'asc' },
+      });
     });
   });
 

@@ -5,6 +5,7 @@ import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
+import { ReturnFiltersDto } from './dto/return-filters.dto';
 
 /**
  * Controlador de las rutas del CRUD de productos.
@@ -34,6 +35,17 @@ export class ProductsController {
   @Get('search')
   async search(@Query() query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
     return await this.service.search(query);
+  }
+
+  /**
+   * Obtiene las opciones del panel de filtros del catálogo con su cantidad de productos.
+   *
+   * @param query Selección actual de filtros.
+   * @returns Opciones con contadores, total de productos y límites de los rangos.
+   */
+  @Get('filters')
+  async getFilters(@Query() query: CatalogQueryDto): Promise<ReturnFiltersDto> {
+    return await this.service.getFilters(query);
   }
 
   /**

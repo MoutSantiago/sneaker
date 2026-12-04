@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CatalogProduct, ReturnProductsDto } from './dto/return-product.dto';
-import { CatalogQueryDto } from './dto/catalog-query.dto';
+import { CatalogQueryDto, PRODUCT_TYPES } from './dto/catalog-query.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
+import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
 import { product_type } from '../generated/prisma/enums';
@@ -19,6 +20,16 @@ type ProductWithVariants = product & {
     image: { width: number | null; height: number | null; object_key: string } | null;
   })[];
 };
+
+/**
+ * Convierte un valor numérico de la base (por ejemplo un Decimal) en number.
+ *
+ * @param value - Valor devuelto por Prisma, o null si no hay datos.
+ * @returns El número, o null si no había valor.
+ */
+function toNumberOrNull(value: unknown): number | null {
+  return value === null || value === undefined ? null : Number(value);
+}
 
 @Injectable()
 export class ProductsService {
@@ -131,18 +142,40 @@ export class ProductsService {
   }
 
   /**
+   * Genera el filtro de rango para el talle de una variante.
+   *
+   * @param minSize Talle mínimo, si se pidió.
+   * @param maxSize Talle máximo, si se pidió.
+   * @returns Filtro `gte`/`lte` de Prisma, o undefined si no se pidió ningún extremo.
+   */
+  private buildSizeRange(
+    minSize?: number,
+    maxSize?: number,
+  ): { gte?: number; lte?: number } | undefined {
+    if (minSize === undefined && maxSize === undefined) {
+      return undefined;
+    }
+
+    return {
+      ...(minSize !== undefined && { gte: minSize }),
+      ...(maxSize !== undefined && { lte: maxSize }),
+    };
+  }
+
+  /**
    * Genera el filtro de productos del catálogo en base a las queries.
    *
    * Marca, tipo, uso, categoría y color aceptan varios valores: el producto pasa
    * si coincide EXACTAMENTE con alguno de ellos. El color y el rango de talle se
-   * evalúan sobre la misma variante. Una lista vacía o ausente no filtra.
+   * evalúan sobre la misma variante, y solo cuentan las variantes visibles
+   * (priority > 0). Una lista vacía o ausente no filtra.
    *
    * @param query Queries de filtrado del catálogo.
    * @returns Filtro de Prisma para la tabla de productos.
    */
   private buildCatalogFilter(query: CatalogQueryDto): productWhereInput {
     const { brand, type, usage, category, color, minSize, maxSize, minPrice, maxPrice } = query;
-    const hasSize = minSize !== undefined || maxSize !== undefined;
+    const sizeRange = this.buildSizeRange(minSize, maxSize);
     const hasColor = color !== undefined && color.length > 0;
 
     return {
@@ -156,16 +189,12 @@ export class ProductsService {
         ? { has_category: { some: { category: { name: { in: category } } } } }
         : {}),
 
-      ...(hasSize || hasColor
+      ...(sizeRange || hasColor
         ? {
             product_variant: {
               some: {
-                ...(hasSize && {
-                  size: {
-                    ...(minSize !== undefined && { gte: minSize }),
-                    ...(maxSize !== undefined && { lte: maxSize }),
-                  },
-                }),
+                priority: { gt: 0 },
+                ...(sizeRange && { size: sizeRange }),
                 ...(hasColor && { color: { in: color } }),
               },
             },
@@ -224,6 +253,139 @@ export class ProductsService {
         limit,
         totalPages: Math.ceil(total / limit),
       },
+    };
+  }
+
+  /**
+   * Genera el filtro del catálogo ignorando la selección de un solo grupo.
+   *
+   * Sirve para contar las opciones de ese grupo: cada opción se cuenta con las
+   * demás selecciones activas, sin la del propio grupo.
+   *
+   * @param query Selección actual de filtros.
+   * @param omitted Nombre del filtro que se descarta.
+   * @returns Filtro de Prisma para la tabla de productos.
+   */
+  private buildFilterWithout(
+    query: CatalogQueryDto,
+    omitted: keyof CatalogQueryDto,
+  ): productWhereInput {
+    return this.buildCatalogFilter(Object.assign({}, query, { [omitted]: undefined }));
+  }
+
+  /**
+   * Obtiene las opciones del panel de filtros del catálogo con su cantidad de productos.
+   *
+   * Cada grupo (tipo, marca, categoría, uso y color) cuenta los productos que cumplen
+   * las demás selecciones activas, sin tener en cuenta la selección del propio grupo:
+   * así se ve cuántos resultados sumaría cada opción. Los límites de precio y de talle
+   * son los de todo el catálogo (solo variantes visibles) para que los sliders no se muevan.
+   *
+   * @param query Selección actual de filtros.
+   * @returns Opciones con contadores, total de productos y límites de los rangos.
+   */
+  async getFilters(query: CatalogQueryDto): Promise<ReturnFiltersDto> {
+    const sizeRange = this.buildSizeRange(query.minSize, query.maxSize);
+    const visible = { priority: { gt: 0 } };
+
+    const [total, types, brands, categories, usages, catalogColors, colorPairs, price, size] =
+      await Promise.all([
+        this.prisma.product.count({ where: this.buildCatalogFilter(query) }),
+
+        this.prisma.product.groupBy({
+          by: ['type'],
+          where: this.buildFilterWithout(query, 'type'),
+          _count: { _all: true },
+        }),
+
+        this.prisma.brand.findMany({
+          select: {
+            name: true,
+            _count: {
+              select: {
+                product: { where: this.buildFilterWithout(query, 'brand') },
+              },
+            },
+          },
+          orderBy: { name: 'asc' },
+        }),
+
+        this.prisma.category.findMany({
+          select: {
+            name: true,
+            _count: {
+              select: {
+                has_category: {
+                  where: { product: this.buildFilterWithout(query, 'category') },
+                },
+              },
+            },
+          },
+          orderBy: { name: 'asc' },
+        }),
+
+        this.prisma.usage.findMany({
+          select: {
+            name: true,
+            _count: {
+              select: {
+                product_use: {
+                  where: { product: this.buildFilterWithout(query, 'usage') },
+                },
+              },
+            },
+          },
+          orderBy: { name: 'asc' },
+        }),
+
+        // Todos los colores del catálogo (para que la lista no cambie al filtrar).
+        this.prisma.product_variant.groupBy({
+          by: ['color'],
+          where: visible,
+          _count: { _all: true },
+          orderBy: { color: 'asc' },
+        }),
+
+        // Un registro por cada par (color, producto) que cumple los demás filtros.
+        this.prisma.product_variant.groupBy({
+          by: ['color', 'product_id'],
+          where: {
+            ...visible,
+            ...(sizeRange && { size: sizeRange }),
+            product: this.buildFilterWithout(query, 'color'),
+          },
+          _count: { _all: true },
+        }),
+
+        this.prisma.product.aggregate({ _min: { price: true }, _max: { price: true } }),
+
+        this.prisma.product_variant.aggregate({
+          _min: { size: true },
+          _max: { size: true },
+          where: visible,
+        }),
+      ]);
+
+    const typeCounts = new Map(types.map((row): [string, number] => [row.type, row._count._all]));
+
+    // Cada par (color, producto) es un producto distinto: contar filas cuenta productos.
+    const colorCounts = new Map<string, number>();
+    for (const { color } of colorPairs) {
+      colorCounts.set(color, (colorCounts.get(color) ?? 0) + 1);
+    }
+
+    return {
+      total,
+      types: PRODUCT_TYPES.map((value) => ({ value, count: typeCounts.get(value) ?? 0 })),
+      categories: categories.map((item) => ({ value: item.name, count: item._count.has_category })),
+      brands: brands.map((item) => ({ value: item.name, count: item._count.product })),
+      colors: catalogColors.map(({ color }) => ({
+        value: color,
+        count: colorCounts.get(color) ?? 0,
+      })),
+      usages: usages.map((item) => ({ value: item.name, count: item._count.product_use })),
+      price: { min: toNumberOrNull(price._min.price), max: toNumberOrNull(price._max.price) },
+      size: { min: toNumberOrNull(size._min.size), max: toNumberOrNull(size._max.size) },
     };
   }
 

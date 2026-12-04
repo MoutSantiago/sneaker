@@ -3,7 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import { IsArray, IsIn, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 /** Tipos de producto que acepta el catálogo. */
-const PRODUCT_TYPES = ['SHOELACE', 'SHOE', 'INSOLE', 'SOCK'] as const;
+export const PRODUCT_TYPES = ['SHOELACE', 'SHOE', 'INSOLE', 'SOCK'] as const;
 
 /**
  * Convierte el valor de un query param en una lista de textos.
