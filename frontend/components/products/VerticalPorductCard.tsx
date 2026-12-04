@@ -50,7 +50,7 @@ export default function VerticalProductCard({
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
                   <Link
-                    href={`/product?id=${id}&color=${color}`}
+                    href={`/search/${id}?color=${color}`}
                     aria-label={`Color ${color}`}
                     data-testid={`product-card-color-link-${index}`}
                   >
@@ -111,7 +111,7 @@ export default function VerticalProductCard({
         </div>
 
         <div className={`${styles['buttons__row']}`}>
-          <ButtonLink href={`/product?id=${id}&color=${color}`} text='Ver producto' />
+          <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
           <Link className={styles['link--cart']} href={`/cart`}>
             <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
           </Link>

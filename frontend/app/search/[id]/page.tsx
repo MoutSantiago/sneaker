@@ -20,24 +20,29 @@ export const instant = false;
  * Página de detalle de un producto.
  *
  * Es un Server Component que obtiene la información completa del producto
- * mediante la API (`getFullProduct`), determina la variante inicial en base
- * a los query params `color` y `size`, y la pasa al componente cliente
- * `ProductClient` para manejar la selección interactiva de color y talle.
- * Renderiza también la sección de reseñas debajo del producto, ambos dentro
- * de un mismo `<main>`.
+ * mediante la API (`getFullProduct`), toma el `id` de la ruta dinámica y
+ * determina la variante inicial en base a los query params `color` y `size`,
+ * y la pasa al componente cliente `ProductClient` para manejar la selección
+ * interactiva de color y talle. Renderiza también la sección de reseñas
+ * debajo del producto, ambos dentro de un mismo `<main>`.
  *
- * @param searchParams - Parámetros de consulta de la URL. Contiene:
+ * @param params - Parámetros de ruta. Contiene:
  *   - `id`: ID del producto a mostrar.
+ * @param searchParams - Parámetros de consulta de la URL. Contiene:
  *   - `color` (opcional): Color de la variante seleccionada inicialmente.
  *   - `size` (opcional): Talle de la variante seleccionada inicialmente.
  * @returns El JSX de la página del producto.
  */
 export default async function Product({
+  params,
   searchParams,
 }: {
-  searchParams: Promise<{ id: number; color?: string; size?: number }>;
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ color?: string; size?: number }>;
 }) {
-  const { id, color: queryColor, size: querySize } = await searchParams;
+  const { id: routeId } = await params;
+  const id = Number(routeId);
+  const { color: queryColor, size: querySize } = await searchParams;
   const querySizeNumber = querySize ? Number(querySize) : undefined;
   const productData = await getFullProduct(id);
   const product: Product = productData ?? {

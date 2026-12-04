@@ -138,11 +138,21 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
       <div className={styles['product__info']}>
         <section className={styles['info__details']}>
           <h3 className={styles['title']}>{product.model}</h3>
-          <span className={styles['price']}>${variantPrice}</span>
+          <div className={styles['tags']}>
+            <span className='tag'>Zapatillas</span>
+            <span className='tag'>Basquet</span>
+            <span className='tag'>Livianas</span>
+            <span className='tag'>Duraderas</span>
+            <span className='tag'>Goma</span>
+            <span className='tag'>Epicas</span>
+          </div>
           <p className={styles['description']}>{product.description}</p>
-          {selectedVariant && (
-            <p className={styles['stock']}>Stock disponible: {selectedVariant.stock}</p>
-          )}
+          <div className={styles['other__details']}>
+            <p>Marca: Nike</p>
+            <p>Material: Lana</p>
+            {selectedVariant && <p>Stock disponible: {selectedVariant.stock}</p>}
+          </div>
+          <span className={styles['price']}>${variantPrice}</span>
         </section>
 
         <section>

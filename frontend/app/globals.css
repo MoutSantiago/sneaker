@@ -102,3 +102,15 @@ button {
 button:hover {
   background-color: #0000000f;
 }
+
+span.tag {
+  border: solid 2px var(--primary);
+  border-radius: 10px;
+  color: var(--primary);
+  background-color: var(--foreground-light);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05rem;
+  padding: 2px 4px;
+  user-select: none;
+}

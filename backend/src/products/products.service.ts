@@ -63,7 +63,7 @@ export class ProductsService {
       ...(size !== undefined && { size }),
 
       ...(color && {
-        color: { contains: color, mode: 'insensitive' },
+        color: { equals: color as color_t },
       }),
     };
   }
@@ -146,7 +146,7 @@ export class ProductsService {
           some: {
             ...(size !== undefined && { size }),
             ...(color && {
-              color: { contains: color, mode: 'insensitive' },
+              color: { equals: color as color_t },
             }),
           },
         },

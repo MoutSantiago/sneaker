@@ -97,6 +97,6 @@ export class ProductsController {
    */
   @Get(':id/variants')
   async getVariants(@Param('id', ParseIntPipe) id: number): Promise<ReturnVariantsDto> {
-    return await this.service.getVariants(id);
+    return await this.service.getOneVariant(id);
   }
 }

@@ -8,6 +8,7 @@ jest.mock('@/lib/api/products', () => ({
 }));
 
 import { getFullProduct, getSimilarVariants } from '@/lib/api/products';
+import type { ReturnVariantsDto } from '@/types';
 
 const mockProduct = {
   id: 1,
@@ -46,34 +47,35 @@ describe('Product page (Server Component)', () => {
     expect(Product.constructor.name).toBe('AsyncFunction');
   });
 
-  it('llama a getFullProduct con el id de los searchParams', async () => {
-    getFullProduct.mockResolvedValue(mockProduct);
-    getSimilarVariants.mockResolvedValue({
+  it('llama a getFullProduct con el id de la ruta', async () => {
+    jest.mocked(getFullProduct).mockResolvedValue(mockProduct);
+    jest.mocked(getSimilarVariants).mockResolvedValue({
       data: [],
       colors: [],
       pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
-    });
+    } as unknown as ReturnVariantsDto);
 
-    const searchParams = Promise.resolve({ id: 1, color: 'black', size: 42 });
-    await Product({ searchParams });
+    const params = Promise.resolve({ id: '1' });
+    const searchParams = Promise.resolve({ color: 'black', size: 42 });
+    await Product({ params, searchParams });
 
     expect(getFullProduct).toHaveBeenCalledWith(1);
   });
 
   it('convierte size de string a number al pasar a ProductClient', async () => {
-    getFullProduct.mockResolvedValue(mockProduct);
-    getSimilarVariants.mockResolvedValue({
+    jest.mocked(getFullProduct).mockResolvedValue(mockProduct);
+    jest.mocked(getSimilarVariants).mockResolvedValue({
       data: [],
       colors: [],
       pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
-    });
+    } as unknown as ReturnVariantsDto);
 
-    const searchParams = Promise.resolve({ id: 1, color: 'black', size: '42' } as unknown as {
-      id: number;
+    const params = Promise.resolve({ id: '1' });
+    const searchParams = Promise.resolve({ color: 'black', size: '42' } as unknown as {
       color?: string;
       size?: number;
     });
-    await Product({ searchParams });
+    await Product({ params, searchParams });
 
     // No podemos verificar fácilmente los props de ProductClient desde aquí,
     // pero al menos verificamos que no tira errores y se completa
@@ -81,15 +83,16 @@ describe('Product page (Server Component)', () => {
   });
 
   it('maneja size undefined correctamente', async () => {
-    getFullProduct.mockResolvedValue(mockProduct);
-    getSimilarVariants.mockResolvedValue({
+    jest.mocked(getFullProduct).mockResolvedValue(mockProduct);
+    jest.mocked(getSimilarVariants).mockResolvedValue({
       data: [],
       colors: [],
       pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
-    });
+    } as unknown as ReturnVariantsDto);
 
-    const searchParams = Promise.resolve({ id: 1, color: 'black' });
-    await Product({ searchParams });
+    const params = Promise.resolve({ id: '1' });
+    const searchParams = Promise.resolve({ color: 'black' });
+    await Product({ params, searchParams });
 
     expect(getFullProduct).toHaveBeenCalledWith(1);
   });

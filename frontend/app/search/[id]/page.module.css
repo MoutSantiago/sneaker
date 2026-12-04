@@ -1,27 +1,31 @@
 .product {
   display: flex;
+  align-items: center;
   padding-bottom: 16px;
   border-bottom: solid 2px var(--border-color);
 }
 
 .product__picture {
-  flex-grow: 1;
   border: solid 1px var(--border-color);
   border-radius: 7px;
   padding: 8px;
   overflow: hidden;
   box-shadow: 0 0 20px #00000020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .product__image {
   width: 100%;
   height: auto;
   border-radius: 7px;
+  object-fit: cover;
+  display: block;
 }
 
 .product__info {
   box-sizing: border-box;
-  width: 100%;
   flex-grow: 1;
   padding: 16px 0 16px 16px;
 }
@@ -120,6 +124,39 @@
   transform: scale(1);
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--foreground-secondary);
+  background-color: var(--muted);
+  border: solid 1px var(--border-color);
+  border-radius: 999px;
+}
+
+.other__details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--foreground-secondary);
+  margin-bottom: 16px;
+}
+
+.other__details p {
+  margin: 0;
+}
+
 .buttons {
   display: flex;
   flex-direction: column;
@@ -128,14 +165,14 @@
 
 .icon--cart {
   background-color: var(--primary);
-  -webkit-mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
-  mask: url('../../public/shopping-cart.svg') no-repeat center / contain;
+  -webkit-mask: url('../../../public/shopping-cart.svg') no-repeat center / contain;
+  mask: url('../../../public/shopping-cart.svg') no-repeat center / contain;
 }
 
 .icon--favorite {
   background-color: var(--primary);
-  -webkit-mask: url('../../public/heart.svg') no-repeat center / contain;
-  mask: url('../../public/heart.svg') no-repeat center / contain;
+  -webkit-mask: url('../../../public/heart.svg') no-repeat center / contain;
+  mask: url('../../../public/heart.svg') no-repeat center / contain;
 }
 
 .reviews {
