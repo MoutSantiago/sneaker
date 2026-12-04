@@ -1,0 +1,146 @@
+import type { CatalogQuery, ProductType, SortField, SortOrder } from '@/types';
+
+/**
+ * Parámetros tal como los entrega Next.js (`searchParams`): un texto, una lista o nada.
+ */
+export type RawParams = Record<string, string | string[] | undefined>;
+
+/**
+ * Tipos de producto válidos para el catálogo.
+ */
+export const PRODUCT_TYPES: readonly ProductType[] = ['SHOELACE', 'SHOE', 'INSOLE', 'SOCK'];
+
+/**
+ * Orden por defecto del catálogo (el mismo que aplica el backend).
+ */
+export const DEFAULT_SORT: { sortBy: SortField; order: SortOrder } = {
+  sortBy: 'model',
+  order: 'asc',
+};
+
+const LIST_KEYS = ['brand', 'type', 'color', 'usage', 'category'] as const;
+const NUMBER_KEYS = ['minSize', 'maxSize', 'minPrice', 'maxPrice'] as const;
+
+/**
+ * Toma el primer valor de un parámetro que puede venir repetido.
+ *
+ * @param value - Valor del parámetro.
+ * @returns El primer texto, o undefined si no había.
+ */
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/**
+ * Convierte un parámetro en una lista de textos sin repetidos.
+ * Acepta "a,b", el parámetro repetido (`['a', 'b,c']`) y descarta espacios y vacíos.
+ *
+ * @param value - Valor del parámetro.
+ * @returns Lista de textos limpios.
+ */
+function toList(value: string | string[] | undefined): string[] {
+  const parts = Array.isArray(value) ? value : [value];
+  const items = parts
+    .flatMap((part) => (part ?? '').split(','))
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return Array.from(new Set(items));
+}
+
+/**
+ * Convierte un parámetro en número.
+ *
+ * @param value - Valor del parámetro.
+ * @returns El número, o undefined si falta o no es un número válido.
+ */
+function toNumber(value: string | string[] | undefined): number | undefined {
+  const raw = first(value)?.trim();
+  if (!raw) {
+    return undefined;
+  }
+
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/**
+ * Indica si un texto es un tipo de producto válido.
+ *
+ * @param value - Texto a revisar.
+ * @returns true si es un ProductType.
+ */
+function isProductType(value: string): value is ProductType {
+  return (PRODUCT_TYPES as readonly string[]).includes(value);
+}
+
+/**
+ * Lee los filtros y el orden del catálogo desde los parámetros de la URL.
+ * Descarta los valores inválidos en vez de fallar: un tipo desconocido o un número
+ * mal escrito se ignoran, y el orden vuelve al valor por defecto.
+ *
+ * @param params - Parámetros de la URL (`searchParams`).
+ * @returns Selección de filtros y orden lista para usar.
+ */
+export function parseCatalogQuery(params: RawParams): CatalogQuery {
+  return {
+    brand: toList(params.brand),
+    type: toList(params.type).filter(isProductType),
+    color: toList(params.color),
+    usage: toList(params.usage),
+    category: toList(params.category),
+    minSize: toNumber(params.minSize),
+    maxSize: toNumber(params.maxSize),
+    minPrice: toNumber(params.minPrice),
+    maxPrice: toNumber(params.maxPrice),
+    sortBy: first(params.sortBy) === 'price' ? 'price' : DEFAULT_SORT.sortBy,
+    order: first(params.order) === 'desc' ? 'desc' : DEFAULT_SORT.order,
+  };
+}
+
+/**
+ * Arma los parámetros de URL (y de la API) a partir de la selección del catálogo.
+ * Las listas se unen con comas y se omite todo lo que no filtra o es el orden por defecto,
+ * así las URLs quedan cortas. Los nombres coinciden con los de GET /products.
+ *
+ * @param query - Selección de filtros y orden.
+ * @param extra - Página y cantidad por página, solo para pedir datos a la API.
+ * @returns Objeto con los parámetros que hay que enviar.
+ */
+export function buildCatalogParams(
+  query: CatalogQuery,
+  extra: { page?: number; limit?: number } = {},
+): Record<string, string> {
+  const params: Record<string, string> = {};
+
+  for (const key of LIST_KEYS) {
+    if (query[key].length > 0) {
+      params[key] = query[key].join(',');
+    }
+  }
+
+  for (const key of NUMBER_KEYS) {
+    const value = query[key];
+    if (value !== undefined) {
+      params[key] = String(value);
+    }
+  }
+
+  if (query.sortBy !== DEFAULT_SORT.sortBy) {
+    params.sortBy = query.sortBy;
+  }
+
+  if (query.order !== DEFAULT_SORT.order) {
+    params.order = query.order;
+  }
+
+  if (extra.page !== undefined) {
+    params.page = String(extra.page);
+  }
+
+  if (extra.limit !== undefined) {
+    params.limit = String(extra.limit);
+  }
+
+  return params;
+}
