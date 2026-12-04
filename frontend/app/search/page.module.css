@@ -3,7 +3,8 @@
   width: 100%;
   max-width: 1072px;
   margin: 0 auto;
-  padding: 16px;
+  /* El header del sitio es fixed (alto ~73px): se reserva ese espacio más 16px de aire. */
+  padding: 89px 16px 16px;
 }
 
 .catalog__loading {
