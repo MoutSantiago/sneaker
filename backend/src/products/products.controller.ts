@@ -1,6 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
+import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
@@ -58,13 +59,33 @@ export class ProductsController {
   }
 
   /**
-   * Busca un unico producto mediante su id.
+   * Busca variantes de productos similares a uno dado.
+   *
+   * Los productos similares se determinan por compartir atributos como
+   * tipo, marca, categoría, etiquetas, material y uso del producto fuente.
+   * Devuelve máximo una variante por producto, ordenadas por peso ponderado.
+   *
+   * @param id Id del producto fuente.
+   * @param limit Cantidad máxima de variantes a retornar.
+   * @returns Lista de variantes de productos similares.
+   */
+  @Get(':id/similar-variants')
+  async getSimilarVariants(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('limit') limit?: number,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getSimilarVariants(id, limit);
+  }
+
+  /**
+   * Busca un único producto mediante su id.
    *
    * @param id Id del producto buscado.
-   * @returns Producto buscado.
+   * @returns DTO completo del producto encontrado: id, modelo, descripción, precio,
+   * tipo, material, marca, variantes (con imagen), colores y talles.
    */
   @Get(':id')
-  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnProductsDto> {
+  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnFullPorductDto> {
     return await this.service.getOne(id);
   }
 
@@ -76,6 +97,6 @@ export class ProductsController {
    */
   @Get(':id/variants')
   async getVariants(@Param('id', ParseIntPipe) id: number): Promise<ReturnVariantsDto> {
-    return await this.service.getVariants(id);
+    return await this.service.getOneVariant(id);
   }
 }

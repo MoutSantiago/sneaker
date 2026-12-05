@@ -25,6 +25,7 @@ const mockService = {
   getManyVariants: jest.fn(),
   getOneVariant: jest.fn(),
   getVariants: jest.fn(),
+  getSimilarVariants: jest.fn(),
 };
 
 describe('ProductsController', () => {
@@ -44,9 +45,10 @@ describe('ProductsController', () => {
     id: 1,
     product_id: 1,
     size: 42 as unknown as product_variant['size'],
-    color: 'blanco',
+    color: 'white',
     stock: 10,
     priority: 3,
+    image_id: null,
   };
 
   beforeEach(async () => {
@@ -108,8 +110,16 @@ describe('ProductsController', () => {
   describe('getOne', () => {
     it('should call service.getOne with the parsed id and return its result', async () => {
       const expected = {
-        data: [baseProduct],
-        pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
+        id: 1,
+        model: 'Air Max 90',
+        description: 'Zapatilla clásica',
+        price: 120,
+        type: 'SHOE',
+        material: 'cuero',
+        brand: 'Nike',
+        variants: [baseVariant],
+        colors: ['white'],
+        sizes: [42],
       };
       mockService.getOne.mockResolvedValue(expected);
 
@@ -153,17 +163,32 @@ describe('ProductsController', () => {
   });
 
   describe('getVariants', () => {
-    it('should call service.getVariants with the parsed id and return its result', async () => {
+    it('should call service.getOneVariant with the parsed id and return its result', async () => {
       const variants = [baseVariant];
       const expected = {
         data: variants,
         pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
       };
-      mockService.getVariants.mockResolvedValue(expected);
+      mockService.getOneVariant.mockResolvedValue(expected);
 
       const result = await controller.getVariants(1);
 
-      expect(mockService.getVariants).toHaveBeenCalledWith(1);
+      expect(mockService.getOneVariant).toHaveBeenCalledWith(1);
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getSimilarVariants', () => {
+    it('should call service.getSimilarVariants with the parsed id and limit and return its result', async () => {
+      const expected = {
+        data: [baseVariant],
+        pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
+      };
+      mockService.getSimilarVariants.mockResolvedValue(expected);
+
+      const result = await controller.getSimilarVariants(1, 5);
+
+      expect(mockService.getSimilarVariants).toHaveBeenCalledWith(1, 5);
       expect(result).toEqual(expected);
     });
   });

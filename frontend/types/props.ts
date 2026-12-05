@@ -15,6 +15,7 @@ export interface ProductCardProps {
     url: string;
   };
   colors: string[];
+  color: string;
   sale?: number;
   stock?: number;
 }
@@ -83,4 +84,14 @@ export interface CarouselProps {
 export interface ButtonLinkProps {
   href: string;
   text: string;
+}
+
+/**
+ * Props para el compoente Review
+ */
+export interface ReviewProps {
+  name: string;
+  text: string;
+  date: Date;
+  stars: number;
 }

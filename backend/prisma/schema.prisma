@@ -29,7 +29,7 @@ model product_variant {
   id         Int     @id @default(autoincrement())
   product_id Int
   size       Decimal @db.Decimal(4, 1)
-  color      String  @db.VarChar(30)
+  color      color_t
   stock      Int     @default(0)
   priority   Int     @default(0)
   image_id   Int?
@@ -113,4 +113,28 @@ enum product_type {
   SHOE
   INSOLE
   SOCK
+}
+
+enum color_t {
+  black
+  white
+  gray
+  beige
+  tan
+  brown
+  navy_blue   @map("navy blue")
+  red
+  burgundy
+  green
+  olive_green @map("olive green")
+  blue
+  light_blue  @map("light blue")
+  pink
+  purple
+  yellow
+  orange
+  cream
+  off_white   @map("off-white")
+  gold
+  silver
 }

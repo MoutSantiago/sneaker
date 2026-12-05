@@ -1,12 +1,37 @@
-import { apiPublic } from "../axios/public";
+import { apiPublic } from '../axios/public';
+import { Product, ReturnVariantsDto } from '@/types';
 
-export async function getVariants() {
+export async function getVariants(limit: number = 12) {
   try {
-    const res = await apiPublic.get("/products/variants", {
-      params: { limit: 12 },
+    const res = await apiPublic.get<ReturnVariantsDto>('/products/variants', {
+      params: { limit: limit },
     });
     return res.data;
   } catch {
-    return [];
+    return { data: [], colors: [], pagination: { total: 0, page: 1, limit, totalPages: 0 } };
+  }
+}
+
+export async function getFullProduct(id: number): Promise<Product | null> {
+  try {
+    const res = await apiPublic.get<Product>(`/products/${id}`);
+    return res.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSimilarVariants(
+  id: number,
+  limit: number,
+): Promise<ReturnVariantsDto | null> {
+  try {
+    const res = await apiPublic.get<ReturnVariantsDto>(
+      `/products/${id}/similar-variants`,
+      { params: { limit: limit } },
+    );
+    return res.data;
+  } catch {
+    return null;
   }
 }

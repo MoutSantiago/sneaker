@@ -1,10 +1,9 @@
-import { IsArray, IsNotEmpty, ValidateNested, IsString } from 'class-validator';
+import { IsArray, IsNotEmpty, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { product_variant } from '../../generated/prisma/client';
 import { PaginationDto } from './return-product.dto';
 
 type ProductVariant = product_variant & {
-  imageUrl?: string;
   image?:
     | {
         width: number | null;

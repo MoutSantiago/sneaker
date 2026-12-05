@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Controller,
   Delete,
   HttpCode,
@@ -9,11 +8,10 @@ import {
   Post,
   Query,
   UploadedFile,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ImagesService, ImageResponse } from './images.service';
+import { ImagesService } from './images.service';
 
 // Type for Multer file (matches global Express.Multer.File)
 interface MulterFile {

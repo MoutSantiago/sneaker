@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ProductCard.module.css';
+import colorStyles from './Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
 import type { ProductCardProps } from '@/types';
@@ -27,6 +28,7 @@ export default function ProductCard({
   price,
   image,
   colors,
+  color,
   sale,
   stock,
 }: ProductCardProps) {
@@ -49,12 +51,12 @@ export default function ProductCard({
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
                   <Link
-                    href={`/product/${id}`}
+                    href={`/search/${id}?color=${color}`}
                     aria-label={`Color ${color}`}
                     data-testid={`product-card-color-link-${index}`}
                   >
                     <span
-                      className={`${styles['color']} ${styles[colorClass]}`}
+                      className={`${styles['color']} ${colorStyles[colorClass]}`}
                       data-testid={`product-card-color-swatch-${index}`}
                     ></span>
                   </Link>
@@ -118,7 +120,7 @@ export default function ProductCard({
         </div>
 
         <div className='info__link-container' data-testid='product-card-links'>
-          <ButtonLink href={`/products/${id}`} text='Ver producto' />
+          <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
         </div>
       </div>
     </article>

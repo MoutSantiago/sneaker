@@ -1,0 +1,43 @@
+.review {
+  box-sizing: border-box;
+  width: 100%;
+  padding-bottom: 16px;
+  border-bottom: solid 2px var(--border-color);
+}
+
+.review__stars {
+  display: flex;
+  gap: 8px;
+}
+
+.star {
+  background-color: var(--foreground-secondary);
+  -webkit-mask: url('../public/star.svg') no-repeat center / contain;
+  mask: url('../public/star.svg') no-repeat center / contain;
+}
+
+.star--fill {
+  background-color: #fea81f;
+}
+
+.review__header {
+  justify-content: space-between;
+  display: flex;
+}
+
+.review__user {
+  font-size: 1.2rem;
+  font-weight: 500;
+  margin: 8px 0;
+}
+
+.review__text {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.review__date {
+  color: var(--foreground-secondary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
