@@ -1,5 +1,6 @@
 import ProductGrid from './ProductGrid';
 import FiltersPanel from './FiltersPanel';
+import SortSelect from './SortSelect';
 import TypeChips from './TypeChips';
 import { getCatalogFilters, getCatalogProducts } from '@/lib/api/products';
 import { buildSearchHref, parseCatalogQuery } from '@/lib/catalog-query';
@@ -32,10 +33,13 @@ export default async function CatalogContent({ searchParams }: CatalogContentPro
 
       <div className={styles['results']}>
         <header className={styles['header']}>
-          <h1 className={styles['count']} data-testid='catalog-count'>
-            {total === 1 ? '1 resultado' : `${total} resultados`}
-          </h1>
-          <TypeChips query={query} types={filters.types} />
+          <div className={styles['heading']}>
+            <h1 className={styles['count']} data-testid='catalog-count'>
+              {total === 1 ? '1 resultado' : `${total} resultados`}
+            </h1>
+            <TypeChips query={query} types={filters.types} />
+          </div>
+          <SortSelect query={query} />
         </header>
 
         <ProductGrid key={buildSearchHref(query)} initial={catalog} query={query} />

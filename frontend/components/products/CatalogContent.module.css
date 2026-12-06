@@ -1,5 +1,14 @@
 .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: 8px;
+}
+
+.heading {
+  min-width: 0;
 }
 
 .count {

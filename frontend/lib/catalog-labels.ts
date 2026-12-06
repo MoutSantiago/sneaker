@@ -1,4 +1,5 @@
 import type { FilterGroup } from './catalog-query';
+import type { SortField, SortOrder } from '@/types';
 
 /**
  * Nombres en español de los colores de la base de datos.
@@ -87,3 +88,19 @@ export function getFilterLabel(group: FilterGroup, value: string): string {
       return value;
   }
 }
+
+/**
+ * Opciones del selector de orden del catálogo. El `value` identifica la combinación de
+ * campo y sentido; la primera es el orden por defecto de la API.
+ */
+export const SORT_OPTIONS: {
+  value: string;
+  label: string;
+  sortBy: SortField;
+  order: SortOrder;
+}[] = [
+  { value: 'model-asc', label: 'Nombre: A-Z', sortBy: 'model', order: 'asc' },
+  { value: 'model-desc', label: 'Nombre: Z-A', sortBy: 'model', order: 'desc' },
+  { value: 'price-asc', label: 'Precio: menor a mayor', sortBy: 'price', order: 'asc' },
+  { value: 'price-desc', label: 'Precio: mayor a menor', sortBy: 'price', order: 'desc' },
+];

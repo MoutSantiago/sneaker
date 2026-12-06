@@ -1,4 +1,4 @@
-import { getFilterLabel } from './catalog-labels';
+import { SORT_OPTIONS, getFilterLabel } from './catalog-labels';
 
 describe('lib/catalog-labels', () => {
   describe('getFilterLabel', () => {
@@ -37,6 +37,24 @@ describe('lib/catalog-labels', () => {
     it('should show an unknown value as it comes', () => {
       expect(getFilterLabel('color', 'fucsia')).toBe('fucsia');
       expect(getFilterLabel('usage', 'constructor')).toBe('constructor');
+    });
+  });
+
+  describe('SORT_OPTIONS', () => {
+    it('should offer the four combinations of field and direction', () => {
+      const combinations = SORT_OPTIONS.map((option) => `${option.sortBy}-${option.order}`);
+
+      expect(combinations).toEqual(['model-asc', 'model-desc', 'price-asc', 'price-desc']);
+    });
+
+    it('should use the combination as the value of each option', () => {
+      for (const option of SORT_OPTIONS) {
+        expect(option.value).toBe(`${option.sortBy}-${option.order}`);
+      }
+    });
+
+    it('should start with the default sort of the API', () => {
+      expect(SORT_OPTIONS[0]).toMatchObject({ sortBy: 'model', order: 'asc' });
     });
   });
 });

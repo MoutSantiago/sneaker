@@ -109,4 +109,10 @@ describe('CatalogContent', () => {
     expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
     expect(screen.getByLabelText('Nike')).toBeChecked();
   });
+
+  it('muestra el selector de orden con la opción de la URL', async () => {
+    await renderContent({ sortBy: 'price', order: 'desc' });
+
+    expect(screen.getByTestId('sort-select')).toHaveValue('price-desc');
+  });
 });

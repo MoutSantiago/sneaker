@@ -157,3 +157,12 @@ export interface RangeFilterProps {
   /** Se llama al soltar el slider con los nuevos límites; sin valor significa "sin límite". */
   onCommit: (min: number | undefined, max: number | undefined) => void;
 }
+
+/**
+ * Props del componente SortSelect.
+ * @interface SortSelectProps
+ */
+export interface SortSelectProps {
+  /** Filtros y orden actuales: define la opción elegida y se conserva al cambiar el orden. */
+  query: CatalogQuery;
+}
