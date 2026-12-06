@@ -134,3 +134,26 @@ export interface FiltersPanelProps {
   /** Opciones de cada grupo con sus contadores (de GET /products/filters). */
   filters: CatalogFiltersResponse;
 }
+
+/**
+ * Props del componente RangeFilter.
+ * @interface RangeFilterProps
+ */
+export interface RangeFilterProps {
+  /** Identifica el rango; se usa en los data-testid. */
+  name: 'price' | 'size';
+  /** Nombre del rango, por ejemplo "Precio" o "Talle". */
+  label: string;
+  /** Mínimo, máximo y paso del slider. */
+  bounds: { min: number; max: number; step: number };
+  /** Mínimo elegido en la URL; sin valor significa "sin límite". */
+  selectedMin?: number;
+  /** Máximo elegido en la URL; sin valor significa "sin límite". */
+  selectedMax?: number;
+  /** Texto que va antes de cada valor, por ejemplo "$ ". */
+  prefix?: string;
+  /** Cantidad de productos que cumplen la selección actual. */
+  total: number;
+  /** Se llama al soltar el slider con los nuevos límites; sin valor significa "sin límite". */
+  onCommit: (min: number | undefined, max: number | undefined) => void;
+}

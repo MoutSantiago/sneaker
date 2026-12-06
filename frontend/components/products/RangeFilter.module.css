@@ -1,0 +1,131 @@
+.range {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.range__title {
+  margin-bottom: 12px;
+  padding: 0;
+  color: #262d33;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.range__values {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 8px;
+}
+
+.range__value {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: solid 1px var(--primary);
+  border-radius: 5px;
+  background-color: #ffffff;
+  color: var(--primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.range__dash {
+  flex: 0 0 24px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--primary);
+}
+
+.range__slider {
+  position: relative;
+  height: 24px;
+}
+
+.range__rail {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  left: 10px;
+  height: 8px;
+  border-radius: 2.5px;
+  background-color: #d9dadb;
+  transform: translateY(-50%);
+}
+
+.range__active {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-color: var(--primary);
+}
+
+.range__input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range__input--on-top {
+  z-index: 2;
+}
+
+.range__input::-webkit-slider-runnable-track {
+  background: transparent;
+}
+
+.range__input::-moz-range-track {
+  background: transparent;
+}
+
+.range__input::-webkit-slider-thumb {
+  width: 21px;
+  height: 23px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--primary);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.range__input::-moz-range-thumb {
+  width: 21px;
+  height: 23px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--primary);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.range__input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
+
+.range__input:focus-visible::-moz-range-thumb {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
+
+.range__total {
+  margin: 8px 0 0;
+  color: #939699;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 15px;
+}

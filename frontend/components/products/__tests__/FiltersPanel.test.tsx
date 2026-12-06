@@ -136,4 +136,40 @@ describe('FiltersPanel', () => {
     expect(toggle).toHaveTextContent('Ocultar filtros');
     expect(groups).toHaveClass('filters__groups--open');
   });
+
+  it('muestra los rangos de precio y talle con la cantidad de productos', () => {
+    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+
+    expect(screen.getByRole('group', { name: 'Precio' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Talle' })).toBeInTheDocument();
+    expect(screen.getAllByText('40 productos encontrados')).toHaveLength(2);
+  });
+
+  it('no muestra un rango sin datos', () => {
+    const noPrice = { ...filters, price: { min: null, max: null } };
+    render(<FiltersPanel query={emptyQuery} filters={noPrice} />);
+
+    expect(screen.queryByRole('group', { name: 'Precio' })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Talle' })).toBeInTheDocument();
+  });
+
+  it('agrega el precio a la URL al soltar el slider', () => {
+    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+    const low = screen.getByLabelText('Precio mínimo');
+
+    fireEvent.change(low, { target: { value: '60' } });
+    fireEvent.pointerUp(low);
+
+    expect(mockPush).toHaveBeenCalledWith('/search?minPrice=60', { scroll: false });
+  });
+
+  it('agrega el talle a la URL y conserva los demás filtros', () => {
+    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} />);
+    const high = screen.getByLabelText('Talle máximo');
+
+    fireEvent.change(high, { target: { value: '42' } });
+    fireEvent.pointerUp(high);
+
+    expect(mockPush).toHaveBeenCalledWith('/search?brand=Nike&maxSize=42', { scroll: false });
+  });
 });

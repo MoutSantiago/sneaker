@@ -2,10 +2,18 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import RangeFilter from './RangeFilter';
 import { getFilterLabel } from '@/lib/catalog-labels';
-import { buildSearchHref, isFilterSelected, toggleFilterValue } from '@/lib/catalog-query';
-import type { FilterGroup } from '@/lib/catalog-query';
-import type { FiltersPanelProps } from '@/types';
+import {
+  buildSearchHref,
+  getRangeValues,
+  getSliderBounds,
+  isFilterSelected,
+  setRangeValues,
+  toggleFilterValue,
+} from '@/lib/catalog-query';
+import type { FilterGroup, RangeGroup } from '@/lib/catalog-query';
+import type { CatalogQuery, FiltersPanelProps } from '@/types';
 import styles from './FiltersPanel.module.css';
 
 /**
@@ -25,6 +33,14 @@ const GROUPS: {
 ];
 
 /**
+ * Rangos del panel, en el orden del Figma.
+ */
+const RANGES: { range: RangeGroup; label: string; prefix: string }[] = [
+  { range: 'price', label: 'Precio', prefix: '$ ' },
+  { range: 'size', label: 'Talle', prefix: '' },
+];
+
+/**
  * Panel lateral de filtros del catálogo. Cada checkbox cambia la dirección de la página
  * (los filtros viajan en la URL) y la grilla se actualiza al instante. Las opciones sin
  * productos se deshabilitan, salvo que ya estén elegidas, para poder sacarlas.
@@ -41,10 +57,18 @@ export default function FiltersPanel({ query, filters }: FiltersPanelProps) {
   const [isPending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
 
-  const handleToggle = (group: FilterGroup, value: string) => {
+  const navigate = (next: CatalogQuery) => {
     startTransition(() => {
-      router.push(buildSearchHref(toggleFilterValue(query, group, value)), { scroll: false });
+      router.push(buildSearchHref(next), { scroll: false });
     });
+  };
+
+  const handleToggle = (group: FilterGroup, value: string) => {
+    navigate(toggleFilterValue(query, group, value));
+  };
+
+  const handleRangeCommit = (range: RangeGroup, min?: number, max?: number) => {
+    navigate(setRangeValues(query, range, min, max));
   };
 
   return (
@@ -104,6 +128,30 @@ export default function FiltersPanel({ query, filters }: FiltersPanelProps) {
                 })}
               </ul>
             </fieldset>
+          );
+        })}
+
+        {RANGES.map(({ range, label, prefix }) => {
+          const slider = getSliderBounds(range, filters[range]);
+
+          if (!slider) {
+            return null;
+          }
+
+          const selected = getRangeValues(query, range);
+
+          return (
+            <RangeFilter
+              key={range}
+              name={range}
+              label={label}
+              prefix={prefix}
+              bounds={slider}
+              selectedMin={selected.min}
+              selectedMax={selected.max}
+              total={filters.total}
+              onCommit={(min, max) => handleRangeCommit(range, min, max)}
+            />
           );
         })}
       </div>

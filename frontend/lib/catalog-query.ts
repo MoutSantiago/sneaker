@@ -1,4 +1,4 @@
-import type { CatalogQuery, ProductType, SortField, SortOrder } from '@/types';
+import type { CatalogQuery, ProductType, RangeBounds, SortField, SortOrder } from '@/types';
 
 /**
  * Parámetros tal como los entrega Next.js (`searchParams`): un texto, una lista o nada.
@@ -204,4 +204,69 @@ export function toggleFilterValue(
     ? query[group].filter((item) => item !== value)
     : [...query[group], value];
   return { ...query, [group]: next };
+}
+
+/**
+ * Rangos que se eligen con un slider.
+ */
+export type RangeGroup = 'price' | 'size';
+
+/**
+ * Lee los límites elegidos de un rango.
+ *
+ * @param query - Selección de filtros y orden.
+ * @param range - Rango a leer.
+ * @returns Mínimo y máximo elegidos; sin valor significa "sin límite".
+ */
+export function getRangeValues(
+  query: CatalogQuery,
+  range: RangeGroup,
+): { min?: number; max?: number } {
+  return range === 'price'
+    ? { min: query.minPrice, max: query.maxPrice }
+    : { min: query.minSize, max: query.maxSize };
+}
+
+/**
+ * Cambia los límites de un rango. No modifica la selección original.
+ *
+ * @param query - Selección de filtros y orden.
+ * @param range - Rango a cambiar.
+ * @param min - Nuevo mínimo; sin valor quita el límite.
+ * @param max - Nuevo máximo; sin valor quita el límite.
+ * @returns Nueva selección.
+ */
+export function setRangeValues(
+  query: CatalogQuery,
+  range: RangeGroup,
+  min?: number,
+  max?: number,
+): CatalogQuery {
+  return range === 'price'
+    ? { ...query, minPrice: min, maxPrice: max }
+    : { ...query, minSize: min, maxSize: max };
+}
+
+/**
+ * Calcula el mínimo, el máximo y el paso de un slider a partir de los límites de la API.
+ * El precio se redondea hacia afuera para que entren todos los productos y el talle avanza
+ * de a medio punto.
+ *
+ * @param range - Rango del slider.
+ * @param bounds - Límites devueltos por GET /products/filters.
+ * @returns Límites y paso del slider, o null si no hay datos o hay un único valor.
+ */
+export function getSliderBounds(
+  range: RangeGroup,
+  bounds: RangeBounds,
+): { min: number; max: number; step: number } | null {
+  if (bounds.min === null || bounds.max === null) {
+    return null;
+  }
+
+  const isPrice = range === 'price';
+  const min = isPrice ? Math.floor(bounds.min) : bounds.min;
+  const max = isPrice ? Math.ceil(bounds.max) : bounds.max;
+
+  return max > min ? { min, max, step: isPrice ? 1 : 0.5 } : null;
 }

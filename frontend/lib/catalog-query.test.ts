@@ -1,8 +1,11 @@
 import {
   buildCatalogParams,
   buildSearchHref,
+  getRangeValues,
+  getSliderBounds,
   isFilterSelected,
   parseCatalogQuery,
+  setRangeValues,
   toggleFilterValue,
 } from './catalog-query';
 import type { CatalogQuery } from '@/types';
@@ -243,6 +246,72 @@ describe('lib/catalog-query', () => {
       const result = toggleFilterValue(emptyQuery, 'type', 'HACK');
 
       expect(result).toBe(emptyQuery);
+    });
+  });
+
+  describe('getRangeValues and setRangeValues', () => {
+    it('should read the limits of each range', () => {
+      const query: CatalogQuery = {
+        ...emptyQuery,
+        minPrice: 50,
+        maxPrice: 120,
+        minSize: 38,
+        maxSize: 44,
+      };
+
+      expect(getRangeValues(query, 'price')).toEqual({ min: 50, max: 120 });
+      expect(getRangeValues(query, 'size')).toEqual({ min: 38, max: 44 });
+    });
+
+    it('should change only the limits of the given range', () => {
+      const query: CatalogQuery = { ...emptyQuery, minSize: 38, brand: ['Nike'] };
+
+      const result = setRangeValues(query, 'price', 50, 120);
+
+      expect(result).toEqual({ ...query, minPrice: 50, maxPrice: 120 });
+    });
+
+    it('should remove a limit when no value is given', () => {
+      const query: CatalogQuery = { ...emptyQuery, minSize: 38, maxSize: 44 };
+
+      const result = setRangeValues(query, 'size', undefined, 44);
+
+      expect(result.minSize).toBeUndefined();
+      expect(result.maxSize).toBe(44);
+    });
+
+    it('should not modify the original selection', () => {
+      const query: CatalogQuery = { ...emptyQuery, minPrice: 50 };
+
+      setRangeValues(query, 'price', 60, 90);
+
+      expect(query.minPrice).toBe(50);
+    });
+  });
+
+  describe('getSliderBounds', () => {
+    it('should round the price bounds outwards', () => {
+      expect(getSliderBounds('price', { min: 40.42, max: 158.69 })).toEqual({
+        min: 40,
+        max: 159,
+        step: 1,
+      });
+    });
+
+    it('should keep the size bounds and move in half steps', () => {
+      expect(getSliderBounds('size', { min: 36, max: 45.5 })).toEqual({
+        min: 36,
+        max: 45.5,
+        step: 0.5,
+      });
+    });
+
+    it('should return null when there is no data', () => {
+      expect(getSliderBounds('price', { min: null, max: null })).toBeNull();
+    });
+
+    it('should return null when every product has the same value', () => {
+      expect(getSliderBounds('size', { min: 40, max: 40 })).toBeNull();
     });
   });
 });
