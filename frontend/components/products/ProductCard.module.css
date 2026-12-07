@@ -45,11 +45,17 @@
 }
 
 .info__title {
-  margin: 0;
-  padding-bottom: 8px;
-  font-size: 2rem;
+  margin: 0 0 8px;
+  font-size: 1.5rem;
   font-style: italic;
   font-weight: 400;
+  /* Máximo dos renglones: si el nombre es más largo se corta con "…" y el botón sigue visible. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .info__description {
