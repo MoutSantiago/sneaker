@@ -37,6 +37,10 @@ export interface CatalogProduct {
   material: string | null;
   brand_id: number;
   image?: CatalogImage;
+  /** Color de la variante cuya imagen se muestra. */
+  color?: string;
+  /** Colores en que se vende el producto. */
+  colors?: string[];
 }
 
 /**

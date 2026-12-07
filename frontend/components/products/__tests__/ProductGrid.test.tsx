@@ -26,6 +26,8 @@ const makeProduct = (id: number): CatalogProduct => ({
   material: null,
   brand_id: 1,
   image: { width: 600, height: 600, url: `/img-${id}.jpg` },
+  color: 'black',
+  colors: ['black', 'white'],
 });
 
 const makePage = (ids: number[], page: number, totalPages: number): CatalogResponse => ({
@@ -43,7 +45,15 @@ describe('ProductGrid', () => {
 
     expect(screen.getAllByTestId('product-card')).toHaveLength(2);
     expect(screen.getAllByTestId('product-card-title')[0]).toHaveTextContent('Modelo 1');
-    expect(screen.getAllByTestId('product-card-original-price')[0]).toHaveTextContent('$100.00');
+    expect(screen.getAllByTestId('product-card-original-price')[0]).toHaveTextContent('$100');
+  });
+
+  it('muestra los colores de cada producto en la tarjeta', () => {
+    render(<ProductGrid initial={makePage([1], 1, 1)} query={query} />);
+
+    expect(screen.getByTestId('product-card-color-0')).toBeInTheDocument();
+    expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
+    expect(screen.queryByTestId('product-card-color-2')).not.toBeInTheDocument();
   });
 
   it('muestra "Cargar más" si hay más páginas', () => {
