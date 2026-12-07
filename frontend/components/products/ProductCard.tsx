@@ -18,7 +18,6 @@ import type { ProductCardProps } from '@/types';
  * @param {string[]} props.colors - Opciones de color disponibles
  * @param {number} [props.sale] - Porcentaje de descuento opcional
  * @param {number} [props.stock] - Cantidad de stock opcional
- * @param {boolean} [props.alwaysShowInfo] - Variante estática: nombre y precio siempre visibles
  * @returns {JSX.Element} Artículo de la tarjeta de producto con figura, colores, info de precio y enlaces de acción
  */
 export default function ProductCard({
@@ -30,13 +29,9 @@ export default function ProductCard({
   colors,
   sale,
   stock,
-  alwaysShowInfo = false,
 }: ProductCardProps) {
   return (
-    <article
-      className={`${styles['card__container']} ${alwaysShowInfo ? styles['card__container--static'] : ''} card`}
-      data-testid='product-card'
-    >
+    <article className={`${styles['card__container']} card`} data-testid='product-card'>
       <figure className={styles['card__figure']}>
         <Image
           className={styles['figure__img']}
@@ -47,29 +42,27 @@ export default function ProductCard({
           data-testid='product-card-image'
         ></Image>
 
-        {!alwaysShowInfo && (
-          <fieldset className={styles['card__colors']} data-testid='product-card-colors'>
-            <ul className={styles['color__list']}>
-              {colors?.map((color, index) => {
-                const colorClass = color === 'grey' ? 'color--gray' : `color--${color}`;
-                return (
-                  <li key={index} data-testid={`product-card-color-${index}`}>
-                    <Link
-                      href={`/product/${id}`}
-                      aria-label={`Color ${color}`}
-                      data-testid={`product-card-color-link-${index}`}
-                    >
-                      <span
-                        className={`${styles['color']} ${styles[colorClass]}`}
-                        data-testid={`product-card-color-swatch-${index}`}
-                      ></span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </fieldset>
-        )}
+        <fieldset className={styles['card__colors']} data-testid='product-card-colors'>
+          <ul className={styles['color__list']}>
+            {colors?.map((color, index) => {
+              const colorClass = color === 'grey' ? 'color--gray' : `color--${color}`;
+              return (
+                <li key={index} data-testid={`product-card-color-${index}`}>
+                  <Link
+                    href={`/product/${id}`}
+                    aria-label={`Color ${color}`}
+                    data-testid={`product-card-color-link-${index}`}
+                  >
+                    <span
+                      className={`${styles['color']} ${styles[colorClass]}`}
+                      data-testid={`product-card-color-swatch-${index}`}
+                    ></span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
 
         <div className={styles['card__actions']} data-testid='product-card-actions'>
           <Link
@@ -93,21 +86,19 @@ export default function ProductCard({
         <h3 className={styles['info__title']} data-testid='product-card-title'>
           {model}
         </h3>
-        {!alwaysShowInfo && (
-          <p
-            className={`${styles['info__description']} text-secondary`}
-            data-testid='product-card-description'
-          >
-            {description}
-          </p>
-        )}
+        <p
+          className={`${styles['info__description']} text-secondary`}
+          data-testid='product-card-description'
+        >
+          {description}
+        </p>
 
         <div className={styles['info__price-row']} data-testid='product-card-price-row'>
           <p
             className={`${styles['info__price']} ${sale ? styles['info__price--discount'] : undefined}`}
             data-testid='product-card-original-price'
           >
-            {`$${alwaysShowInfo ? price.toFixed(2) : price}`}
+            {`$${price}`}
           </p>
           {sale ? (
             <div
@@ -126,11 +117,9 @@ export default function ProductCard({
           ) : undefined}
         </div>
 
-        {!alwaysShowInfo && (
-          <div className='info__link-container' data-testid='product-card-links'>
-            <ButtonLink href={`/products/${id}`} text='Ver producto' />
-          </div>
-        )}
+        <div className='info__link-container' data-testid='product-card-links'>
+          <ButtonLink href={`/products/${id}`} text='Ver producto' />
+        </div>
       </div>
     </article>
   );

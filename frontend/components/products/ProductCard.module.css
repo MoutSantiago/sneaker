@@ -289,37 +289,3 @@
   opacity: 1;
   visibility: visible;
 }
-
-/* Variante estática (catálogo): imagen, nombre y precio siempre visibles */
-.card__container--static {
-  flex-direction: column;
-  aspect-ratio: auto;
-  max-width: none;
-  gap: 12px;
-}
-
-.card__container--static .card__figure,
-.card__container--static:hover .card__figure {
-  flex: 0 0 auto;
-  aspect-ratio: 302 / 190;
-}
-
-.card__container--static .card__info,
-.card__container--static:hover .card__info {
-  flex: 0 0 auto;
-  padding: 0;
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  overflow: visible;
-}
-
-.card__container--static .info__title {
-  padding-bottom: 4px;
-  font-size: 1rem;
-  font-style: normal;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
