@@ -117,20 +117,29 @@ export class ProductsService {
   /**
    * Convierte un producto con sus variantes en el formato que consume la grilla.
    *
-   * Toma la imagen de la primera variante que tenga una (las variantes llegan
-   * ordenadas por prioridad descendente) y descarta la lista de variantes.
+   * Elige la variante que representa al producto: si se filtró por color, solo cuentan las
+   * variantes de esos colores (así la imagen coincide con el filtro). Entre ellas toma la
+   * primera con imagen (llegan ordenadas por prioridad descendente) o, si ninguna tiene
+   * imagen, la primera. Además lista los colores en que se vende el producto.
    *
    * @param productWithVariants - Producto con sus variantes visibles e imágenes.
-   * @returns Producto con su imagen representativa, o sin imagen si ninguna variante la tiene.
+   * @param selectedColors - Colores elegidos en el filtro (vacío si no se filtró por color).
+   * @returns Producto con su imagen, el color de esa imagen y todos sus colores.
    */
-  private toCatalogProduct({
-    product_variant: variants,
-    ...rest
-  }: ProductWithVariants): CatalogProduct {
-    const image = variants.find((variant) => variant.image)?.image;
+  private toCatalogProduct(
+    { product_variant: variants, ...rest }: ProductWithVariants,
+    selectedColors: string[] = [],
+  ): CatalogProduct {
+    const colors = [...new Set(variants.map((variant) => variant.color))];
+    const matching = variants.filter((variant) => selectedColors.includes(variant.color));
+    const candidates = matching.length > 0 ? matching : variants;
+    const shown = candidates.find((variant) => variant.image) ?? candidates[0];
+    const image = shown?.image;
 
     return {
       ...rest,
+      colors,
+      color: shown?.color,
       image: image
         ? {
             width: image.width,
@@ -244,7 +253,7 @@ export class ProductsService {
     ]);
 
     return {
-      data: products.map((item) => this.toCatalogProduct(item)),
+      data: products.map((item) => this.toCatalogProduct(item, query.color)),
       pagination: {
         total,
         page,

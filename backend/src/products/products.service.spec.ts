@@ -138,7 +138,7 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany({}));
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: {} });
       // La lista de variantes no se expone: la respuesta trae solo el producto (y su imagen).
-      expect(result.data).toEqual([baseProduct]);
+      expect(result.data).toEqual([{ ...baseProduct, colors: [] }]);
       expect(result.pagination).toEqual({
         total: 1,
         page: 1,
@@ -348,6 +348,112 @@ describe('ProductsService', () => {
       const result = await service.getMany({});
 
       expect(result.data[0].image).toBeUndefined();
+    });
+
+    it('should list the distinct colors of the visible variants in priority order', async () => {
+      mockPrisma.$transaction.mockResolvedValue([
+        [
+          {
+            ...baseProduct,
+            product_variant: [
+              { id: 1, color: 'yellow', priority: 5, image: null },
+              { id: 2, color: 'gray', priority: 4, image: null },
+              { id: 3, color: 'yellow', priority: 2, image: null },
+            ],
+          },
+        ],
+        1,
+      ]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].colors).toEqual(['yellow', 'gray']);
+    });
+
+    it('should report the color of the variant whose image is shown', async () => {
+      mockStorage.publicUrl.mockImplementation((key: string) => `https://cdn.test/${key}`);
+      mockPrisma.$transaction.mockResolvedValue([
+        [
+          {
+            ...baseProduct,
+            product_variant: [
+              { id: 1, color: 'black', priority: 5, image: null },
+              {
+                id: 2,
+                color: 'white',
+                priority: 3,
+                image: { object_key: 'white.webp', width: 600, height: 400 },
+              },
+            ],
+          },
+        ],
+        1,
+      ]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].color).toBe('white');
+    });
+
+    it('should show the variant of the selected color when filtering by color', async () => {
+      mockStorage.publicUrl.mockImplementation((key: string) => `https://cdn.test/${key}`);
+      mockPrisma.$transaction.mockResolvedValue([
+        [
+          {
+            ...baseProduct,
+            product_variant: [
+              {
+                id: 1,
+                color: 'yellow',
+                priority: 5,
+                image: { object_key: 'yellow.webp', width: 600, height: 400 },
+              },
+              {
+                id: 2,
+                color: 'gray',
+                priority: 3,
+                image: { object_key: 'gray.webp', width: 600, height: 400 },
+              },
+            ],
+          },
+        ],
+        1,
+      ]);
+
+      const result = await service.getMany({ color: ['gray'] });
+
+      expect(result.data[0].color).toBe('gray');
+      expect(result.data[0].image?.url).toBe('https://cdn.test/gray.webp');
+      expect(result.data[0].colors).toEqual(['yellow', 'gray']);
+    });
+
+    it('should use the first variant when none has an image', async () => {
+      mockPrisma.$transaction.mockResolvedValue([
+        [
+          {
+            ...baseProduct,
+            product_variant: [
+              { id: 1, color: 'black', priority: 5, image: null },
+              { id: 2, color: 'white', priority: 3, image: null },
+            ],
+          },
+        ],
+        1,
+      ]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].color).toBe('black');
+      expect(result.data[0].image).toBeUndefined();
+    });
+
+    it('should return no color when the product has no visible variants', async () => {
+      givenProducts();
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].color).toBeUndefined();
+      expect(result.data[0].colors).toEqual([]);
     });
   });
 
