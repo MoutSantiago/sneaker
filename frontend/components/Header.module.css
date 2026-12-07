@@ -3,19 +3,22 @@
   width: 100vw;
   display: flex;
   align-items: center;
+  gap: 24px;
+  padding: 8px 24px;
   background-color: var(--header-background);
-  padding: 4px 24px;
   box-shadow: 0 0 16px #00000040;
   position: sticky;
   top: 0;
   left: 0;
   z-index: 1000;
+  justify-content: flex-start;
 }
 
 .header__list {
   display: flex;
   gap: 16px;
-  flex-grow: 1;
+  margin: 0;
+  padding: 0;
   color: var(--primary);
   list-style: none;
 }
@@ -25,7 +28,10 @@
   cursor: pointer;
 }
 
+/* Categorías: pegadas al logo, a la izquierda */
 .list--filter {
+  flex-grow: 1;
+  justify-content: flex-start;
   text-decoration: underline;
 }
 
@@ -33,11 +39,410 @@
   color: var(--primary-focus);
 }
 
+/* Íconos: a la derecha */
 .list--icons {
-  display: flex;
-  gap: 16px;
   flex-grow: 0;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
 }
+
+.header--icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Botón de texto: se ve igual que Marcas / Variantes */
+.header--link-button,
+.header--link-button:hover,
+.header--link-button:focus,
+.header--link-button:active {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit; /* toma el color del li, incluido el hover */
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Modal del buscador ---------- */
+
+.search--overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background-color: rgba(0, 0, 0, 0.25);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 88px 16px 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.search--modal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 660px;
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 20px #00000030;
+  animation: search-move-in 300ms ease-out;
+}
+
+.search--label {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0.0208em;
+  color: #000000;
+  margin: 0;
+  text-align: left;
+}
+
+.header--search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search--input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.header--search__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px 0 44px;
+  border: solid 1px #dadada;
+  border-radius: 5px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 28px;
+  letter-spacing: 0.0143em;
+  color: #000000;
+  background-color: #f9f9f9;
+}
+
+.header--search__input::placeholder {
+  color: #737373;
+}
+
+.header--search__input:focus {
+  outline: none;
+  border-color: #bdbdbd;
+}
+
+.search--icon-button {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search--icon-button img {
+  width: 16px;
+  height: 16px;
+}
+
+/* Sugerencias: van dentro de la tarjeta, debajo del input */
+.search--dropdown {
+  border: solid 1px #d9d9d9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.search--dropdown__item {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+  color: #000000;
+  margin: 0;
+  padding: 12px 16px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search--dropdown__item:hover {
+  background-color: #f6f6f6;
+}
+
+/* Move in hacia abajo: entra desde arriba de la pantalla */
+@keyframes search-move-in {
+  from {
+    transform: translateY(calc(-100% - 88px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search--modal {
+    animation: none;
+  }
+}
+
+/* ---------- Panel de filtros (Categorias / Marcas / Variantes) ---------- */
+
+/* Recorta la animación para que el panel no se vea pasando sobre el header */
+.filter--clip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.filter--modal {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 48px;
+  padding: 32px;
+  background-color: #991218;
+  animation: filter-move-in 300ms ease-out;
+}
+
+/* Sin color: solo detecta el click afuera. Queda debajo del header (z-index 1000) */
+.filter--backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+.filter--section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Panel de Marcas: fila horizontal centrada, gap 48px entre marcas */
+.filter--section--marcas {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Panel de Variantes: Talle | divisor | Color.
+   stretch hace que el divisor ocupe toda la altura del contenido
+   (antes con flex-start y height:100% quedaba en 0 y no se veía) */
+.filter--section--variantes {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: 48px;
+  margin: 0;
+  padding: 10px;
+}
+
+/* Divisor vertical entre Talle y Color */
+.filter--divisor {
+  width: 1px;
+  align-self: stretch;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  margin: -15px 0;
+}
+
+/* Grilla de opciones (4 columnas, gap 8px). Las filas toman la altura de su contenido */
+.filter--grilla {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-content: start;
+  gap: 8px;
+  width: 236px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ítem de talle: celda numérica con borde */
+.filter--item--talle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  margin: 0;
+  background: none;
+  border: solid 2px #ffffff;
+  border-radius: 7px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4em;
+  letter-spacing: normal;
+  color: #ffffff;
+  text-align: center;
+  cursor: pointer;
+}
+
+.filter--item--talle:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Ítem de color: celda con swatch circular */
+.filter--item--color {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  margin: 0;
+  background: none;
+  border: solid 2px #ffffff;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.filter--item--color:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Swatch circular: liso (1 color) o partido al medio (2 colores) vía inline style */
+.filter--color-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Ítem de marca: logo + nombre, gap 8px, padding 10px */
+.filter--item--brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  margin: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Nombre de marca: blanco, subrayado, Montserrat SemiBold 600, 16px, line-height 1.4em */
+.filter--brand-name {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4em;
+  letter-spacing: normal;
+  color: #ffffff;
+  text-decoration: underline;
+  text-align: left;
+  margin: 0;
+  padding: 0;
+}
+
+.filter--title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4em;
+  letter-spacing: normal;
+  color: #ffffff;
+  text-decoration: underline;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  cursor: default;
+}
+
+.filter--item {
+  background: none;
+  border: none;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.4em;
+  letter-spacing: normal;
+  color: #ffffff;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Move in hacia abajo */
+@keyframes filter-move-in {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Move out hacia arriba (inversa de la entrada, mismos 300ms y ease out) */
+.filter--modal--closing {
+  animation: filter-move-out 300ms ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes filter-move-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter--modal {
+    animation: none;
+  }
+  .filter--modal--closing {
+    animation: none;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Íconos del header ---------- */
 
 .icon--search {
   -webkit-mask: url('../public/search.svg') no-repeat center / contain;
