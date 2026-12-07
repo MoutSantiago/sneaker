@@ -68,3 +68,48 @@ export interface SimilarVariantsQuery {
   id: number;
   limit?: number;
 }
+
+/**
+ * Representa una marca proveniente de la base de datos.
+ */
+export interface Brand {
+  id: number;
+  name: string;
+}
+
+/**
+ * Representa una categoría proveniente de la base de datos.
+ */
+export interface Category {
+  id: number;
+  name: string;
+}
+
+/**
+ * Valores de filtro de variantes (talles y colores) disponibles en la base de datos.
+ */
+export interface FilterOptions {
+  sizes: number[];
+  colors: string[];
+}
+
+/**
+ * Ítem de filtro del header (marca / categoría / uso).
+ */
+export interface HeaderFilterItem {
+  id: number;
+  name: string;
+}
+
+/**
+ * Respuesta unificada del endpoint `GET /products/header-filters`
+ * con todas las opciones de filtro del header en una sola consulta.
+ */
+export interface HeaderFilters {
+  categories: HeaderFilterItem[];
+  productTypes: string[];
+  brands: HeaderFilterItem[];
+  sizes: number[];
+  colors: string[];
+  usages: HeaderFilterItem[];
+}

@@ -4,6 +4,8 @@ import { ReturnProductsDto } from './dto/return-product.dto';
 import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
+import { ReturnFiltersDto } from './dto/return-filters.dto';
+import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
 /**
@@ -45,6 +47,24 @@ export class ProductsController {
   @Get('variants')
   async getManyVariants(@Query() query: ProductsQueryDto): Promise<ReturnVariantsDto> {
     return await this.service.getManyVariants(query);
+  }
+
+  /**
+   * Obtiene los valores distintos de talle y color disponibles entre
+   * las variantes de producto, para poblar los filtros del header.
+   */
+  @Get('filters')
+  async getFilters(): Promise<ReturnFiltersDto> {
+    return await this.service.getFilters();
+  }
+
+  /**
+   * Obtiene de una sola consulta todas las opciones de filtro del header:
+   * categorías, valores del enum `product_type`, marcas, talles, colores y usos.
+   */
+  @Get('header-filters')
+  async getHeaderFilters(): Promise<ReturnHeaderFiltersDto> {
+    return await this.service.getHeaderFilters();
   }
 
   /**

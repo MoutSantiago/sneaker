@@ -1,5 +1,5 @@
 import { apiPublic } from '../axios/public';
-import { Product, ReturnVariantsDto } from '@/types';
+import { Product, ReturnVariantsDto, HeaderFilters } from '@/types';
 
 export async function getVariants(limit: number = 12) {
   try {
@@ -33,5 +33,30 @@ export async function getSimilarVariants(
     return res.data;
   } catch {
     return null;
+  }
+}
+
+export async function getFilters() {
+  try {
+    const res = await apiPublic.get<{ sizes: number[]; colors: string[] }>('/products/filters');
+    return res.data ?? { sizes: [], colors: [] };
+  } catch {
+    return { sizes: [], colors: [] };
+  }
+}
+
+export async function getHeaderFilters() {
+  try {
+    const res = await apiPublic.get<HeaderFilters>('/products/header-filters');
+    return res.data;
+  } catch {
+    return {
+      categories: [],
+      productTypes: [],
+      brands: [],
+      sizes: [],
+      colors: [],
+      usages: [],
+    };
   }
 }

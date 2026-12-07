@@ -6,6 +6,8 @@ import { product_variantWhereInput, productWhereInput } from '../generated/prism
 import { product, product_variant } from '../generated/prisma/client';
 import { color_t, product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
+import { ReturnFiltersDto } from './dto/return-filters.dto';
+import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { StorageService } from '../storage/storage.service';
 import { ReturnFullPorductDto } from './dto/return-full-product.dto';
@@ -614,6 +616,79 @@ export class ProductsService {
         limit: 1,
         totalPages: 0,
       },
+    };
+  }
+
+  /**
+   * Obtiene los valores distintos de talle y color disponibles entre
+   * las variantes de producto, para poblar los filtros del header.
+   *
+   * Los talles se devuelven como números y los colores como los valores
+   * del enumerado `color_t` de la base de datos.
+   */
+  async getFilters(): Promise<ReturnFiltersDto> {
+    const [sizeRows, colorRows] = await this.prisma.$transaction([
+      this.prisma.product_variant.findMany({
+        select: { size: true },
+        distinct: ['size'],
+        orderBy: { size: 'asc' },
+      }),
+      this.prisma.product_variant.findMany({
+        select: { color: true },
+        distinct: ['color'],
+        orderBy: { color: 'asc' },
+      }),
+    ]);
+
+    const sizes = sizeRows.map((row) => Number(row.size));
+    const colors = colorRows.map((row) => row.color);
+
+    return { sizes, colors };
+  }
+
+  /**
+   * Obtiene de una sola consulta todas las opciones de filtro del header:
+   * categorías, valores del enum `product_type`, marcas, talles, colores y usos.
+   *
+   * Evita que el cliente realice múltiples peticiones para poblar los paneles
+   * de Categorías, Marcas y Variantes.
+   */
+  async getHeaderFilters(): Promise<ReturnHeaderFiltersDto> {
+    const [brandRows, categoryRows, sizeRows, colorRows, usageRows] =
+      await this.prisma.$transaction([
+        this.prisma.brand.findMany({
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        }),
+        this.prisma.category.findMany({
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        }),
+        this.prisma.product_variant.findMany({
+          select: { size: true },
+          distinct: ['size'],
+          orderBy: { size: 'asc' },
+        }),
+        this.prisma.product_variant.findMany({
+          select: { color: true },
+          distinct: ['color'],
+          orderBy: { color: 'asc' },
+        }),
+        this.prisma.usage.findMany({
+          select: { id: true, name: true },
+          orderBy: { name: 'asc' },
+        }),
+      ]);
+
+    const productTypes = Object.values(product_type);
+
+    return {
+      categories: categoryRows.map(({ id, name }) => ({ id, name })),
+      productTypes,
+      brands: brandRows.map(({ id, name }) => ({ id, name })),
+      sizes: sizeRows.map((row) => Number(row.size)),
+      colors: colorRows.map((row) => row.color),
+      usages: usageRows.map(({ id, name }) => ({ id, name })),
     };
   }
 }
