@@ -122,21 +122,6 @@ describe('FiltersPanel', () => {
     expect(mockPush).toHaveBeenLastCalledWith('/search?usage=training', { scroll: false });
   });
 
-  it('muestra y oculta los grupos con el botón de filtros', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
-    const toggle = screen.getByTestId('filters-toggle');
-    const groups = screen.getByTestId('filters-groups');
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(groups).not.toHaveClass('filters__groups--open');
-
-    fireEvent.click(toggle);
-
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveTextContent('Ocultar filtros');
-    expect(groups).toHaveClass('filters__groups--open');
-  });
-
   it('muestra los rangos de precio y talle con la cantidad de productos', () => {
     render(<FiltersPanel query={emptyQuery} filters={filters} />);
 

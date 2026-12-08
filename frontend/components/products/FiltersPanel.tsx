@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import RangeFilter from './RangeFilter';
 import { getFilterLabel } from '@/lib/catalog-labels';
@@ -55,7 +55,6 @@ const RANGES: { range: RangeGroup; label: string; prefix: string }[] = [
 export default function FiltersPanel({ query, filters }: FiltersPanelProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [open, setOpen] = useState(false);
 
   const navigate = (next: CatalogQuery) => {
     startTransition(() => {
@@ -73,22 +72,9 @@ export default function FiltersPanel({ query, filters }: FiltersPanelProps) {
 
   return (
     <aside className={styles['filters']} aria-label='Filtros' data-testid='filters-panel'>
-      <button
-        type='button'
-        className={styles['filters__toggle']}
-        aria-expanded={open}
-        aria-controls='filters-groups'
-        onClick={() => setOpen((current) => !current)}
-        data-testid='filters-toggle'
-      >
-        {open ? 'Ocultar filtros' : 'Filtros'}
-      </button>
-
       <div
-        id='filters-groups'
         className={[
           styles['filters__groups'],
-          open ? styles['filters__groups--open'] : '',
           isPending ? styles['filters__groups--pending'] : '',
         ].join(' ')}
         aria-busy={isPending}

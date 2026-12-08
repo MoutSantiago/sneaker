@@ -18,22 +18,3 @@
   line-height: 32px;
   letter-spacing: 0.5px;
 }
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.results {
-  min-width: 0;
-}
-
-@media (min-width: 900px) {
-  .layout {
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 24px;
-    --catalog-columns: 3;
-  }
-}

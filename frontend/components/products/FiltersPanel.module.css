@@ -6,28 +6,11 @@
   box-shadow: 0 0 10px #00000030;
 }
 
-.filters__toggle {
-  width: 100%;
-  padding: 10px 16px;
-  border: solid 1px var(--primary);
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--primary);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .filters__groups {
-  display: none;
+  display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 16px;
   transition: opacity 0.2s;
-}
-
-.filters__groups--open {
-  display: flex;
 }
 
 .filters__groups--pending {
@@ -107,14 +90,5 @@
     max-height: calc(100vh - 105px);
     padding: 24px;
     overflow-y: auto;
-  }
-
-  .filters__toggle {
-    display: none;
-  }
-
-  .filters__groups {
-    display: flex;
-    margin-top: 0;
   }
 }

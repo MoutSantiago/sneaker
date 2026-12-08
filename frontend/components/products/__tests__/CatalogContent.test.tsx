@@ -115,4 +115,19 @@ describe('CatalogContent', () => {
 
     expect(screen.getByTestId('sort-select')).toHaveValue('price-desc');
   });
+
+  it('muestra el botón de filtros y el buscador con el texto de la URL', async () => {
+    await renderContent({ q: 'nike' });
+
+    expect(screen.getByTestId('filters-toggle')).toBeInTheDocument();
+    expect(screen.getByTestId('header-search-input')).toHaveValue('nike');
+  });
+
+  it('pide productos y filtros con el texto de búsqueda', async () => {
+    await renderContent({ q: 'nike' });
+
+    const expected = expect.objectContaining({ q: 'nike' });
+    expect(mockProducts).toHaveBeenCalledWith(expected);
+    expect(mockFilters).toHaveBeenCalledWith(expected);
+  });
 });

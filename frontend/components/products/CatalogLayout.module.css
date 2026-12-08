@@ -1,0 +1,67 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbar__toggle {
+  flex: 0 0 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background-color: var(--primary);
+  color: var(--foreground-light);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.toolbar__toggle:hover {
+  background-color: var(--primary-focus);
+}
+
+.toolbar__search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Cantidad de columnas de la grilla (la lee ProductGrid): 4 con los filtros cerrados y 3 abiertos. */
+.body {
+  --catalog-columns: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.body--open {
+  --catalog-columns: 3;
+}
+
+.panel {
+  display: none;
+}
+
+.body--open .panel {
+  display: block;
+}
+
+.results {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .body--open {
+    grid-template-columns: 352px minmax(0, 1fr);
+    gap: 24px;
+  }
+}

@@ -192,3 +192,25 @@ export interface SearchInputProps {
   /** Texto de ayuda del campo. Por defecto "¿Qué estás buscando?". */
   placeholder?: string;
 }
+
+/**
+ * Props del componente CatalogSearch.
+ * @interface CatalogSearchProps
+ */
+export interface CatalogSearchProps {
+  /** Selección actual del catálogo: el campo muestra su texto de búsqueda y la conserva. */
+  query: CatalogQuery;
+}
+
+/**
+ * Props del componente CatalogLayout.
+ * @interface CatalogLayoutProps
+ */
+export interface CatalogLayoutProps {
+  /** Selección actual del catálogo (para el buscador). */
+  query: CatalogQuery;
+  /** Panel de filtros; se muestra u oculta con el botón de la barra. */
+  panel: ReactNode;
+  /** Encabezado y grilla de resultados. */
+  children: ReactNode;
+}
