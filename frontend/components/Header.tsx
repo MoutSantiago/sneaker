@@ -149,7 +149,7 @@ export default function Header() {
   const COLORES: string[] = filters.colors;
 
   // Grupos del panel de Categorías, con datos de la DB (categorías, usos y tipos de producto).
-  const CATEGORIAS_GROUPS = [
+  const CATEGORIES_GROUPS = [
     {
       title: 'Categorías',
       param: 'category',
@@ -258,8 +258,6 @@ export default function Header() {
             src={logo}
             alt='Logo de sneaker'
             data-testid='header-logo'
-            width={40}
-            height={40}
           ></Image>
         </Link>
 
@@ -431,7 +429,7 @@ export default function Header() {
                   </div>
                 </div>
               ) : (
-                CATEGORIAS_GROUPS.map((group) => (
+                CATEGORIES_GROUPS.map((group) => (
                   <div key={group.title} className={styles['filter--section']}>
                     <h3 className={styles['filter--title']}>{group.title}</h3>
                     {group.items.map((item) => (
