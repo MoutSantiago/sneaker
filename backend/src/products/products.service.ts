@@ -8,7 +8,6 @@ import { product_variantWhereInput, productWhereInput } from '../generated/prism
 import { product, product_variant } from '../generated/prisma/client';
 import { color_t, product_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
-import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { StorageService } from '../storage/storage.service';
@@ -127,7 +126,7 @@ export class ProductsService {
    * @returns Producto con su imagen, el color de esa imagen y todos sus colores.
    */
   private toCatalogProduct(
-    { product_variant: variants, ...rest }: ProductWithVariants,
+    { product_variant: variants = [], ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
   ): CatalogProduct {
     const colors = [...new Set(variants.map((variant) => variant.color))];
@@ -204,7 +203,7 @@ export class ProductsService {
               some: {
                 priority: { gt: 0 },
                 ...(sizeRange && { size: sizeRange }),
-                ...(hasColor && { color: { in: color } }),
+                ...(hasColor && { color: { in: color as color_t[] } }),
               },
             },
           }
@@ -836,7 +835,7 @@ export class ProductsService {
    * Los talles se devuelven como números y los colores como los valores
    * del enumerado `color_t` de la base de datos.
    */
-  async getFilters(): Promise<ReturnFiltersDto> {
+  async getColors(): Promise<{ sizes: number[]; colors: string[] }> {
     const [sizeRows, colorRows] = await this.prisma.$transaction([
       this.prisma.product_variant.findMany({
         select: { size: true },
