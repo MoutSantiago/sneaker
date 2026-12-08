@@ -15,7 +15,7 @@ import styles from './Header.module.css';
 import SearchInput from '@/components/SearchInput';
 import colorStyles from '@/components/products/Colors.module.css';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { getHeaderFilters } from '@/lib/api/products';
 import { HeaderFilters } from '@/types';
 
@@ -81,6 +81,9 @@ function translateProductType(type: string): string {
 
 export default function Header() {
   const router = useRouter();
+  // En el catálogo la barra de búsqueda ya está en la página: no hace falta la lupa.
+  const pathname = usePathname();
+  const hasCatalogSearch = pathname === '/search';
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [filterState, setFilterState] = useState<FilterState>('closed');
@@ -309,19 +312,21 @@ export default function Header() {
           className={`${styles['header__list']} ${styles['list--icons']}`}
           data-testid='header-icons'
         >
-          <li>
-            <button
-              type='button'
-              className={styles['header--icon-button']}
-              onClick={openSearch}
-              aria-label='Abrir buscador'
-              aria-haspopup='dialog'
-              aria-expanded={isOpen}
-              data-testid='icon-search'
-            >
-              <span className={`icon icon--primary ${styles['icon--search']}`}></span>
-            </button>
-          </li>
+          {!hasCatalogSearch && (
+            <li>
+              <button
+                type='button'
+                className={styles['header--icon-button']}
+                onClick={openSearch}
+                aria-label='Abrir buscador'
+                aria-haspopup='dialog'
+                aria-expanded={isOpen}
+                data-testid='icon-search'
+              >
+                <span className={`icon icon--primary ${styles['icon--search']}`}></span>
+              </button>
+            </li>
+          )}
           <li>
             <span
               className={`icon icon--primary ${styles['icon--assistant']}`}
