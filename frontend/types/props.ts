@@ -21,6 +21,7 @@ export interface ProductCardProps {
     url: string;
   };
   colors: string[];
+  color: string;
   sale?: number;
   stock?: number;
 }
@@ -163,4 +164,11 @@ export interface RangeFilterProps {
 export interface SortSelectProps {
   /** Filtros y orden actuales: define la opción elegida y se conserva al cambiar el orden. */
   query: CatalogQuery;
+ * Props para el compoente Review
+ */
+export interface ReviewProps {
+  name: string;
+  text: string;
+  date: Date;
+  stars: number;
 }

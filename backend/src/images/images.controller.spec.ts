@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ImagesController } from './images.controller';
 import { ImagesService } from './images.service';
-import { PrismaService } from '../prisma/prisma.service';
 
 // Mock PrismaService - this is hoisted to the top
 jest.mock('../prisma/prisma.service', () => ({

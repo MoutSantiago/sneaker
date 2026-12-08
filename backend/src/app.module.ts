@@ -8,6 +8,8 @@ import { HttpExceptionFilter } from './common/exceptions/http-exception.filter';
 import { ProductsModule } from './products/products.module';
 import { ImagesModule } from './images/images.module';
 import { UsagesModule } from './usages/usages.module';
+import { BrandsModule } from './brands/brands.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -16,6 +18,8 @@ import { UsagesModule } from './usages/usages.module';
     ProductsModule,
     ImagesModule,
     UsagesModule,
+    BrandsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [

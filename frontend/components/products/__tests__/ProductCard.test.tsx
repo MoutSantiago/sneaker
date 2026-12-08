@@ -9,6 +9,7 @@ describe('ProductCard', () => {
     price: 129.99,
     image: { width: 600, height: 600, url: '/air-max.jpg' },
     colors: ['black', 'white', 'red'],
+    color: 'black',
   };
 
   afterEach(() => {
@@ -46,7 +47,7 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/product/1');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/search/1?color=black');
     expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
   });
 
@@ -62,7 +63,7 @@ describe('ProductCard', () => {
     render(<ProductCard {...defaultProps} />);
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toBeInTheDocument();
-    expect(viewLink).toHaveAttribute('href', '/products/1');
+    expect(viewLink).toHaveAttribute('href', '/search/1?color=black');
   });
 
   describe('cuando hay descuento (sale)', () => {

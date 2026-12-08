@@ -1,8 +1,11 @@
 import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
+import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
+import { ReturnFiltersDto } from './dto/return-filters.dto';
+import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
@@ -60,6 +63,24 @@ export class ProductsController {
   }
 
   /**
+   * Obtiene los valores distintos de talle y color disponibles entre
+   * las variantes de producto, para poblar los filtros del header.
+   */
+  @Get('filters')
+  async getFilters(): Promise<ReturnFiltersDto> {
+    return await this.service.getFilters();
+  }
+
+  /**
+   * Obtiene de una sola consulta todas las opciones de filtro del header:
+   * categorías, valores del enum `product_type`, marcas, talles, colores y usos.
+   */
+  @Get('header-filters')
+  async getHeaderFilters(): Promise<ReturnHeaderFiltersDto> {
+    return await this.service.getHeaderFilters();
+  }
+
+  /**
    * Busca una variante especifia a la base de datos.
    *
    * @param id Id de la variante buscada.
@@ -71,13 +92,33 @@ export class ProductsController {
   }
 
   /**
-   * Busca un unico producto mediante su id.
+   * Busca variantes de productos similares a uno dado.
+   *
+   * Los productos similares se determinan por compartir atributos como
+   * tipo, marca, categoría, etiquetas, material y uso del producto fuente.
+   * Devuelve máximo una variante por producto, ordenadas por peso ponderado.
+   *
+   * @param id Id del producto fuente.
+   * @param limit Cantidad máxima de variantes a retornar.
+   * @returns Lista de variantes de productos similares.
+   */
+  @Get(':id/similar-variants')
+  async getSimilarVariants(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('limit') limit?: number,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getSimilarVariants(id, limit);
+  }
+
+  /**
+   * Busca un único producto mediante su id.
    *
    * @param id Id del producto buscado.
-   * @returns Producto buscado.
+   * @returns DTO completo del producto encontrado: id, modelo, descripción, precio,
+   * tipo, material, marca, variantes (con imagen), colores y talles.
    */
   @Get(':id')
-  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnProductsDto> {
+  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnFullPorductDto> {
     return await this.service.getOne(id);
   }
 
@@ -89,6 +130,6 @@ export class ProductsController {
    */
   @Get(':id/variants')
   async getVariants(@Param('id', ParseIntPipe) id: number): Promise<ReturnVariantsDto> {
-    return await this.service.getVariants(id);
+    return await this.service.getOneVariant(id);
   }
 }
