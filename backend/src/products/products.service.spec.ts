@@ -196,11 +196,8 @@ describe('ProductsService', () => {
       });
     });
 
-    it('should filter by size and color using product_variant.some', async () => {
-      const query: ProductsQueryDto = { size: '42', color: 'white' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
-      mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
+    it('should filter by several product types', async () => {
+      givenProducts();
 
       await service.getMany({ type: ['SHOELACE', 'INSOLE', 'SOCK'] });
 

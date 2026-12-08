@@ -126,7 +126,7 @@ export class ProductsService {
    * @returns Producto con su imagen, el color de esa imagen y todos sus colores.
    */
   private toCatalogProduct(
-    { product_variant: variants = [], ...rest }: ProductWithVariants,
+    { product_variant: variants, ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
   ): CatalogProduct {
     const colors = [...new Set(variants.map((variant) => variant.color))];
