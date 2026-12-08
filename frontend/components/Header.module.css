@@ -114,65 +114,6 @@
   text-align: left;
 }
 
-.header--search {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.search--input-group {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.header--search__input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 50px;
-  padding: 0 16px 0 44px;
-  border: solid 1px #dadada;
-  border-radius: 5px;
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 400;
-  font-size: 14px;
-  line-height: 28px;
-  letter-spacing: 0.0143em;
-  color: #000000;
-  background-color: #f9f9f9;
-}
-
-.header--search__input::placeholder {
-  color: #737373;
-}
-
-.header--search__input:focus {
-  outline: none;
-  border-color: #bdbdbd;
-}
-
-.search--icon-button {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  width: 16px;
-  height: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.search--icon-button img {
-  width: 16px;
-  height: 16px;
-}
-
 /* Sugerencias: van dentro de la tarjeta, debajo del input */
 .search--dropdown {
   border: solid 1px #d9d9d9;

@@ -3,7 +3,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
-import searchIcon from '@/public/search.svg';
 import nikeLogo from '@/public/nike.svg';
 import adidasLogo from '@/public/adidas.svg';
 import reebokLogo from '@/public/reebok.svg';
@@ -13,6 +12,7 @@ import newBalanceLogo from '@/public/new_balance.svg';
 import underArmourLogo from '@/public/under_armour.svg';
 import vansLogo from '@/public/vans.svg';
 import styles from './Header.module.css';
+import SearchInput from '@/components/SearchInput';
 import colorStyles from '@/components/products/Colors.module.css';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -105,14 +105,16 @@ export default function Header() {
       try {
         const data = await getHeaderFilters();
         if (!mounted) return;
-        setFilters(data ?? {
-          categories: [],
-          productTypes: [],
-          brands: [],
-          sizes: [],
-          colors: [],
-          usages: [],
-        });
+        setFilters(
+          data ?? {
+            categories: [],
+            productTypes: [],
+            brands: [],
+            sizes: [],
+            colors: [],
+            usages: [],
+          },
+        );
       } catch {
         if (!mounted) return;
         // Error de carga: se degradan a paneles vacíos sin romper el layout.
@@ -471,31 +473,12 @@ export default function Header() {
               Busca tu producto
             </h2>
 
-            <form
-              className={styles['header--search']}
+            <SearchInput
+              value={query}
+              onChange={handleInputChange}
               onSubmit={handleSubmit}
-              data-testid='header-search'
-            >
-              <div className={styles['search--input-group']}>
-                <button
-                  type='submit'
-                  className={styles['search--icon-button']}
-                  aria-label='Buscar'
-                  data-testid='search-submit'
-                >
-                  <Image src={searchIcon} alt='Lupa de búsqueda' width={16} height={16} />
-                </button>
-                <input
-                  ref={inputRef}
-                  className={styles['header--search__input']}
-                  type='search'
-                  placeholder='¿Qué estás buscando?'
-                  value={query}
-                  onChange={handleInputChange}
-                  data-testid='header-search-input'
-                />
-              </div>
-            </form>
+              inputRef={inputRef}
+            />
 
             {query.trim().length > 0 && (
               <div className={styles['search--dropdown']} data-testid='search-dropdown'>
