@@ -30,7 +30,8 @@
 }
 
 .chip:hover {
-  background-color: #0000000f;
+  background-color: var(--primary);
+  color: var(--foreground-light);
 }
 
 .chip--active {
