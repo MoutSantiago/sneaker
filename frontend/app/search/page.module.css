@@ -1,10 +1,9 @@
 .catalog {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
-  /* El header del sitio es fixed (alto ~73px): se reserva ese espacio más 16px de aire. */
-  padding: 89px 16px 16px;
+  /* Igual que el home: sin ancho máximo y con 24px a los costados. El header es sticky,
+     así que no hace falta reservarle lugar arriba. */
+  padding: 16px 24px;
 }
 
 .catalog__loading {

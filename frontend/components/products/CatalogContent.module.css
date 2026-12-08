@@ -34,5 +34,6 @@
   .layout {
     grid-template-columns: 300px minmax(0, 1fr);
     gap: 24px;
+    --catalog-columns: 3;
   }
 }

@@ -67,6 +67,7 @@ export default function ProductGrid({ initial, query }: ProductGridProps) {
             price={Number(product.price)}
             image={product.image}
             colors={product.colors ?? []}
+            color={product.color ?? ''}
           />
         ))}
       </section>
