@@ -160,6 +160,42 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where });
     });
 
+    it('should require every word of the search text in the model or the brand', async () => {
+      givenProducts();
+
+      await service.getMany({ q: 'nike air' });
+
+      const term = (value: string) => ({
+        OR: [
+          { model: { contains: value, mode: 'insensitive' } },
+          { brand: { name: { contains: value, mode: 'insensitive' } } },
+        ],
+      });
+      const where = { AND: [term('nike'), term('air')] };
+      expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany(where));
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({ where });
+    });
+
+    it('should combine the search text with the other filters', async () => {
+      givenProducts();
+
+      await service.getMany({ q: 'air', brand: ['Nike'] });
+
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({
+        where: {
+          AND: [
+            {
+              OR: [
+                { model: { contains: 'air', mode: 'insensitive' } },
+                { brand: { name: { contains: 'air', mode: 'insensitive' } } },
+              ],
+            },
+          ],
+          brand: { name: { in: ['Nike'] } },
+        },
+      });
+    });
+
     it('should filter by size and color using product_variant.some', async () => {
       const query: ProductsQueryDto = { size: '42', color: 'white' };
       mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
@@ -698,6 +734,24 @@ describe('ProductsService', () => {
         _count: { _all: true },
         orderBy: { color: 'asc' },
       });
+    });
+
+    it('should apply the search text to the total and to the counters', async () => {
+      givenCatalog();
+
+      await service.getFilters({ q: 'air' });
+
+      const search = {
+        AND: [
+          {
+            OR: [
+              { model: { contains: 'air', mode: 'insensitive' } },
+              { brand: { name: { contains: 'air', mode: 'insensitive' } } },
+            ],
+          },
+        ],
+      };
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: search });
     });
   });
 

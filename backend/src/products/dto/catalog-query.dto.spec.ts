@@ -117,4 +117,17 @@ describe('CatalogQueryDto', () => {
       expect.arrayContaining(['page', 'limit']),
     );
   });
+
+  it('should accept a search text and trim its spaces', async () => {
+    const { dto, errors } = await validateQuery({ q: '  nike air  ' });
+
+    expect(errors).toHaveLength(0);
+    expect(dto.q).toBe('nike air');
+  });
+
+  it('should reject a search text that is not a string', async () => {
+    const { errors } = await validateQuery({ q: ['a', 'b'] });
+
+    expect(errors.map((error) => error.property)).toContain('q');
+  });
 });

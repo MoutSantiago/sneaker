@@ -178,15 +178,19 @@ export class ProductsService {
    * evalúan sobre la misma variante, y solo cuentan las variantes visibles
    * (priority > 0). Una lista vacía o ausente no filtra.
    *
+   * El texto de búsqueda (q) pide que cada palabra esté en el modelo o en la marca.
+   *
    * @param query Queries de filtrado del catálogo.
    * @returns Filtro de Prisma para la tabla de productos.
    */
   private buildCatalogFilter(query: CatalogQueryDto): productWhereInput {
-    const { brand, type, usage, category, color, minSize, maxSize, minPrice, maxPrice } = query;
+    const { q, brand, type, usage, category, color, minSize, maxSize, minPrice, maxPrice } = query;
     const sizeRange = this.buildSizeRange(minSize, maxSize);
     const hasColor = color !== undefined && color.length > 0;
 
     return {
+      ...(q ? this.buildSearchFilter(q) : {}),
+
       ...(brand?.length ? { brand: { name: { in: brand } } } : {}),
 
       ...(type?.length ? { type: { in: type } } : {}),
