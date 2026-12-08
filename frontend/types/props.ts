@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { ChangeEventHandler, FormEventHandler, ReactNode, Ref } from 'react';
 import type {
   CatalogFiltersResponse,
   CatalogQuery,
@@ -174,4 +174,21 @@ export interface ReviewProps {
   text: string;
   date: Date;
   stars: number;
+}
+
+/**
+ * Props del componente SearchInput.
+ * @interface SearchInputProps
+ */
+export interface SearchInputProps {
+  /** Texto actual del campo (el padre guarda el estado). */
+  value: string;
+  /** Se llama cada vez que cambia el texto. */
+  onChange: ChangeEventHandler<HTMLInputElement>;
+  /** Se llama al enviar el formulario (Enter o clic en la lupa). */
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  /** Referencia al input, por si el padre necesita enfocarlo. */
+  inputRef?: Ref<HTMLInputElement>;
+  /** Texto de ayuda del campo. Por defecto "¿Qué estás buscando?". */
+  placeholder?: string;
 }
