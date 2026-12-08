@@ -32,6 +32,17 @@ function first(value: string | string[] | undefined): string | undefined {
 }
 
 /**
+ * Convierte un parámetro en el texto de búsqueda.
+ *
+ * @param value - Valor del parámetro.
+ * @returns El texto sin espacios en los extremos, o undefined si falta o queda vacío.
+ */
+function toText(value: string | string[] | undefined): string | undefined {
+  const text = first(value)?.trim();
+  return text ? text : undefined;
+}
+
+/**
  * Convierte un parámetro en una lista de textos sin repetidos.
  * Acepta "a,b", el parámetro repetido (`['a', 'b,c']`) y descarta espacios y vacíos.
  *
@@ -84,6 +95,7 @@ function isProductType(value: string): value is ProductType {
  */
 export function parseCatalogQuery(params: RawParams): CatalogQuery {
   return {
+    q: toText(params.q),
     brand: toList(params.brand),
     type: toList(params.type).filter(isProductType),
     color: toList(params.color),
@@ -112,6 +124,10 @@ export function buildCatalogParams(
   extra: { page?: number; limit?: number } = {},
 ): Record<string, string> {
   const params: Record<string, string> = {};
+
+  if (query.q) {
+    params.q = query.q;
+  }
 
   for (const key of LIST_KEYS) {
     if (query[key].length > 0) {

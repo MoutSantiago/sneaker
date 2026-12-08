@@ -69,6 +69,8 @@ export interface CatalogResponse {
  * @interface CatalogQuery
  */
 export interface CatalogQuery {
+  /** Texto de búsqueda; se aplica al modelo y a la marca del producto. */
+  q?: string;
   brand: string[];
   type: ProductType[];
   color: string[];

@@ -29,6 +29,14 @@ describe('lib/catalog-query', () => {
       expect(parseCatalogQuery({})).toEqual(emptyQuery);
     });
 
+    it('should read the search text and trim its spaces', () => {
+      expect(parseCatalogQuery({ q: '  nike air ' }).q).toBe('nike air');
+    });
+
+    it('should ignore an empty search text', () => {
+      expect(parseCatalogQuery({ q: '   ' }).q).toBeUndefined();
+    });
+
     it('should split comma-separated values into lists', () => {
       const result = parseCatalogQuery({ brand: 'Nike,Adidas', color: 'black,navy blue' });
 
@@ -138,6 +146,21 @@ describe('lib/catalog-query', () => {
       };
 
       expect(parseCatalogQuery(buildCatalogParams(query))).toEqual(query);
+    });
+
+    it('should include the search text and keep it in the address', () => {
+      const query = { ...emptyQuery, q: 'nike air', brand: ['Nike'] };
+
+      expect(buildCatalogParams(query)).toEqual({ q: 'nike air', brand: 'Nike' });
+      expect(
+        parseCatalogQuery(
+          Object.fromEntries(new URLSearchParams(buildSearchHref(query).split('?')[1])),
+        ),
+      ).toEqual(query);
+    });
+
+    it('should not include an empty search text', () => {
+      expect(buildCatalogParams({ ...emptyQuery, q: undefined })).toEqual({});
     });
   });
 
