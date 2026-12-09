@@ -108,6 +108,30 @@ model image {
   usage           usage[]
 }
 
+model session_token {
+  hash       String    @id @db.Char(64)
+  user_id    Int
+  family_id  String    @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  expires_at DateTime  @db.Timestamptz(6)
+  used_at    DateTime? @db.Timestamptz(6)
+  revoked_at DateTime? @db.Timestamptz(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique @db.VarChar(255)
+  name           String          @db.VarChar(255)
+  admin          Boolean         @default(false)
+  google_sub     String          @unique
+  email_verified Boolean         @default(false)
+  created_at     DateTime        @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+  session_token  session_token[]
+}
+
 enum product_type {
   SHOELACE
   SHOE
