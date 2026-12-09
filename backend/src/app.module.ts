@@ -10,6 +10,7 @@ import { ImagesModule } from './images/images.module';
 import { UsagesModule } from './usages/usages.module';
 import { BrandsModule } from './brands/brands.module';
 import { CategoriesModule } from './categories/categories.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { CategoriesModule } from './categories/categories.module';
     UsagesModule,
     BrandsModule,
     CategoriesModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
