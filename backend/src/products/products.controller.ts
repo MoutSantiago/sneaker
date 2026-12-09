@@ -7,6 +7,7 @@ import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 
 /**
  * Controlador de las rutas del CRUD de productos.
@@ -22,7 +23,7 @@ export class ProductsController {
    * @returns Lista de productos.
    */
   @Get()
-  async getMany(@Query() query: ProductsQueryDto): Promise<ReturnProductsDto> {
+  async getMany(@Query() query: CatalogQueryDto): Promise<ReturnProductsDto> {
     return await this.service.getMany(query);
   }
 
@@ -39,6 +40,17 @@ export class ProductsController {
   }
 
   /**
+   * Obtiene las opciones del panel de filtros del catálogo con su cantidad de productos.
+   *
+   * @param query Selección actual de filtros.
+   * @returns Opciones con contadores, total de productos y límites de los rangos.
+   */
+  @Get('filters')
+  async getFilters(@Query() query: CatalogQueryDto): Promise<ReturnFiltersDto> {
+    return await this.service.getFilters(query);
+  }
+
+  /**
    * Busca varias variable sde producto aleatorias.
    *
    * @param query Queries de filtrado.
@@ -47,15 +59,6 @@ export class ProductsController {
   @Get('variants')
   async getManyVariants(@Query() query: ProductsQueryDto): Promise<ReturnVariantsDto> {
     return await this.service.getManyVariants(query);
-  }
-
-  /**
-   * Obtiene los valores distintos de talle y color disponibles entre
-   * las variantes de producto, para poblar los filtros del header.
-   */
-  @Get('filters')
-  async getFilters(): Promise<ReturnFiltersDto> {
-    return await this.service.getFilters();
   }
 
   /**

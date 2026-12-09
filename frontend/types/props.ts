@@ -1,4 +1,10 @@
-import { ReactNode } from 'react';
+import { ChangeEventHandler, FormEventHandler, ReactNode, Ref } from 'react';
+import type {
+  CatalogFiltersResponse,
+  CatalogQuery,
+  CatalogResponse,
+  FilterOption,
+} from './catalog';
 
 /**
  * Props del componente ProductCard.
@@ -87,6 +93,80 @@ export interface ButtonLinkProps {
 }
 
 /**
+ * Props del componente ProductGrid.
+ * @interface ProductGridProps
+ */
+export interface ProductGridProps {
+  /** Primera página de productos, ya cargada en el servidor. */
+  initial: CatalogResponse;
+  /** Filtros y orden que se aplican al pedir más páginas. */
+  query: CatalogQuery;
+}
+
+/**
+ * Props del componente TypeChips.
+ * @interface TypeChipsProps
+ */
+export interface TypeChipsProps {
+  /** Filtros y orden actuales: define qué chip está activo y se conserva al cambiar de chip. */
+  query: CatalogQuery;
+  /** Opciones del filtro por tipo con sus contadores (de GET /products/filters). */
+  types: FilterOption[];
+}
+
+/**
+ * Props del componente CatalogContent.
+ * @interface CatalogContentProps
+ */
+export interface CatalogContentProps {
+  /** Parámetros de la URL, tal como los entrega Next.js. */
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * Props del componente FiltersPanel.
+ * @interface FiltersPanelProps
+ */
+export interface FiltersPanelProps {
+  /** Filtros y orden actuales: define qué opciones están tildadas. */
+  query: CatalogQuery;
+  /** Opciones de cada grupo con sus contadores (de GET /products/filters). */
+  filters: CatalogFiltersResponse;
+}
+
+/**
+ * Props del componente RangeFilter.
+ * @interface RangeFilterProps
+ */
+export interface RangeFilterProps {
+  /** Identifica el rango; se usa en los data-testid. */
+  name: 'price' | 'size';
+  /** Nombre del rango, por ejemplo "Precio" o "Talle". */
+  label: string;
+  /** Mínimo, máximo y paso del slider. */
+  bounds: { min: number; max: number; step: number };
+  /** Mínimo elegido en la URL; sin valor significa "sin límite". */
+  selectedMin?: number;
+  /** Máximo elegido en la URL; sin valor significa "sin límite". */
+  selectedMax?: number;
+  /** Texto que va antes de cada valor, por ejemplo "$ ". */
+  prefix?: string;
+  /** Cantidad de productos que cumplen la selección actual. */
+  total: number;
+  /** Se llama al soltar el slider con los nuevos límites; sin valor significa "sin límite". */
+  onCommit: (min: number | undefined, max: number | undefined) => void;
+}
+
+/**
+ * Props del componente SortSelect.
+ * @interface SortSelectProps
+ */
+export interface SortSelectProps {
+  /** Filtros y orden actuales: define la opción elegida y se conserva al cambiar el orden. */
+  query: CatalogQuery;
+}
+
+/**
  * Props para el compoente Review
  */
 export interface ReviewProps {
@@ -94,4 +174,43 @@ export interface ReviewProps {
   text: string;
   date: Date;
   stars: number;
+}
+
+/**
+ * Props del componente SearchInput.
+ * @interface SearchInputProps
+ */
+export interface SearchInputProps {
+  /** Texto actual del campo (el padre guarda el estado). */
+  value: string;
+  /** Se llama cada vez que cambia el texto. */
+  onChange: ChangeEventHandler<HTMLInputElement>;
+  /** Se llama al enviar el formulario (Enter o clic en la lupa). */
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  /** Referencia al input, por si el padre necesita enfocarlo. */
+  inputRef?: Ref<HTMLInputElement>;
+  /** Texto de ayuda del campo. Por defecto "¿Qué estás buscando?". */
+  placeholder?: string;
+}
+
+/**
+ * Props del componente CatalogSearch.
+ * @interface CatalogSearchProps
+ */
+export interface CatalogSearchProps {
+  /** Selección actual del catálogo: el campo muestra su texto de búsqueda y la conserva. */
+  query: CatalogQuery;
+}
+
+/**
+ * Props del componente CatalogLayout.
+ * @interface CatalogLayoutProps
+ */
+export interface CatalogLayoutProps {
+  /** Selección actual del catálogo (para el buscador). */
+  query: CatalogQuery;
+  /** Panel de filtros; se muestra u oculta con el botón de la barra. */
+  panel: ReactNode;
+  /** Encabezado y grilla de resultados. */
+  children: ReactNode;
 }

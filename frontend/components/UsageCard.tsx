@@ -17,7 +17,7 @@ import { UsageCardProps } from '@/types';
 export default function UsageCard({ id, title, image }: UsageCardProps) {
   return (
     <article className={styles.usage} data-testid='usage-card'>
-      <Link href={`/product/${id}`} data-testid='usage-card-link'>
+      <Link href={`/search?usage=${title.toLowerCase()}`} data-testid='usage-card-link'>
         <Image
           className={styles['usage__image']}
           src={image?.url || placeholder}

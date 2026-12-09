@@ -1,0 +1,13 @@
+.catalog {
+  box-sizing: border-box;
+  width: 100%;
+  /* Igual que el home: sin ancho máximo y con 24px a los costados. El header es sticky,
+     así que no hace falta reservarle lugar arriba. */
+  padding: 16px 24px;
+}
+
+.catalog__loading {
+  margin: 32px 0;
+  text-align: center;
+  color: var(--foreground-secondary);
+}

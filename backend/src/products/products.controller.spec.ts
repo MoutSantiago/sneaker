@@ -3,6 +3,7 @@ import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
+import { CatalogQueryDto } from './dto/catalog-query.dto';
 
 // Mock de los módulos generados de Prisma para evitar cargar el cliente real
 // (usa imports .js con moduleFormat cjs que Jest no resuelve en este entorno).
@@ -25,6 +26,7 @@ const mockService = {
   getManyVariants: jest.fn(),
   getOneVariant: jest.fn(),
   getVariants: jest.fn(),
+  getFilters: jest.fn(),
   getSimilarVariants: jest.fn(),
 };
 
@@ -64,7 +66,7 @@ describe('ProductsController', () => {
 
   describe('getMany', () => {
     it('should call service.getMany with the query and return its result', async () => {
-      const query: ProductsQueryDto = { brand: 'nike', page: 1, limit: 10 };
+      const query: CatalogQueryDto = { brand: ['nike'], page: 1, limit: 10 };
       const expected = {
         data: [baseProduct],
         pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -103,6 +105,28 @@ describe('ProductsController', () => {
 
       const result = await controller.search(query);
 
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getFilters', () => {
+    it('should call service.getFilters with the query and return its result', async () => {
+      const query: CatalogQueryDto = { brand: ['nike'], minSize: 40 };
+      const expected = {
+        total: 1,
+        types: [{ value: 'SHOE', count: 1 }],
+        categories: [],
+        brands: [{ value: 'nike', count: 1 }],
+        colors: [],
+        usages: [],
+        price: { min: 10, max: 20 },
+        size: { min: 38, max: 44 },
+      };
+      mockService.getFilters.mockResolvedValue(expected);
+
+      const result = await controller.getFilters(query);
+
+      expect(mockService.getFilters).toHaveBeenCalledWith(query);
       expect(result).toEqual(expected);
     });
   });
