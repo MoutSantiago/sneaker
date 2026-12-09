@@ -3,7 +3,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
-import searchIcon from '@/public/search.svg';
 import nikeLogo from '@/public/nike.svg';
 import adidasLogo from '@/public/adidas.svg';
 import reebokLogo from '@/public/reebok.svg';
@@ -13,9 +12,10 @@ import newBalanceLogo from '@/public/new_balance.svg';
 import underArmourLogo from '@/public/under_armour.svg';
 import vansLogo from '@/public/vans.svg';
 import styles from './Header.module.css';
+import SearchInput from '@/components/SearchInput';
 import colorStyles from '@/components/products/Colors.module.css';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { getHeaderFilters } from '@/lib/api/products';
 import { HeaderFilters } from '@/types';
 
@@ -81,6 +81,9 @@ function translateProductType(type: string): string {
 
 export default function Header() {
   const router = useRouter();
+  // En el catálogo la barra de búsqueda ya está en la página: no hace falta la lupa.
+  const pathname = usePathname();
+  const hasCatalogSearch = pathname === '/search';
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [filterState, setFilterState] = useState<FilterState>('closed');
@@ -105,14 +108,16 @@ export default function Header() {
       try {
         const data = await getHeaderFilters();
         if (!mounted) return;
-        setFilters(data ?? {
-          categories: [],
-          productTypes: [],
-          brands: [],
-          sizes: [],
-          colors: [],
-          usages: [],
-        });
+        setFilters(
+          data ?? {
+            categories: [],
+            productTypes: [],
+            brands: [],
+            sizes: [],
+            colors: [],
+            usages: [],
+          },
+        );
       } catch {
         if (!mounted) return;
         // Error de carga: se degradan a paneles vacíos sin romper el layout.
@@ -144,7 +149,7 @@ export default function Header() {
   const COLORES: string[] = filters.colors;
 
   // Grupos del panel de Categorías, con datos de la DB (categorías, usos y tipos de producto).
-  const CATEGORIAS_GROUPS = [
+  const CATEGORIES_GROUPS = [
     {
       title: 'Categorías',
       param: 'category',
@@ -253,8 +258,6 @@ export default function Header() {
             src={logo}
             alt='Logo de sneaker'
             data-testid='header-logo'
-            width={40}
-            height={40}
           ></Image>
         </Link>
 
@@ -307,19 +310,21 @@ export default function Header() {
           className={`${styles['header__list']} ${styles['list--icons']}`}
           data-testid='header-icons'
         >
-          <li>
-            <button
-              type='button'
-              className={styles['header--icon-button']}
-              onClick={openSearch}
-              aria-label='Abrir buscador'
-              aria-haspopup='dialog'
-              aria-expanded={isOpen}
-              data-testid='icon-search'
-            >
-              <span className={`icon icon--primary ${styles['icon--search']}`}></span>
-            </button>
-          </li>
+          {!hasCatalogSearch && (
+            <li>
+              <button
+                type='button'
+                className={styles['header--icon-button']}
+                onClick={openSearch}
+                aria-label='Abrir buscador'
+                aria-haspopup='dialog'
+                aria-expanded={isOpen}
+                data-testid='icon-search'
+              >
+                <span className={`icon icon--primary ${styles['icon--search']}`}></span>
+              </button>
+            </li>
+          )}
           <li>
             <span
               className={`icon icon--primary ${styles['icon--assistant']}`}
@@ -424,7 +429,7 @@ export default function Header() {
                   </div>
                 </div>
               ) : (
-                CATEGORIAS_GROUPS.map((group) => (
+                CATEGORIES_GROUPS.map((group) => (
                   <div key={group.title} className={styles['filter--section']}>
                     <h3 className={styles['filter--title']}>{group.title}</h3>
                     {group.items.map((item) => (
@@ -471,31 +476,12 @@ export default function Header() {
               Busca tu producto
             </h2>
 
-            <form
-              className={styles['header--search']}
+            <SearchInput
+              value={query}
+              onChange={handleInputChange}
               onSubmit={handleSubmit}
-              data-testid='header-search'
-            >
-              <div className={styles['search--input-group']}>
-                <button
-                  type='submit'
-                  className={styles['search--icon-button']}
-                  aria-label='Buscar'
-                  data-testid='search-submit'
-                >
-                  <Image src={searchIcon} alt='Lupa de búsqueda' width={16} height={16} />
-                </button>
-                <input
-                  ref={inputRef}
-                  className={styles['header--search__input']}
-                  type='search'
-                  placeholder='¿Qué estás buscando?'
-                  value={query}
-                  onChange={handleInputChange}
-                  data-testid='header-search-input'
-                />
-              </div>
-            </form>
+              inputRef={inputRef}
+            />
 
             {query.trim().length > 0 && (
               <div className={styles['search--dropdown']} data-testid='search-dropdown'>

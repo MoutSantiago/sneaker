@@ -1,0 +1,28 @@
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sort__label {
+  color: #4b5157;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sort__select {
+  padding: 6px 12px;
+  border: solid 1px var(--primary);
+  border-radius: 5px;
+  background-color: var(--card-background);
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sort__select:focus-visible {
+  outline: 2px solid var(--primary-focus);
+  outline-offset: 2px;
+}
