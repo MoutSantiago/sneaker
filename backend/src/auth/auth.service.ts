@@ -4,10 +4,20 @@ import { createHash, randomBytes, randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { session_token } from '../generated/prisma/client';
 
-export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
+/**
+ * Tiempo de vida del refresh token: 7 días (en milisegundos).
+ */
+export const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
- * Servicio con las reglas de nogocio relacionadas con la autenticación en la aplicación
+ * Servicio con las reglas de negocio de autenticación.
+ *
+ * Gestiona el ciclo de vida de los tokens de sesión (access + refresh):
+ * - emite pares de tokens al iniciar sesión o refrescar,
+ * - almacena el refresh token hasheado en la base de datos,
+ * - rota el access token en cada uso del refresh,
+ * - invalida familias de tokens enteras ante sospecha de robo,
+ * - permite cerrar todas las sesiones de un usuario.
  */
 @Injectable()
 export class AuthService {
@@ -17,43 +27,65 @@ export class AuthService {
   ) {}
 
   /**
-   * Hashea un token para guardarlo en la base de datos
+   * Hashea un token plano con SHA-256 para almacenarlo de forma segura en la BD.
    *
-   * @param token Token a hashear
-   * @returns Hash del token
+   * Nunca se guarda el token en texto plano; solo su hash, por lo que una
+   * filtración de la tabla de sesiones no expone los refresh tokens reales.
+   *
+   * @param token Token plano a hashear
+   * @returns Hash hexadecimal del token
    */
   private hash(token: string): string {
     return createHash('sha256').update(token).digest('hex');
   }
 
   /**
-   * Emite access + refresh. Lo usan login, login con Google y refresh
-   * Sin familyId (login) se crea una familia nueva; en refresh se reutiliza
+   * Emite un par de access token + refresh token y guarda el refresh en la BD.
    *
-   * @param userId Id del usuario
-   * @param familyId Id de la familia de acces tokens
-   * @returns Los tokens creados, tanto el acces como el refresh
+   * Flujo:
+   * 1. Genera un refresh token aleatorio (32 bytes, base64url).
+   * 2. Almacena su hash asociado al usuario y a una familia de tokens, con
+   *    expiración en 7 días.
+   * 3. Firma el access token (JWT) con el ID del usuario como sujeto (`sub`),
+   *    expiración corta (15 min).
+   * 4. Devuelve ambos tokens.
+   *
+   * El parámetro `familyId` agrupa los access tokens de una misma sesión:
+   * - Al iniciar sesión (sin `familyId`) se crea una familia nueva.
+   *   - Al refrescar se reutiliza la familia existente, vinculando el nuevo
+   *     access token a la misma sesión.
+   *
+   * @param userId ID del usuario al que pertenecen los tokens
+   * @param familyId ID opcional de la familia de access tokens (por defecto, uno nuevo)
+   * @returns Objeto con `accessToken` (JWT firmado) y `refreshToken` (plano, para enviarlo al cliente)
    */
   async issueTokens(userId: number, familyId: string = randomUUID()) {
-    const refreshToken = randomBytes(32).toString('base64url');
+    const refreshToken: string = randomBytes(32).toString('base64url');
 
     await this.prisma.session_token.create({
       data: {
         hash: this.hash(refreshToken),
         user_id: userId,
-        falimi_id: familyId,
+        family_id: familyId,
         expires_at: new Date(Date.now() + REFRESH_TTL_MS),
       },
     });
 
-    const accessToken = await this.jwt.signAsync({ sub: userId });
+    const accessToken: string = await this.jwt.signAsync({ sub: userId });
     return { accessToken, refreshToken };
   }
 
   /**
-   * Invalida todos los tokens pertenecientes a una familia
+   * Invalida todos los refresh tokens de una familia de tokens.
    *
-   * @param familyId Id de una familia de tokens
+   * Se usa cuando se detecta posible robo de un refresh token: al revocar toda
+   * la familia se obliga al usuario a iniciar sesión de nuevo en todos sus
+   * dispositivos.
+   *
+   * Solo se marcan como revocados los tokens que aún no lo están
+   * (`revoked_at: null`).
+   *
+   * @param familyId ID de la familia de tokens a invalidar
    */
   async revokeFamily(familyId: string) {
     await this.prisma.session_token.updateMany({
@@ -63,11 +95,17 @@ export class AuthService {
   }
 
   /**
-   * Invalida todos los tokens de un usuario
+   * Invalida todos los refresh tokens activos de un usuario.
    *
-   * Para "cerrar todas las sesiones" o tras cambiar la contraseña
+   * Casos de uso:
+   * - "Cerrar sesión en todos los dispositivos".
+   * - Tras un cambio de contraseña, para forzar reautenticación en todas las
+   *   sesiones abiertas.
    *
-   * @param userId Id del usuario
+   * Solo se marcan como revocados los tokens que aún no lo están
+   * (`revoked_at: null`).
+   *
+   * @param userId ID del usuario cuyas sesiones se invalidarán
    */
   async revokeAllForUser(userId: number) {
     await this.prisma.session_token.updateMany({
@@ -77,15 +115,30 @@ export class AuthService {
   }
 
   /**
-   * Refrezca el acces token utilizando el refresh token.
+   * Renueva el access token usando un refresh token (rotación de tokens).
    *
-   * Cada access token tiene un solo uso, despues del cual se invalida para evitar robo de cuantas cediante el uso de tokens antiguos, al utilizar un token es preciso crear uno nuevo valido para la siguiente autenticación.
+   * Flujo de seguridad:
+   * 1. Busca el registro de sesión por el hash del refresh token recibido.
+   * 2. Si no existe, ya fue revocado (logout) o expiró, lanza 401.
+   * 3. Si el registro ya fue usado (`used_at` distinto de null), se interpreta
+   *    como posible robo del refresh token: se revoca toda la familia y se
+   *    lanza 401.
+   * 4. Marca el registro como usado de forma atómica (`updateMany` con
+   *    `used_at: null` en el `where`). Si dos requests concurrentes llegan, solo
+   *    una logra marcarlo y la otra recibe 401 (revocando la familia).
+   * 5. Emite un nuevo par de access + refresh tokens reutilizando la misma
+   *    familia.
    *
-   * @param refreshToken Refresh token del usuario
-   * @returns El refresh token y el access token renovado.
+   * Esta rotación de un solo uso evita que un refresh token robado se use más
+   * de una vez: si el atacante lo usa, el usuario legítimo se entera al
+   * fallarle su propio refresh, y la familia completa se invalida.
+   *
+   * @param refreshToken Refresh token plano del cliente
+   * @returns Nuevo par de { accessToken, refreshToken }
+   * @throws UnauthorizedException si el token es inválido, expirado, revocado o ya usado
    */
   async refresh(refreshToken: string) {
-    const record: session_token = await this.prisma.session_token.findUnique({
+    const record: session_token | null = await this.prisma.session_token.findUnique({
       where: { hash: this.hash(refreshToken) },
     });
 
@@ -101,7 +154,7 @@ export class AuthService {
     }
 
     // Marcado atómico: si dos requests llegan a la vez, solo una gana
-    const { count } = await this.prisma.session_token.updateMany({
+    const { count }: { count: number } = await this.prisma.session_token.updateMany({
       where: { hash: record.hash, used_at: null },
       data: { used_at: new Date() },
     });
@@ -111,5 +164,25 @@ export class AuthService {
     }
 
     return this.issueTokens(record.user_id, record.family_id);
+  }
+
+  /**
+   * Cierra la sesión del usuario revocando su familia de tokens.
+   *
+   * Busca el registro de sesión por el hash del refresh token recibido y, si
+   * existe, invalida todos los refresh tokens de esa misma familia mediante
+   * {@link revokeFamily}. Esto obliga al usuario a iniciar sesión de nuevo en
+   * todos sus dispositivos.
+   *
+   * Si el token no existe (ya fue revocado, expiró o nunca existió), no se
+   * hace nada y no se lanza error.
+   *
+   * @param refreshToken Refresh token plano del cliente
+   */
+  async logout(refreshToken: string) {
+    const record: session_token | null = await this.prisma.session_token.findUnique({
+      where: { hash: this.hash(refreshToken) },
+    });
+    if (record) await this.revokeFamily(record.family_id);
   }
 }

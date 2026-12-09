@@ -67,18 +67,18 @@ describe('UsagesController', () => {
     it('should return the usage by id', async () => {
       mockService.getOne.mockResolvedValue(baseUsage);
 
-      const result = await controller.getOne('1');
+      const result = await controller.getOne(1);
 
-      expect(mockService.getOne).toHaveBeenCalledWith('1');
+      expect(mockService.getOne).toHaveBeenCalledWith(1);
       expect(result).toEqual(baseUsage);
     });
 
     it('should pass the parsed id to the service', async () => {
       mockService.getOne.mockResolvedValue(baseUsage);
 
-      await controller.getOne('5');
+      await controller.getOne(5);
 
-      expect(mockService.getOne).toHaveBeenCalledWith('5');
+      expect(mockService.getOne).toHaveBeenCalledWith(5);
     });
   });
 });

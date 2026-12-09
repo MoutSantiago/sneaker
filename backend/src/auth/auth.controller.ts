@@ -1,22 +1,46 @@
-import { Controller, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Controller, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService, REFRESH_TTL_MS } from './auth.service';
 
 const REFRESH_COOKIE = 'refresh_token';
 
 /**
- * Controlador para la autenticación en la aplicación
+ * Controlador de autenticación.
+ *
+ * Expone el endpoint para renovar el access token usando el refresh token
+ * almacenado en una cookie httpOnly. El login inicial (credenciales o Google)
+ * y la emisión del primer par de tokens se delega en AuthService; este
+ * controlador se encarga únicamente del flujo de refresh y de la gestión de
+ * la cookie del refresh token.
+ *
+ * Endpoints:
+ * - POST /auth/refresh: lee el refresh token de la cookie, pide un nuevo par
+ *   de tokens al servicio y devuelve el access token en el cuerpo, actualizando
+ *   la cookie del refresh token.
+ * - POST /auth/logout: revoca la familia de tokens asociada al refresh token
+ *   de la cookie y limpia la cookie del cliente. Devuelve 204 No Content.
  */
 @Controller('auth')
 export class AuthController {
   constructor(private readonly service: AuthService) {}
 
   /**
-   * Devuelve un nuevo access token
+   * Renueva el access token usando el refresh token de la cookie.
    *
-   * @param req Request para la lectura de cookies
-   * @param res Response para la escritura de cookies
-   * @returns Token de acceso
+   * Flujo:
+   * 1. Lee el refresh token de la cookie `refresh_token`.
+   * 2. Si no hay cookie, lanza 401.
+   * 3. Llama a `service.refresh(token)`, que valida el token, rota el access
+   *   token y devuelve un nuevo par { accessToken, refreshToken }.
+   * 4. Sobreescribe la cookie del refresh token con el nuevo valor.
+   * 5. Devuelve el access token en el cuerpo ({ token: accessToken }).
+   *
+   * Si el servicio lanza un error (token inválido, expirado, revocado o posible
+   * robo), se limpia la cookie y se propaga el error (401).
+   *
+   * @req Request de Express, para leer la cookie `refresh_token`
+   * @res Response de Express, para escribir/limpiar la cookie
+   * @returns Objeto con el access token renovado ({ token: string })
    */
   @Post('refresh')
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
@@ -34,10 +58,41 @@ export class AuthController {
   }
 
   /**
-   * Guarda el refresh token en una cookie
+   * Cierra la sesión del usuario invalidando su refresh token.
    *
-   * @param res Response para escritura de cookies
-   * @param token Valor a guardar en la cookie
+   * Flujo:
+   * 1. Lee el refresh token de la cookie `refresh_token`.
+   * 2. Si existe, llama a `service.logout(token)` para revocar toda la familia
+   *    de tokens asociada (invalida todas las sesiones del usuario).
+   * 3. Limpia la cookie del refresh token en el cliente, aunque no haya token.
+   * 4. Devuelve 204 No Content.
+   *
+   * Si no hay cookie, simplemente se limpia (no-op seguro) y se devuelve 204.
+   *
+   * @req Request de Express, para leer la cookie `refresh_token`
+   * @res Response de Express para limpiar la cookie
+   * @returns 204 No Content (sin cuerpo)
+   */
+  @Post('logout')
+  @HttpCode(204)
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const token: string = req.cookies?.[REFRESH_COOKIE];
+    if (token) await this.service.logout(token);
+    this.clearRefreshCookie(res);
+  }
+
+  /**
+   * Escribe el refresh token en una cookie httpOnly del cliente.
+   *
+   * Configuración de seguridad:
+   * - `httpOnly: true`: no accesible desde JavaScript (protege contra XSS).
+   * - `secure`: solo HTTPS en producción.
+   * - `sameSite: 'strict'`: no se envía en peticiones de otros sitios (protege contra CSRF).
+   * - `path: '/auth'`: solo se envía a rutas bajo /auth.
+   * - `maxAge`: expira junto con el refresh token (7 días).
+   *
+   * @res Response de Express para escribir la cookie
+   * @token Valor del refresh token a guardar
    */
   private setRefreshCookie(res: Response, token: string) {
     res.cookie(REFRESH_COOKIE, token, {
@@ -50,9 +105,12 @@ export class AuthController {
   }
 
   /**
-   * Elimina la cookie que guarda el refresh token
+   * Elimina la cookie del refresh token del cliente.
    *
-   * @param res Response para escritura de cookies
+   * Se usa ante errores de autenticación (token inválido, revocado o posible
+   * robo) para obligar al cliente a iniciar sesión de nuevo.
+   *
+   * @res Response de Express para limpiar la cookie
    */
   private clearRefreshCookie(res: Response) {
     res.clearCookie(REFRESH_COOKIE, { path: '/auth' });
