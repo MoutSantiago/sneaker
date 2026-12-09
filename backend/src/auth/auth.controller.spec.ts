@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -14,15 +14,15 @@ const mockAuthService = {
   refresh: jest.fn(),
   logout: jest.fn(),
   getMe: jest.fn(),
-} as unknown as AuthService;
+} as any;
 
 const mockResponse = {
   cookie: jest.fn(),
   clearCookie: jest.fn(),
-} as unknown as Response;
+} as any;
 
 const mockRequest = (cookies: Record<string, string | undefined>) =>
-  ({ cookies } as unknown as Request);
+  ({ cookies }) as unknown as Request;
 
 const mockJwtAuthGuard = {
   canActivate: jest.fn(() => true),
@@ -76,9 +76,7 @@ describe('AuthController', () => {
     it('should throw 401 when there is no refresh cookie', async () => {
       const req = mockRequest({});
 
-      await expect(controller.refresh(req, mockResponse)).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(controller.refresh(req, mockResponse)).rejects.toThrow(UnauthorizedException);
 
       expect(mockAuthService.refresh).not.toHaveBeenCalled();
       expect(mockResponse.cookie).not.toHaveBeenCalled();
@@ -92,9 +90,7 @@ describe('AuthController', () => {
 
       const req = mockRequest({ refresh_token: refreshToken });
 
-      await expect(controller.refresh(req, mockResponse)).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(controller.refresh(req, mockResponse)).rejects.toThrow(UnauthorizedException);
 
       expect(mockResponse.clearCookie).toHaveBeenCalledWith('refresh_token', {
         path: '/auth',
@@ -159,9 +155,7 @@ describe('AuthController', () => {
     it('should propagate UnauthorizedException when the user does not exist', async () => {
       mockAuthService.getMe.mockRejectedValue(new UnauthorizedException());
 
-      await expect(controller.me(mockUserPayload)).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(controller.me(mockUserPayload)).rejects.toThrow(UnauthorizedException);
 
       expect(mockAuthService.getMe).toHaveBeenCalledWith(mockUserPayload.sub);
     });

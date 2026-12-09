@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { createHash, randomBytes, randomUUID } from 'crypto';
+import { createHash } from 'crypto';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { session_token } from '../generated/prisma/client';
@@ -20,11 +20,14 @@ const mockPrismaService = {
     findUnique: mockSessionTokenFindUnique,
     updateMany: mockSessionTokenUpdateMany,
   },
-} as unknown as PrismaService;
+  users: {
+    findUnique: jest.fn(),
+  },
+} as any;
 
 const mockJwtService = {
   signAsync: jest.fn(),
-} as unknown as JwtService;
+} as any;
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -49,22 +52,17 @@ describe('AuthService', () => {
     it('should create a session token and sign an access token', async () => {
       const userId = 42;
       const familyId = 'family-test-123';
-      const fakeRefresh = 'mocked-refresh-token';
       const fakeHash = 'mocked-hash';
       const fakeAccess = 'mocked-access-jwt';
 
       const randomBytesSpy = jest
         .spyOn(require('crypto'), 'randomBytes')
         .mockReturnValue(Buffer.from('mocked-bytes'));
-      const randomUUIDSpy = jest
-        .spyOn(require('crypto'), 'randomUUID')
-        .mockReturnValue(familyId);
-      const createHashSpy = jest
-        .spyOn(require('crypto'), 'createHash')
-        .mockReturnValue({
-          update: jest.fn().mockReturnThis(),
-          digest: jest.fn().mockReturnValue(fakeHash),
-        } as unknown as ReturnType<typeof createHash>);
+      const randomUUIDSpy = jest.spyOn(require('crypto'), 'randomUUID').mockReturnValue(familyId);
+      const createHashSpy = jest.spyOn(require('crypto'), 'createHash').mockReturnValue({
+        update: jest.fn().mockReturnThis(),
+        digest: jest.fn().mockReturnValue(fakeHash),
+      } as unknown as ReturnType<typeof createHash>);
 
       mockJwtService.signAsync.mockResolvedValue(fakeAccess);
 
@@ -95,16 +93,12 @@ describe('AuthService', () => {
       const fakeHash = 'hash';
       const fakeAccess = 'access';
 
-      jest
-        .spyOn(require('crypto'), 'randomBytes')
-        .mockReturnValue(Buffer.from('x'));
+      jest.spyOn(require('crypto'), 'randomBytes').mockReturnValue(Buffer.from('x'));
       jest.spyOn(require('crypto'), 'randomUUID').mockReturnValue('ignored');
-      jest
-        .spyOn(require('crypto'), 'createHash')
-        .mockReturnValue({
-          update: jest.fn().mockReturnThis(),
-          digest: jest.fn().mockReturnValue(fakeHash),
-        } as unknown as ReturnType<typeof createHash>);
+      jest.spyOn(require('crypto'), 'createHash').mockReturnValue({
+        update: jest.fn().mockReturnThis(),
+        digest: jest.fn().mockReturnValue(fakeHash),
+      } as unknown as ReturnType<typeof createHash>);
       mockJwtService.signAsync.mockResolvedValue(fakeAccess);
 
       await service.issueTokens(userId, familyId);
@@ -192,9 +186,7 @@ describe('AuthService', () => {
     it('should throw 401 if the token does not exist', async () => {
       mockSessionTokenFindUnique.mockResolvedValue(null);
 
-      await expect(service.refresh('unknown-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.refresh('unknown-token')).rejects.toThrow(UnauthorizedException);
     });
 
     it('should throw 401 if the token was revoked', async () => {
@@ -203,9 +195,7 @@ describe('AuthService', () => {
         revoked_at: new Date(),
       });
 
-      await expect(service.refresh('revoked-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.refresh('revoked-token')).rejects.toThrow(UnauthorizedException);
     });
 
     it('should throw 401 if the token expired', async () => {
@@ -214,9 +204,7 @@ describe('AuthService', () => {
         expires_at: new Date(Date.now() - 1000), // ayer
       });
 
-      await expect(service.refresh('expired-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.refresh('expired-token')).rejects.toThrow(UnauthorizedException);
     });
 
     it('should revoke the family and throw 401 if the token was already used', async () => {
@@ -225,9 +213,7 @@ describe('AuthService', () => {
         used_at: new Date(),
       });
 
-      await expect(service.refresh('used-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.refresh('used-token')).rejects.toThrow(UnauthorizedException);
 
       expect(mockSessionTokenUpdateMany).toHaveBeenCalledWith({
         where: { family_id: validRecord.family_id, revoked_at: null },
@@ -241,9 +227,7 @@ describe('AuthService', () => {
       // otra request ya lo marcó, así que revocamos la familia y lanzamos 401.
       mockSessionTokenUpdateMany.mockResolvedValue({ count: 0 });
 
-      await expect(service.refresh('concurrent-token')).rejects.toThrow(
-        UnauthorizedException,
-      );
+      await expect(service.refresh('concurrent-token')).rejects.toThrow(UnauthorizedException);
 
       expect(mockSessionTokenUpdateMany).toHaveBeenLastCalledWith({
         where: { family_id: validRecord.family_id, revoked_at: null },
