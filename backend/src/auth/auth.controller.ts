@@ -1,6 +1,18 @@
-import { Controller, HttpCode, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UnauthorizedException,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService, REFRESH_TTL_MS } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { CurrentUser } from './current-user.decorator';
+import type { JwtPayload } from './current-user.decorator';
 
 const REFRESH_COOKIE = 'refresh_token';
 
@@ -79,6 +91,18 @@ export class AuthController {
     const token: string = req.cookies?.[REFRESH_COOKIE];
     if (token) await this.service.logout(token);
     this.clearRefreshCookie(res);
+  }
+
+  /**
+   * Obtiene los datos publicos del ususario que lo solicita.
+   *
+   * @param user Datos del usuario extraidos de del access token
+   * @returns Datos publicos del usuario
+   */
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@CurrentUser() user: JwtPayload) {
+    return this.service.getMe(user.sub);
   }
 
   /**

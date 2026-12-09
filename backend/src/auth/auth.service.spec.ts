@@ -283,4 +283,39 @@ describe('AuthService', () => {
       expect(mockSessionTokenUpdateMany).not.toHaveBeenCalled();
     });
   });
+
+  describe('getMe', () => {
+    const mockUser = {
+      id: 1,
+      email: 'user@example.com',
+      name: 'Usuario Ejemplo',
+      admin: false,
+    };
+
+    beforeEach(() => {
+      mockPrismaService.users = {
+        findUnique: jest.fn(),
+      } as any;
+    });
+
+    it('should return public user data when user exists', async () => {
+      const userId = 1;
+      mockPrismaService.users.findUnique.mockResolvedValue(mockUser);
+
+      const result = await service.getMe(userId);
+
+      expect(mockPrismaService.users.findUnique).toHaveBeenCalledWith({
+        where: { id: userId },
+        select: { id: true, email: true, name: true, admin: true },
+      });
+      expect(result).toEqual(mockUser);
+    });
+
+    it('should throw 401 when user does not exist', async () => {
+      const userId = 999;
+      mockPrismaService.users.findUnique.mockResolvedValue(null);
+
+      await expect(service.getMe(userId)).rejects.toThrow(UnauthorizedException);
+    });
+  });
 });

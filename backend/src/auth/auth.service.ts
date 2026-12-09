@@ -185,4 +185,25 @@ export class AuthService {
     });
     if (record) await this.revokeFamily(record.family_id);
   }
+
+  /**
+   * Retorna los datos publicos del usuario solicitado.
+   *
+   * @param userId Id del usuario.
+   * @returns Datos publicos del usuario.
+   */
+  async getMe(userId: number) {
+    const user = await this.prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        admin: true,
+      },
+    });
+
+    if (!user) throw new UnauthorizedException();
+    return user;
+  }
 }

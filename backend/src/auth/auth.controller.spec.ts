@@ -3,6 +3,8 @@ import { UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import type { JwtPayload } from './current-user.decorator';
 
 // Mockear PrismaService para evitar cargar el cliente real de Prisma
 // (que fallaba en este entorno porque faltaban archivos .js generados).
@@ -11,6 +13,7 @@ jest.mock('../prisma/prisma.service');
 const mockAuthService = {
   refresh: jest.fn(),
   logout: jest.fn(),
+  getMe: jest.fn(),
 } as unknown as AuthService;
 
 const mockResponse = {
@@ -21,6 +24,10 @@ const mockResponse = {
 const mockRequest = (cookies: Record<string, string | undefined>) =>
   ({ cookies } as unknown as Request);
 
+const mockJwtAuthGuard = {
+  canActivate: jest.fn(() => true),
+};
+
 describe('AuthController', () => {
   let controller: AuthController;
 
@@ -30,7 +37,10 @@ describe('AuthController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [{ provide: AuthService, useValue: mockAuthService }],
-    }).compile();
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue(mockJwtAuthGuard)
+      .compile();
 
     controller = module.get<AuthController>(AuthController);
   });
@@ -120,6 +130,40 @@ describe('AuthController', () => {
         path: '/auth',
       });
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('GET /auth/me', () => {
+    const mockUser = {
+      id: 1,
+      email: 'user@example.com',
+      name: 'Usuario Ejemplo',
+      admin: false,
+    };
+
+    const mockUserPayload: JwtPayload = {
+      sub: 1,
+      iat: 1234567890,
+      exp: 1234567890 + 900,
+    };
+
+    it('should return public user data from the service', async () => {
+      mockAuthService.getMe.mockResolvedValue(mockUser);
+
+      const result = await controller.me(mockUserPayload);
+
+      expect(mockAuthService.getMe).toHaveBeenCalledWith(mockUserPayload.sub);
+      expect(result).toEqual(mockUser);
+    });
+
+    it('should propagate UnauthorizedException when the user does not exist', async () => {
+      mockAuthService.getMe.mockRejectedValue(new UnauthorizedException());
+
+      await expect(controller.me(mockUserPayload)).rejects.toThrow(
+        UnauthorizedException,
+      );
+
+      expect(mockAuthService.getMe).toHaveBeenCalledWith(mockUserPayload.sub);
     });
   });
 });
