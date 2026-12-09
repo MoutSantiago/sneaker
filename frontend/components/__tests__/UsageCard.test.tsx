@@ -34,13 +34,13 @@ describe('UsageCard', () => {
     render(<UsageCard {...defaultProps} />);
     const link = screen.getByTestId('usage-card-link');
     expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute('href', '/product/1');
+    expect(link).toHaveAttribute('href', '/search?usage=running');
   });
 
   it('funciona con diferentes ids', () => {
     render(<UsageCard id={42} title="Training" image={{ width: 600, height: 600, url: '/training.jpg' }} />);
     const link = screen.getByTestId('usage-card-link');
-    expect(link).toHaveAttribute('href', '/product/42');
+    expect(link).toHaveAttribute('href', '/search?usage=training');
   });
 
   it('funciona con diferentes títulos', () => {
