@@ -10,6 +10,16 @@ const { config: tsconfig } = ts.readConfigFile(
 );
 const paths = tsconfig?.compilerOptions?.paths ?? {};
 
+const moduleNameMapper = {
+  ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+  // Mapear importaciones .js de Prisma (que genera importaciones explícitas a
+  // ./internal/class.js, etc.) a los archivos .ts reales generados por prisma.
+  '^\\./internal/class\\.js$': '<rootDir>/src/generated/prisma/internal/class.ts',
+  '^\\./internal/prismaNamespace\\.js$':
+    '<rootDir>/src/generated/prisma/internal/prismaNamespace.ts',
+  '^\\./enums\\.js$': '<rootDir>/src/generated/prisma/enums.ts',
+};
+
 const config: Config = {
   moduleFileExtensions: ['js', 'json', 'ts'],
   rootDir: '.',
@@ -17,7 +27,7 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+  moduleNameMapper,
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
     'libs/**/*.(t|j)s',
