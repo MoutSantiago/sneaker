@@ -214,3 +214,11 @@ export interface CatalogLayoutProps {
   /** Encabezado y grilla de resultados. */
   children: ReactNode;
 }
+
+export interface ProfileProps {
+  isActive: boolean;
+  name: string;
+  email: string;
+  onClose?: () => void;
+  offsets?: { top: number; bottom: number };
+}

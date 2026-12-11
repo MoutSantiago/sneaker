@@ -5,15 +5,19 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Profile from '@/components/Profile';
 
-export default function ModalShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Contenedor de layout principal.
+ * Combina Header, Footer y el modal de perfil. Mide las alturas del header
+ * y del footer para posicionar el fondo del modal.
+ *
+ * @param {React.ReactNode} children - Contenido de la página
+ * @returns {JSX.Element} Shell con header, contenido y footer
+ */
+export default function ModalShell({ children }: { children: React.ReactNode }) {
   const [profileModal, setProfileModal] = useState(false);
   const [offsets, setOffsets] = useState({ top: 0, bottom: 0 });
   const headerRef = useRef<HTMLHeadingElement>(null);
-  const footerRef = useRef<HTMLFooterElement>(null);
+  const footerRef = useRef<HTMLElement>(null);
 
   const measure = useCallback(() => {
     const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 0;
@@ -46,7 +50,13 @@ export default function ModalShell({
       <Header ref={headerRef} onProfileToggle={toggleProfile} />
       <div style={{ position: 'relative' }}>
         {children}
-        <Profile isActive={profileModal} onClose={toggleProfile} offsets={offsets} />
+        <Profile
+          name='Santiago'
+          email='santiagomout5@gmail.com'
+          isActive={profileModal}
+          onClose={toggleProfile}
+          offsets={offsets}
+        />
       </div>
       <Footer ref={footerRef} />
     </>

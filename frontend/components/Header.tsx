@@ -79,6 +79,15 @@ function translateProductType(type: string): string {
   }
 }
 
+/**
+ * Barra de navegación principal.
+ * Contiene el logo, botones de filtros (categorías, marcas, variantes),
+ * buscador con overlay, iconos de carrito, favoritos, asistente y perfil.
+ *
+ * @param {{ onProfileToggle?: () => void }} props - Props del header
+ * @param {() => void} [props.onProfileToggle] - Abre o cierra el modal de perfil
+ * @returns {JSX.Element} Header con navegación, filtros y buscador
+ */
 function Header(
   { onProfileToggle }: { onProfileToggle?: () => void },
   ref: React.ForwardedRef<HTMLHeadingElement>,
