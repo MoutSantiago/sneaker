@@ -27,22 +27,16 @@ export default function GoogleCallbackPage() {
           // localStorage no disponible; se ignora y se continúa igual.
         }
         setStatus('success');
-        setMessage(
-          '¡Bienvenido/a! Tu sesión se inició correctamente con Google.',
-        );
+        setMessage('¡Bienvenido/a! Tu sesión se inició correctamente con Google.');
         setTimeout(() => {
           if (mounted) router.push('/');
         }, 1500);
       } else if (error) {
         setStatus('error');
-        setMessage(
-          'No se pudo completar el inicio de sesión con Google. Intentá nuevamente.',
-        );
+        setMessage('No se pudo completar el inicio de sesión con Google. Intentá nuevamente.');
       } else {
         setStatus('error');
-        setMessage(
-          'No se recibió un token de acceso. Intentá iniciar sesión de nuevo.',
-        );
+        setMessage('No se recibió un token de acceso. Intentá iniciar sesión de nuevo.');
       }
     };
 
@@ -60,9 +54,7 @@ export default function GoogleCallbackPage() {
             <span className={styles.icon}>✓</span>
             <h2 className={styles.title}>Inicio de sesión exitoso</h2>
             <p className={styles.text}>{message}</p>
-            <p className={styles.hint}>
-              Redirigiendo al inicio en unos segundos…
-            </p>
+            <p className={styles.hint}>Redirigiendo al inicio en unos segundos…</p>
           </div>
         ) : (
           <div className={`${styles.result} ${styles.resultError}`}>

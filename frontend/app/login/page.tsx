@@ -14,22 +14,14 @@ export default function LoginPage() {
   return (
     <main className={styles.page}>
       <div className={styles.header}>
-        <Image
-          className={styles.logo}
-          src={logo}
-          alt='Logo de Sneaker'
-          width={140}
-          height={99}
-        />
+        <Image className={styles.logo} src={logo} alt='Logo de Sneaker' width={140} height={99} />
         <h1 className={styles.title}>TU ESTILO. TU PASO.</h1>
       </div>
 
       <div className={styles.container}>
         <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
           <h2 className={styles.formTitle}>Iniciar sesión</h2>
-          <p className={styles.formSubtitle}>
-            Inicia sesión o crea una cuenta
-          </p>
+          <p className={styles.formSubtitle}>Inicia sesión o crea una cuenta</p>
 
           <button
             type='button'
