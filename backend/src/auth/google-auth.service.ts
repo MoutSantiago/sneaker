@@ -1,15 +1,6 @@
-import {
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  createHash,
-  createPublicKey,
-  createVerify,
-  randomBytes,
-} from 'crypto';
+import { createHash, createPublicKey, createVerify, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthService } from './auth.service';
 
@@ -55,9 +46,10 @@ function base64urlDecode(input: string): Buffer {
 @Injectable()
 export class GoogleAuthService {
   private readonly logger = new Logger(GoogleAuthService.name);
-  private jwksCache:
-    | { keys: { kid: string; kty: string; n: string; e: string }[]; fetchedAt: number }
-    | null = null;
+  private jwksCache: {
+    keys: { kid: string; kty: string; n: string; e: string }[];
+    fetchedAt: number;
+  } | null = null;
   private stateStore = new Map<string, StoredState>();
 
   constructor(
@@ -93,9 +85,7 @@ export class GoogleAuthService {
   getAuthorizationUrl(): { url: string; state: string } {
     const state = base64urlEncode(randomBytes(32));
     const codeVerifier = base64urlEncode(randomBytes(32));
-    const codeChallenge = base64urlEncode(
-      createHash('sha256').update(codeVerifier).digest(),
-    );
+    const codeChallenge = base64urlEncode(createHash('sha256').update(codeVerifier).digest());
 
     this.stateStore.set(state, {
       codeVerifier,
@@ -188,8 +178,7 @@ export class GoogleAuthService {
         where: { id: user.id },
         data: {
           google_sub: payload.sub,
-          email_verified:
-            payload.email_verified ?? user.email_verified,
+          email_verified: payload.email_verified ?? user.email_verified,
         },
       });
     }
@@ -203,21 +192,18 @@ export class GoogleAuthService {
       throw new UnauthorizedException('ID token malformado');
     }
 
-    const header = JSON.parse(
-      base64urlDecode(headerB64).toString('utf8'),
-    ) as { alg?: string; kid?: string; typ?: string };
-    const payload: GoogleIdTokenPayload = JSON.parse(
-      base64urlDecode(payloadB64).toString('utf8'),
-    );
+    const header = JSON.parse(base64urlDecode(headerB64).toString('utf8')) as {
+      alg?: string;
+      kid?: string;
+      typ?: string;
+    };
+    const payload: GoogleIdTokenPayload = JSON.parse(base64urlDecode(payloadB64).toString('utf8'));
 
     if (payload.exp && payload.exp * 1000 < Date.now()) {
       throw new UnauthorizedException('ID token expirado');
     }
 
-    const validIssuers = [
-      'https://accounts.google.com',
-      'https://accounts.google.com',
-    ];
+    const validIssuers = ['https://accounts.google.com', 'https://accounts.google.com'];
     if (!validIssuers.includes(payload.iss ?? '')) {
       throw new UnauthorizedException('Emisor del ID token no válido');
     }
@@ -229,9 +215,7 @@ export class GoogleAuthService {
     const jwks = await this.getJwks();
     const jwk = jwks.keys.find((k) => k.kid === header.kid);
     if (!jwk) {
-      throw new UnauthorizedException(
-        'No se encontró la clave pública para verificar el ID token',
-      );
+      throw new UnauthorizedException('No se encontró la clave pública para verificar el ID token');
     }
 
     const publicKey = createPublicKey({
@@ -246,9 +230,7 @@ export class GoogleAuthService {
     const signingInput = `${headerB64}.${payloadB64}`;
     const signature = base64urlDecode(sigB64);
 
-    const verified = createVerify('RSA-SHA256')
-      .update(signingInput)
-      .verify(publicKey, signature);
+    const verified = createVerify('RSA-SHA256').update(signingInput).verify(publicKey, signature);
 
     if (!verified) {
       throw new UnauthorizedException('Firma del ID token inválida');
@@ -259,10 +241,7 @@ export class GoogleAuthService {
 
   private async getJwks() {
     const now = Date.now();
-    if (
-      this.jwksCache &&
-      now - this.jwksCache.fetchedAt < JWKS_TTL_MS
-    ) {
+    if (this.jwksCache && now - this.jwksCache.fetchedAt < JWKS_TTL_MS) {
       return this.jwksCache;
     }
 

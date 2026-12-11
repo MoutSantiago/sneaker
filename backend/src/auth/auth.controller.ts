@@ -78,16 +78,11 @@ export class AuthController {
       throw new UnauthorizedException('Faltan parámetros de callback');
     }
 
-    const { accessToken, refreshToken } = await this.googleAuth.handleCallback(
-      code,
-      state,
-    );
+    const { accessToken, refreshToken } = await this.googleAuth.handleCallback(code, state);
     this.setRefreshCookie(res, refreshToken);
 
     const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
-    return res.redirect(
-      `${frontendUrl}/auth/google/callback?access_token=${accessToken}`,
-    );
+    return res.redirect(`${frontendUrl}/auth/google/callback?access_token=${accessToken}`);
   }
 
   /**

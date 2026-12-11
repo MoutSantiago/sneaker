@@ -38,9 +38,7 @@ function randomBytes(size: number): Buffer {
 }
 
 function buildIdToken(payload: Record<string, unknown>): string {
-  const header = base64urlEncode(
-    JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: 'test-kid' }),
-  );
+  const header = base64urlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: 'test-kid' }));
   const payloadB64 = base64urlEncode(JSON.stringify(payload));
   return `${header}.${payloadB64}.firmabase64`;
 }
@@ -93,7 +91,10 @@ describe('GoogleAuthService', () => {
 
     fetchMock = jest.spyOn(globalThis, 'fetch');
     createVerifyMock = jest.spyOn(require('crypto'), 'createVerify') as unknown as jest.SpyInstance;
-    createPublicKeyMock = jest.spyOn(require('crypto'), 'createPublicKey') as unknown as jest.SpyInstance;
+    createPublicKeyMock = jest.spyOn(
+      require('crypto'),
+      'createPublicKey',
+    ) as unknown as jest.SpyInstance;
 
     createPublicKeyMock.mockReturnValue({} as any);
     createVerifyMock.mockReturnValue({
@@ -125,9 +126,9 @@ describe('GoogleAuthService', () => {
 
   describe('handleCallback', () => {
     it('should throw 401 when state is invalid or missing', async () => {
-      await expect(
-        service.handleCallback('some-code', 'invalid-state'),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(service.handleCallback('some-code', 'invalid-state')).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should exchange code, verify id token, create user and issue tokens', async () => {
@@ -163,9 +164,7 @@ describe('GoogleAuthService', () => {
       );
       const callBody: URLSearchParams = fetchMock.mock.calls[0][1]?.body;
       expect(callBody.toString()).toContain('code=auth-code-123');
-      expect(callBody.toString()).toContain(
-        `code_verifier=${validCodeVerifier}`,
-      );
+      expect(callBody.toString()).toContain(`code_verifier=${validCodeVerifier}`);
       expect(mockPrismaService.users.findUnique).toHaveBeenCalledWith({
         where: { email: 'usuario@test.com' },
       });
@@ -224,9 +223,9 @@ describe('GoogleAuthService', () => {
         status: 400,
       } as any);
 
-      await expect(
-        service.handleCallback('bad-code', validState),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(service.handleCallback('bad-code', validState)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
     it('should throw 401 when ID token signature is invalid', async () => {
@@ -252,9 +251,9 @@ describe('GoogleAuthService', () => {
         json: async () => ({ keys: [{ kid: 'test-kid', kty: 'RSA', n: 'x', e: 'AQAB' }] }),
       } as any);
 
-      await expect(
-        service.handleCallback('auth-code-123', validState),
-      ).rejects.toThrow(UnauthorizedException);
+      await expect(service.handleCallback('auth-code-123', validState)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
   });
 });
