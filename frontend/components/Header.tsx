@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
 import nikeLogo from '@/public/nike.svg';
@@ -79,7 +79,10 @@ function translateProductType(type: string): string {
   }
 }
 
-export default function Header() {
+function Header(
+  { onProfileToggle }: { onProfileToggle?: () => void },
+  ref: React.ForwardedRef<HTMLHeadingElement>,
+) {
   const router = useRouter();
   // En el catálogo la barra de búsqueda ya está en la página: no hace falta la lupa.
   const pathname = usePathname();
@@ -251,7 +254,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={styles.header} data-testid='header'>
+      <header ref={ref} className={styles.header} data-testid='header'>
         <Link href={'/'}>
           <Image
             className={styles['header--icon']}
@@ -344,10 +347,16 @@ export default function Header() {
             ></span>
           </li>
           <li>
-            <span
-              className={`icon icon--primary ${styles['icon--profile']}`}
+            <button
+              type='button'
+              className={styles['header--icon-button']}
+              onClick={onProfileToggle}
+              aria-label='Abrir perfil'
+              aria-haspopup='dialog'
               data-testid='icon-profile'
-            ></span>
+            >
+              <span className={`icon icon--primary ${styles['icon--profile']}`}></span>
+            </button>
           </li>
         </ul>
 
@@ -505,3 +514,6 @@ export default function Header() {
     </>
   );
 }
+
+const HeaderWithRef = forwardRef(Header);
+export default HeaderWithRef;
