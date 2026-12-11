@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
 import googleIcon from '@/public/google.svg';
