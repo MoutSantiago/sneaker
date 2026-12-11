@@ -3,6 +3,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { GoogleAuthService } from './google-auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { JwtPayload } from './current-user.decorator';
 
@@ -14,6 +15,11 @@ const mockAuthService = {
   refresh: jest.fn(),
   logout: jest.fn(),
   getMe: jest.fn(),
+} as any;
+
+const mockGoogleAuthService = {
+  getAuthorizationUrl: jest.fn(),
+  handleCallback: jest.fn(),
 } as any;
 
 const mockResponse = {
@@ -36,7 +42,10 @@ describe('AuthController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [{ provide: AuthService, useValue: mockAuthService }],
+      providers: [
+        { provide: AuthService, useValue: mockAuthService },
+        { provide: GoogleAuthService, useValue: mockGoogleAuthService },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue(mockJwtAuthGuard)
