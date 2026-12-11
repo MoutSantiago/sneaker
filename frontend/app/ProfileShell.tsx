@@ -48,7 +48,6 @@ export default function ProfileShell() {
       email='santiagomout5@gmail.com'
       isActive={isVisible}
       offsets={offsets}
-      state={state}
       onClose={toggle}
     />
   );

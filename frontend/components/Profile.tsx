@@ -1,16 +1,22 @@
 'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProfileProps } from '@/types';
 import styles from './Profile.module.css';
 
 /**
  * Modal de perfil de usuario.
  * Muestra nombre, correo y accesos rápidos a carrito, direcciones, historial,
- * favoritos y cierre de sesión. Solo se renderiza cuando está activo.
+ * favoritos y cierre de sesión.
+ *
+ * El componente gestiona internamente sus animaciones:
+ * - Al activarse (isActive = true) aplica fade-in al fondo y al panel.
+ * - Al desactivarse (isActive = false) aplica fade-out durante 300 ms y solo
+ *   entonces se desmonta, para que la animación de salida se vea.
  *
  * @component
  * @param {ProfileProps} props - Props del modal de perfil
- * @returns {JSX.Element} Modal de perfil o undefined si no está activo
+ * @returns {JSX.Element} Modal de perfil o undefined si no debe renderizarse
  */
 export default function Profile({
   isActive,
@@ -19,15 +25,55 @@ export default function Profile({
   onClose,
   offsets = { top: 0, bottom: 0 },
 }: ProfileProps) {
-  if (!isActive) return undefined;
+  const [isExiting, setIsExiting] = useState(false);
+  const [shouldRender, setShouldRender] = useState(isActive);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleTransition = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (isActive) {
+      setShouldRender(true);
+      setIsExiting(false);
+    } else if (shouldRender) {
+      setIsExiting(true);
+      timerRef.current = setTimeout(() => {
+        setShouldRender(false);
+        setIsExiting(false);
+        timerRef.current = null;
+      }, 300);
+    }
+  }, [isActive, shouldRender]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    handleTransition();
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, [handleTransition]);
+
+  if (!shouldRender) return undefined;
+
+  const backgroundClass = `${styles['modal__background']} ${
+    isExiting ? styles['fade-out-background'] : styles['fade-in-background']
+  }`;
+  const profileClass = `${styles['profile']} ${
+    isExiting ? styles['fade-out-profile'] : styles['fade-in-profile']
+  }`;
 
   return (
     <div
-      className={styles['modal__background']}
+      className={backgroundClass}
       onClick={onClose}
       style={{ top: offsets.top, bottom: offsets.bottom }}
     >
-      <article className={styles['profile']} onClick={(e) => e.stopPropagation()}>
+      <article className={profileClass} onClick={(e) => e.stopPropagation()}>
         <ul className={styles['profile__items']}>
           <li>
             <span className={`${styles['item']} ${styles['item--name']}`}>{name}</span>

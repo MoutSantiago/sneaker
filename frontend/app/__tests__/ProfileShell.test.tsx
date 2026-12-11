@@ -42,7 +42,6 @@ describe('ProfileShell', () => {
     const props = mockProfile.mock.calls[0][0];
     expect(props.isActive).toBe(true);
     expect(props.offsets).toEqual({ top: 80, bottom: 40 });
-    expect(props.state).toBe('open');
     expect(props.onClose).toBe(toggle);
   });
 
@@ -56,7 +55,6 @@ describe('ProfileShell', () => {
     expect(mockProfile).toHaveBeenCalledTimes(1);
     const props = mockProfile.mock.calls[0][0];
     expect(props.isActive).toBe(true);
-    expect(props.state).toBe('closing');
   });
 
   it('pasa los offsets y el nombre fijos al perfil', () => {

@@ -1,4 +1,4 @@
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import Profile from '../Profile';
 
 describe('Profile', () => {
@@ -84,5 +84,69 @@ describe('Profile', () => {
     );
     expect(screen.getByText('María Gómez')).toBeInTheDocument();
     expect(screen.getByText('maria@example.com')).toBeInTheDocument();
+  });
+
+  describe('animaciones', () => {
+    it('aplica fade-in al fondo y al perfil al activarse', () => {
+      render(<Profile {...defaultProps} />);
+      const background = screen.getByText('Juan Pérez').closest('div');
+      const article = screen.getByText('Juan Pérez').closest('article');
+      expect(background).toHaveClass('fade-in-background');
+      expect(background).not.toHaveClass('fade-out-background');
+      expect(article).toHaveClass('fade-in-profile');
+      expect(article).not.toHaveClass('fade-out-profile');
+    });
+
+    it('aplica fade-out al desactivarse y no se desmonta de inmediato', () => {
+      jest.useFakeTimers();
+      const { rerender } = render(<Profile {...defaultProps} />);
+      expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
+
+      act(() => {
+        rerender(<Profile isActive={false} name="Juan Pérez" email="juan@example.com" />);
+      });
+
+      // Debe permanecer montado con fade-out
+      const background = screen.getByText('Juan Pérez').closest('div');
+      const article = screen.getByText('Juan Pérez').closest('article');
+      expect(background).toHaveClass('fade-out-background');
+      expect(background).not.toHaveClass('fade-in-background');
+      expect(article).toHaveClass('fade-out-profile');
+      expect(article).not.toHaveClass('fade-in-profile');
+
+      // Tras 300 ms se desmonta
+      act(() => {
+        jest.advanceTimersByTime(300);
+      });
+      expect(screen.queryByText('Juan Pérez')).not.toBeInTheDocument();
+
+      jest.useRealTimers();
+    });
+
+    it('cancela el desmontaje y vuelve a fade-in si se reactiva antes de 300 ms', () => {
+      jest.useFakeTimers();
+      const { rerender } = render(<Profile {...defaultProps} />);
+
+      act(() => {
+        rerender(<Profile isActive={false} name="Juan Pérez" email="juan@example.com" />);
+      });
+      expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
+      expect(screen.getByText('Juan Pérez').closest('div')).toHaveClass(
+        'fade-out-background'
+      );
+
+      act(() => {
+        rerender(<Profile isActive={true} name="Juan Pérez" email="juan@example.com" />);
+      });
+
+      const background = screen.getByText('Juan Pérez').closest('div');
+      const article = screen.getByText('Juan Pérez').closest('article');
+      expect(background).toHaveClass('fade-in-background');
+      expect(background).not.toHaveClass('fade-out-background');
+      expect(article).toHaveClass('fade-in-profile');
+      expect(article).not.toHaveClass('fade-out-profile');
+
+      jest.useRealTimers();
+    });
   });
 });
