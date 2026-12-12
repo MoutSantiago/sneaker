@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 jest.mock('@/components/Header', () => {
   const Header = jest.fn(
     ({ children, onProfileToggle }: { children?: ReactNode; onProfileToggle?: () => void }) => (
-      <div data-testid="mock-header" onClick={onProfileToggle}>
+      <div data-testid='mock-header' onClick={onProfileToggle}>
         {children}
       </div>
     ),
@@ -13,7 +13,7 @@ jest.mock('@/components/Header', () => {
 });
 jest.mock('@/components/Footer', () => {
   const Footer = jest.fn(({ children }: { children?: ReactNode }) => (
-    <div data-testid="mock-footer">{children}</div>
+    <div data-testid='mock-footer'>{children}</div>
   ));
   return { __esModule: true, default: Footer };
 });
@@ -45,7 +45,7 @@ describe('ModalShell', () => {
   it('renderiza el Header con onProfileToggle', () => {
     render(
       <ModalShell>
-        <div data-testid="child">Contenido</div>
+        <div data-testid='child'>Contenido</div>
       </ModalShell>,
     );
     expect(mockHeader).toHaveBeenCalled();
@@ -56,7 +56,7 @@ describe('ModalShell', () => {
   it('renderiza los hijos pasados como children', () => {
     render(
       <ModalShell>
-        <div data-testid="child">Contenido</div>
+        <div data-testid='child'>Contenido</div>
       </ModalShell>,
     );
     expect(screen.getByTestId('child')).toHaveTextContent('Contenido');

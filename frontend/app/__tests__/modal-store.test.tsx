@@ -12,10 +12,10 @@ function TestComponent() {
   const store = useModalStore();
   return (
     <div>
-      <span data-testid="state">{store.state}</span>
-      <span data-testid="top">{store.offsets.top}</span>
-      <span data-testid="bottom">{store.offsets.bottom}</span>
-      <button data-testid="toggle" onClick={store.toggle}>
+      <span data-testid='state'>{store.state}</span>
+      <span data-testid='top'>{store.offsets.top}</span>
+      <span data-testid='bottom'>{store.offsets.bottom}</span>
+      <button data-testid='toggle' onClick={store.toggle}>
         toggle
       </button>
     </div>
