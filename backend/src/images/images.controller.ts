@@ -39,8 +39,8 @@ interface MulterFile {
  * // Eliminar una imagen
  * DELETE /images/products/123
  */
-@Controller('images')
 // @UseGuards(JwtAuthGuard)   // importante: solo usuarios autenticados
+@Controller('images')
 export class ImagesController {
   /**
    * Crea una instancia del controlador de imágenes.

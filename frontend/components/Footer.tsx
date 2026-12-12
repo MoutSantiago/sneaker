@@ -12,51 +12,62 @@ import logo from '@/public/sneaker_logo_footer.svg';
  */
 function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
   return (
-    <footer ref={ref} className={styles.footer} data-testid="footer">
-      <section className={`${styles['footer__section']}`} data-testid="footer-sections">
+    <footer ref={ref} className={styles.footer} data-testid='footer'>
+      <section className={`${styles['footer__section']}`} data-testid='footer-sections'>
         <h3 className={styles.title}>Secciones</h3>
         <nav>
           <ul className={`${styles['footer__list']}`}>
             <li>
-              <Link className={styles.link} href={'/'} data-testid="footer-link-home">
+              <Link className={styles.link} href={'/'} data-testid='footer-link-home'>
                 Home
               </Link>
             </li>
             <li>
-              <Link className={styles.link} href={'/products'} data-testid="footer-link-products">
+              <Link className={styles.link} href={'/products'} data-testid='footer-link-products'>
                 Productos
               </Link>
             </li>
             <li>
-              <Link className={styles.link} href={'/cart'} data-testid="footer-link-cart">
+              <Link className={styles.link} href={'/cart'} data-testid='footer-link-cart'>
                 Carrito
               </Link>
             </li>
           </ul>
         </nav>
       </section>
-      <section className={styles['footer__section']} data-testid="footer-brand">
-        <Image src={logo} alt='Sneaker logo' data-testid="footer-logo"></Image>
-        <span className={styles.copyright} data-testid="footer-copyright">Sneaker @ 2026. Todos los derechos reservados.</span>
+      <section className={styles['footer__section']} data-testid='footer-brand'>
+        <Image src={logo} alt='Sneaker logo' data-testid='footer-logo'></Image>
+        <span className={styles.copyright} data-testid='footer-copyright'>
+          Sneaker @ 2026. Todos los derechos reservados.
+        </span>
       </section>
-      <section className={`${styles['footer__section']}`} data-testid="footer-contact">
+      <section className={`${styles['footer__section']}`} data-testid='footer-contact'>
         <h3 className={styles.title}>Contacto</h3>
         <ul className={`${styles['footer__list']}`}>
           <li>
-            Tel: <span className={styles.selectable} data-testid="footer-phone">+54 3442-000000</span>
+            Tel:{' '}
+            <span className={styles.selectable} data-testid='footer-phone'>
+              +54 3442-000000
+            </span>
           </li>
           <li>
-            Correo: <span className={styles.selectable} data-testid="footer-email">correo@gmail.com</span>
+            Correo:{' '}
+            <span className={styles.selectable} data-testid='footer-email'>
+              correo@gmail.com
+            </span>
           </li>
         </ul>
-        <ul className={`${styles['footer__list']} ${styles['list--icons']}`} data-testid="footer-social">
+        <ul
+          className={`${styles['footer__list']} ${styles['list--icons']}`}
+          data-testid='footer-social'
+        >
           <li>
             <a
               href='https://www.youtube.com'
               target='_blank'
               rel='noopener noreferrer'
               className={`icon icon--light ${styles['icon--youtube']}`}
-              data-testid="social-youtube"
+              data-testid='social-youtube'
             ></a>
           </li>
           <li>
@@ -65,7 +76,7 @@ function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
               target='_blank'
               rel='noopener noreferrer'
               className={`icon icon--light ${styles['icon--facebook']}`}
-              data-testid="social-facebook"
+              data-testid='social-facebook'
             ></a>
           </li>
           <li>
@@ -74,7 +85,7 @@ function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
               target='_blank'
               rel='noopener noreferrer'
               className={`icon icon--light ${styles['icon--twitter']}`}
-              data-testid="social-twitter"
+              data-testid='social-twitter'
             ></a>
           </li>
           <li>
@@ -83,7 +94,7 @@ function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
               target='_blank'
               rel='noopener noreferrer'
               className={`icon icon--light ${styles['icon--instagram']}`}
-              data-testid="social-instagram"
+              data-testid='social-instagram'
             ></a>
           </li>
           <li>
@@ -92,7 +103,7 @@ function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
               target='_blank'
               rel='noopener noreferrer'
               className={`icon icon--light ${styles['icon--linkedin']}`}
-              data-testid="social-linkedin"
+              data-testid='social-linkedin'
             ></a>
           </li>
         </ul>

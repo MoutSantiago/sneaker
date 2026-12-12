@@ -2,7 +2,7 @@ import axios, { type AxiosError, type AxiosInstance, type InternalAxiosRequestCo
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL!;
 
-const ACCESS_TOKEN_KEY = 'sneaker_access_token';
+const ACCESS_TOKEN_KEY = 'access_token';
 
 /**
  * Lee el access token almacenado (solo en cliente; en servidor devuelve null).
@@ -48,11 +48,9 @@ async function refreshAccessToken(): Promise<string | null> {
 
   refreshPromise = (async () => {
     try {
-      const res = await axios.post<{ token: string }>(
-        `${API_URL}/auth/refresh`,
-        undefined,
-        { withCredentials: true },
-      );
+      const res = await axios.post<{ token: string }>(`${API_URL}/auth/refresh`, undefined, {
+        withCredentials: true,
+      });
       const newToken = res.data.token;
       setAccessToken(newToken);
       return newToken;

@@ -113,6 +113,15 @@ function Header(
   });
   const [loading, setLoading] = useState(true);
 
+  const handleOpenProfile = () => {
+    const token = localStorage.getItem('access_token');
+    if (!token) {
+      router.push('/login');
+      return;
+    }
+    onProfileToggle?.();
+  };
+
   useEffect(() => {
     let mounted = true;
     const load = async () => {
@@ -359,7 +368,7 @@ function Header(
             <button
               type='button'
               className={styles['header--icon-button']}
-              onClick={onProfileToggle}
+              onClick={handleOpenProfile}
               aria-label='Abrir perfil'
               aria-haspopup='dialog'
               data-testid='icon-profile'

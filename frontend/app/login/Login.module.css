@@ -2,13 +2,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
-  padding: 64px 0;
+  justify-content: flex-start;
+  gap: 64px;
+  padding: 64px 16px;
   min-height: 100vh;
+  min-height: 100dvh;
   box-sizing: border-box;
   background-color: #fefefe;
   color: #252b42;
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-family: var(--font-montserrat), Arial, Helvetica, sans-serif;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
 }
 
 .logo {
@@ -18,7 +27,7 @@
 }
 
 .title {
-  font-family: 'Geografica', Georgia, serif;
+  font-family: 'Geografica', var(--font-montserrat), sans-serif;
   font-style: italic;
   font-weight: 400;
   font-size: 50px;
@@ -27,12 +36,13 @@
   text-align: center;
   color: #252b42;
   margin: 0;
-  width: 764px;
+  max-width: 100%;
 }
 
 .container {
   display: flex;
   flex-direction: row;
+  align-items: center;
   justify-content: center;
   gap: 10px;
   padding: 16px;
@@ -48,11 +58,11 @@
   gap: 10px;
   padding: 32px 16px;
   width: 470px;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
 .formTitle {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
   font-weight: 700;
   font-size: 26px;
   line-height: 1em;
@@ -62,7 +72,6 @@
 }
 
 .formSubtitle {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
   font-weight: 400;
   font-size: 18px;
   line-height: 24px;
@@ -85,11 +94,12 @@
   border-radius: 7px;
   cursor: pointer;
   box-sizing: border-box;
-  transition: opacity 0.2s ease, filter 0.2s ease;
+  transition: filter 0.2s ease;
 }
 
+/* El button global de globals.css pisa el hover: se fija el fondo */
 .googleButton:hover {
-  opacity: 1;
+  background-color: #f9f9f9;
   filter: brightness(0.97);
 }
 
@@ -104,22 +114,101 @@
 }
 
 .googleText {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-family: inherit;
   font-weight: 400;
   font-size: 20px;
   line-height: 1em;
-  text-align: left;
   color: #252b42;
   margin: 0;
 }
 
-.result {
-  margin-top: 8px;
-  min-height: 24px;
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #252b42;
+  font-size: 18px;
+  line-height: 20px;
 }
 
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: #737373;
+}
+
+.emailField {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  height: 38px;
+  background-color: #f9f9f9;
+  border: 1px solid #d9d9d9;
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.emailInput {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 20px;
+  color: #252b42;
+}
+
+.emailInput::placeholder {
+  color: #737373;
+}
+
+.emailInput:disabled {
+  cursor: not-allowed;
+}
+
+.sendButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #737373;
+  cursor: pointer;
+}
+
+.sendButton:hover {
+  background-color: transparent;
+}
+
+.sendButton:disabled {
+  cursor: not-allowed;
+}
+
+.imageWrapper {
+  flex-shrink: 0;
+  width: 230px;
+  height: 278px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.image {
+  display: block;
+  width: 230px;
+  height: 278px;
+  object-fit: cover;
+  /* Zoom para recortar el margen blanco del SVG */
+  transform: scale(1.3);
+}
+
+/* Mensaje de resultado */
 .result p {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 1.5em;
@@ -132,20 +221,44 @@
   box-sizing: border-box;
 }
 
-.result--success p {
+.result .result--success {
   color: #1b5e20;
   background-color: #e8f5e9;
   border-color: #4caf50;
 }
 
-.result--error p {
+.result .result--error {
   color: #991218;
   background-color: #fdecea;
   border-color: #ef5350;
 }
 
-.result--info p {
-  color: #252b42;
-  background-color: #e3f2fd;
-  border-color: #2196f3;
+/* Pantallas bajas: se compacta para que no aparezca scroll */
+@media (max-height: 760px) {
+  .page {
+    gap: 24px;
+    padding: 24px 16px;
+  }
+  .header {
+    gap: 16px;
+  }
+  .logo {
+    width: auto;
+    height: 70px;
+  }
+  .title {
+    font-size: 36px;
+    line-height: 1.3;
+  }
+}
+
+/* Pantallas angostas: sin la foto */
+@media (max-width: 780px) {
+  .imageWrapper {
+    display: none;
+  }
+  .title {
+    font-size: 32px;
+    line-height: 1.3;
+  }
 }
