@@ -29,7 +29,7 @@ export default function GoogleCallbackPage() {
         setStatus('success');
         setMessage('¡Bienvenido/a! Tu sesión se inició correctamente con Google.');
         setTimeout(() => {
-          if (mounted) router.push('/');
+          if (mounted) router.replace('/');
         }, 1500);
       } else if (error) {
         setStatus('error');
