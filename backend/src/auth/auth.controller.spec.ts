@@ -76,7 +76,7 @@ describe('AuthController', () => {
         expect.objectContaining({
           httpOnly: true,
           sameSite: 'strict',
-          path: '/auth',
+          path: '/api/auth',
         }),
       );
       expect(result).toEqual({ token: accessToken });
@@ -102,7 +102,7 @@ describe('AuthController', () => {
       await expect(controller.refresh(req, mockResponse)).rejects.toThrow(UnauthorizedException);
 
       expect(mockResponse.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/auth',
+        path: '/api/auth',
       });
     });
   });
@@ -118,7 +118,7 @@ describe('AuthController', () => {
 
       expect(mockAuthService.logout).toHaveBeenCalledWith(refreshToken);
       expect(mockResponse.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/auth',
+        path: '/api/auth',
       });
       expect(result).toBeUndefined();
     });
@@ -132,7 +132,7 @@ describe('AuthController', () => {
 
       expect(mockAuthService.logout).not.toHaveBeenCalled();
       expect(mockResponse.clearCookie).toHaveBeenCalledWith('refresh_token', {
-        path: '/auth',
+        path: '/api/auth',
       });
       expect(result).toBeUndefined();
     });

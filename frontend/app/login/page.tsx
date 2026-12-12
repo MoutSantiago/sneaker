@@ -52,7 +52,7 @@ export default function LoginPage() {
 
   const handleGoogleLogin = () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3005';
-    window.location.assign(`${apiUrl}/auth/google`);
+    window.location.assign(apiUrl + '/auth/google');
   };
 
   return (
