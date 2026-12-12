@@ -1,19 +1,28 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Profile from '@/components/Profile';
+
+// Rutas que se muestran solas, sin header ni footer.
+// '/auth' cubre el callback de Google: ajustalo si tu ruta es otra.
+const STANDALONE_ROUTES = ['/login', '/auth'];
 
 /**
  * Contenedor de layout principal.
  * Combina Header, Footer y el modal de perfil. Mide las alturas del header
  * y del footer para posicionar el fondo del modal.
+ * En las rutas de autenticación renderiza solo el contenido.
  *
  * @param {React.ReactNode} children - Contenido de la página
  * @returns {JSX.Element} Shell con header, contenido y footer
  */
 export default function ModalShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isStandalone = STANDALONE_ROUTES.some((route) => pathname.startsWith(route));
+
   const [profileModal, setProfileModal] = useState(false);
   const [offsets, setOffsets] = useState({ top: 0, bottom: 0 });
   const headerRef = useRef<HTMLHeadingElement>(null);
@@ -44,6 +53,8 @@ export default function ModalShell({ children }: { children: React.ReactNode }) 
   }, [measure]);
 
   const toggleProfile = () => setProfileModal((prev) => !prev);
+
+  if (isStandalone) return <>{children}</>;
 
   return (
     <>

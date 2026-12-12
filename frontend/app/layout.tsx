@@ -7,6 +7,8 @@ import ModalShell from './ModalShell';
 const montserrat = Montserrat({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-montserrat',
   display: 'swap',
 });
 
@@ -17,15 +19,15 @@ export const metadata: Metadata = {
 
 /**
  * Layout raíz de la aplicación.
- * Define los metadatos, la fuente Montserrat y envuelve todo el contenido
- * en el contenedor ModalShell.
+ * Define los metadatos, la fuente Montserrat (también expuesta como la variable
+ * CSS `--font-montserrat`) y envuelve todo el contenido en el contenedor ModalShell.
  *
  * @param {React.ReactNode} children - Contenido de la página
  * @returns {JSX.Element} Estructura base de la página
  */
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang='en' className={`${montserrat.className} h-full antialiased`}>
+    <html lang='en' className={`${montserrat.className} ${montserrat.variable} h-full antialiased`}>
       <body suppressHydrationWarning>
         <ModalShell>{children}</ModalShell>
       </body>
