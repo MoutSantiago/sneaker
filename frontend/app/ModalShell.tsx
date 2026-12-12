@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
+import { apiPrivate } from '@/lib/axios/private';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Profile from '@/components/Profile';
@@ -9,6 +10,13 @@ import Profile from '@/components/Profile';
 // Rutas que se muestran solas, sin header ni footer.
 // '/auth' cubre el callback de Google: ajustalo si tu ruta es otra.
 const STANDALONE_ROUTES = ['/login', '/auth'];
+
+type User = {
+  id: number;
+  email: string;
+  name: string;
+  admin: boolean;
+};
 
 /**
  * Contenedor de layout principal.
@@ -25,6 +33,7 @@ export default function ModalShell({ children }: { children: React.ReactNode }) 
 
   const [profileModal, setProfileModal] = useState(false);
   const [offsets, setOffsets] = useState({ top: 0, bottom: 0 });
+  const [user, setUser] = useState<User | null>(null);
   const headerRef = useRef<HTMLHeadingElement>(null);
   const footerRef = useRef<HTMLElement>(null);
 
@@ -43,6 +52,18 @@ export default function ModalShell({ children }: { children: React.ReactNode }) 
   }, []);
 
   useEffect(() => {
+    const loadUser = async () => {
+      if (isStandalone) return;
+      try {
+        const { data } = await apiPrivate.get<User>('/auth/me');
+        setUser(data);
+      } catch {
+        // No hay sesión activa o el token expiró. No rompe el shell.
+        setUser(null);
+      }
+    };
+
+    loadUser();
     measure();
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure);
@@ -50,9 +71,13 @@ export default function ModalShell({ children }: { children: React.ReactNode }) 
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure);
     };
-  }, [measure]);
+  }, [isStandalone, measure]);
 
   const toggleProfile = () => setProfileModal((prev) => !prev);
+  const handleLogout = () => {
+    setUser(null);
+    setProfileModal(false);
+  };
 
   if (isStandalone) return <>{children}</>;
 
@@ -62,10 +87,11 @@ export default function ModalShell({ children }: { children: React.ReactNode }) 
       <div style={{ position: 'relative' }}>
         {children}
         <Profile
-          name='Santiago'
-          email='santiagomout5@gmail.com'
+          name={user?.name ?? 'Usuario'}
+          email={user?.email ?? ''}
           isActive={profileModal}
           onClose={toggleProfile}
+          onLogout={handleLogout}
           offsets={offsets}
         />
       </div>

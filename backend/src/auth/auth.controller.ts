@@ -135,6 +135,7 @@ export class AuthController {
    * @returns 204 No Content (sin cuerpo)
    */
   @Post('logout')
+  @UseGuards(JwtAuthGuard)
   @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const token: string = req.cookies?.[REFRESH_COOKIE];

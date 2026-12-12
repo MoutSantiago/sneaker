@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ProfileProps } from '@/types';
 import styles from './Profile.module.css';
+import { apiPrivate, clearAuthTokens } from '@/lib/axios/private';
 
 /**
  * Modal de perfil de usuario.
@@ -23,8 +24,9 @@ export default function Profile({
   name,
   email,
   onClose,
+  onLogout,
   offsets = { top: 0, bottom: 0 },
-}: ProfileProps) {
+}: ProfileProps & { onLogout?: () => void }) {
   const [isExiting, setIsExiting] = useState(false);
   const [shouldRender, setShouldRender] = useState(isActive);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,6 +49,17 @@ export default function Profile({
       }, 300);
     }
   }, [isActive, shouldRender]);
+
+  const handleLogout = async () => {
+    try {
+      await apiPrivate.post('/auth/logout');
+    } catch {
+      // Si falla la llamada al back, igual se limpia la sesión localmente.
+    }
+    clearAuthTokens();
+    onClose?.();
+    onLogout?.();
+  };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -94,7 +107,9 @@ export default function Profile({
             <span className={`${styles['item']} ${styles['item--favorites']}`}>Favoritos</span>
           </li>
         </ul>
-        <button className={styles['close-session']}>Cerrar sesión</button>
+        <button className={styles['close-session']} onClick={handleLogout}>
+          Cerrar sesión
+        </button>
       </article>
     </div>
   );
