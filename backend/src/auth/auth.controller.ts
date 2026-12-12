@@ -3,6 +3,7 @@ import {
   Get,
   HttpCode,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -10,6 +11,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { AuthService, REFRESH_TTL_MS } from './auth.service';
+import { GoogleAuthService } from './google-auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { CurrentUser } from './current-user.decorator';
 import type { JwtPayload } from './current-user.decorator';
@@ -34,7 +36,54 @@ const REFRESH_COOKIE = 'refresh_token';
  */
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly service: AuthService) {}
+  constructor(
+    private readonly service: AuthService,
+    private readonly googleAuth: GoogleAuthService,
+  ) {}
+
+  /**
+   * Inicia el flujo de autorización de Google.
+   *
+   * Genera un state y un code_verifier (PKCE), los almacena temporalmente y
+   * redirige al navegador a la URL de autorización de Google.
+   *
+   * @res Response de Express para realizar la redirección
+   */
+  @Get('google')
+  googleAuthRedirect(@Res() res: Response) {
+    const { url } = this.googleAuth.getAuthorizationUrl();
+    return res.redirect(url);
+  }
+
+  /**
+   * Callback de Google OAuth.
+   *
+   * Recibe el código de autorización y el state, valida el state, canjea el
+   * código por tokens de Google, valida el ID token, crea o busca el usuario
+   * por correo (evitando duplicados) y emite los tokens de sesión. El refresh
+   * token se guarda en una cookie httpOnly y se redirige al frontend con el
+   * access token.
+   *
+   * @code Código de autorización entregado por Google
+   * @state Estado entregado por Google (debe coincidir con el generado previamente)
+   * @res Response de Express para escribir la cookie y redirigir
+   */
+  @Get('google/callback')
+  async googleCallback(
+    @Query('code') code: string,
+    @Query('state') state: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    if (!code || !state) {
+      throw new UnauthorizedException('Faltan parámetros de callback');
+    }
+
+    const { accessToken, refreshToken } = await this.googleAuth.handleCallback(code, state);
+    this.setRefreshCookie(res, refreshToken);
+
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+    return res.redirect(`${frontendUrl}/auth/google/callback?access_token=${accessToken}`);
+  }
 
   /**
    * Renueva el access token usando el refresh token de la cookie.

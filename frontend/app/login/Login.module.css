@@ -1,0 +1,151 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 64px 0;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-color: #fefefe;
+  color: #252b42;
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+}
+
+.logo {
+  width: 140px;
+  height: 99px;
+  display: block;
+}
+
+.title {
+  font-family: 'Geografica', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 50px;
+  line-height: 76px;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: #252b42;
+  margin: 0;
+  width: 764px;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background-color: #f6f6f6;
+  border: 1px solid #d9d9d9;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 32px 16px;
+  width: 470px;
+  box-sizing: border-box;
+}
+
+.formTitle {
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1em;
+  text-align: left;
+  color: #991218;
+  margin: 0;
+}
+
+.formSubtitle {
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0.0056em;
+  text-align: left;
+  color: #252b42;
+  margin: 0;
+}
+
+.googleButton {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 0;
+  width: 100%;
+  background-color: #f9f9f9;
+  border: 1px solid #d9d9d9;
+  border-radius: 7px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.googleButton:hover {
+  opacity: 1;
+  filter: brightness(0.97);
+}
+
+.googleButton:active {
+  filter: brightness(0.9);
+}
+
+.googleIcon {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.googleText {
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1em;
+  text-align: left;
+  color: #252b42;
+  margin: 0;
+}
+
+.result {
+  margin-top: 8px;
+  min-height: 24px;
+}
+
+.result p {
+  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5em;
+  text-align: center;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: 1px solid;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.result--success p {
+  color: #1b5e20;
+  background-color: #e8f5e9;
+  border-color: #4caf50;
+}
+
+.result--error p {
+  color: #991218;
+  background-color: #fdecea;
+  border-color: #ef5350;
+}
+
+.result--info p {
+  color: #252b42;
+  background-color: #e3f2fd;
+  border-color: #2196f3;
+}
