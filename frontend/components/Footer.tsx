@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './Footer.module.css';
@@ -9,9 +10,9 @@ import logo from '@/public/sneaker_logo_footer.svg';
  * @component
  * @returns {JSX.Element} Elemento footer con secciones para navegación, marca y contacto
  */
-export default function Footer() {
+function Footer(_, ref: React.ForwardedRef<HTMLFooterElement>) {
   return (
-    <footer className={styles.footer} data-testid="footer">
+    <footer ref={ref} className={styles.footer} data-testid="footer">
       <section className={`${styles['footer__section']}`} data-testid="footer-sections">
         <h3 className={styles.title}>Secciones</h3>
         <nav>
@@ -99,3 +100,6 @@ export default function Footer() {
     </footer>
   );
 }
+
+const FooterWithRef = forwardRef(Footer);
+export default FooterWithRef;

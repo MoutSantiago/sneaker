@@ -86,6 +86,13 @@ async function UsagesSection() {
   );
 }
 
+/**
+ * Página principal (`/`).
+ * Muestra promociones en carrusel, usos de producto, combos y productos
+ * obtenidos de la API.
+ *
+ * @returns {JSX.Element} Inicio con promociones, usos, combos y productos
+ */
 export default function Home() {
   return (
     <>

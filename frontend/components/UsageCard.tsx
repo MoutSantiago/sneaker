@@ -14,7 +14,7 @@ import { UsageCardProps } from '@/types';
  * @param {string} props.image - URL de la imagen de la tarjeta de uso (actualmente no se usa, usa import estático)
  * @returns {JSX.Element} Artículo de la tarjeta de uso con enlace, imagen y título
  */
-export default function UsageCard({ id, title, image }: UsageCardProps) {
+export default function UsageCard({ title, image }: UsageCardProps) {
   return (
     <article className={styles.usage} data-testid='usage-card'>
       <Link href={`/search?usage=${title.toLowerCase()}`} data-testid='usage-card-link'>
