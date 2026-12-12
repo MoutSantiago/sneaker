@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
@@ -14,6 +14,19 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [result, setResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const t = localStorage.getItem('access_token');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToken(t);
+    if (t) {
+      router.push('/');
+    }
+  }, [router]);
+
+  if (token === undefined) return null;
+  if (token) return null;
 
   const isValidEmail = (value: string) => EMAIL_REGEX.test(value.trim());
 

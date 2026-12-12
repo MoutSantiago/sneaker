@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import logo from '@/public/sneaker_logo.svg';
@@ -15,6 +15,19 @@ function AuthContent() {
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(''));
   const [result, setResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    const t = localStorage.getItem('access_token');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToken(t);
+    if (t) {
+      router.push('/');
+    }
+  }, [router]);
+
+  if (token === undefined) return null;
+  if (token) return null;
 
   const isCodeComplete = code.every((digit) => digit !== '');
 
