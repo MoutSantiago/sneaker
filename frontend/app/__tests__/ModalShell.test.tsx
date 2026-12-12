@@ -1,6 +1,12 @@
 import { render, screen, cleanup, act } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+jest.mock('@/lib/axios/private', () => ({
+  apiPrivate: {
+    get: jest.fn(),
+  },
+}));
+
 jest.mock('@/components/Header', () => {
   const Header = jest.fn(
     ({ children, onProfileToggle }: { children?: ReactNode; onProfileToggle?: () => void }) => (
@@ -25,11 +31,13 @@ jest.mock('@/components/Profile', () => {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Profile from '@/components/Profile';
+import { apiPrivate } from '@/lib/axios/private';
 import ModalShell from '../ModalShell';
 
 const mockHeader = Header as unknown as jest.MockedComponent<typeof Header>;
 const mockFooter = Footer as unknown as jest.MockedComponent<typeof Footer>;
 const mockProfile = Profile as unknown as jest.MockedComponent<typeof Profile>;
+const mockApiPrivate = apiPrivate as jest.Mocked<typeof apiPrivate>;
 
 function lastProfileProps() {
   const calls = mockProfile.mock.calls;
@@ -67,9 +75,13 @@ describe('ModalShell', () => {
     expect(mockFooter).toHaveBeenCalled();
   });
 
-  it('renderiza el Profile inicialmente con isActive false', () => {
+  it('renderiza el Profile inicialmente con isActive false', async () => {
+    mockApiPrivate.get.mockResolvedValue({
+      data: { id: 1, email: 'santiagomout5@gmail.com', name: 'Santiago', admin: false },
+    });
     render(<ModalShell />);
     expect(mockProfile).toHaveBeenCalled();
+    await act(async () => {});
     const props = lastProfileProps();
     expect(props.isActive).toBe(false);
     expect(props.name).toBe('Santiago');
