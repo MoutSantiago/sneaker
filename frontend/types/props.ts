@@ -1,4 +1,5 @@
 import { ChangeEventHandler, FormEventHandler, ReactNode, Ref } from 'react';
+import type { OrderSummaryItem } from './cart';
 import type {
   CatalogFiltersResponse,
   CatalogQuery,
@@ -213,6 +214,19 @@ export interface CatalogLayoutProps {
   panel: ReactNode;
   /** Encabezado y grilla de resultados. */
   children: ReactNode;
+}
+
+/**
+ * Props del componente OrderSummary.
+ * @interface OrderSummaryProps
+ */
+export interface OrderSummaryProps {
+  /** Ítems del carrito; de acá salen las filas y el subtotal. */
+  items: OrderSummaryItem[];
+  /** Costo de envío en pesos. */
+  shipping: number;
+  /** Descuento en pesos, como número positivo: el resumen lo muestra restando. */
+  discount: number;
 }
 
 export interface ProfileProps {
