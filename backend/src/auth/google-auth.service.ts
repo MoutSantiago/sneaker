@@ -203,7 +203,7 @@ export class GoogleAuthService {
       throw new UnauthorizedException('ID token expirado');
     }
 
-    const validIssuers = ['https://accounts.google.com', 'https://accounts.google.com'];
+    const validIssuers = ['https://accounts.google.com'];
     if (!validIssuers.includes(payload.iss ?? '')) {
       throw new UnauthorizedException('Emisor del ID token no válido');
     }
@@ -220,12 +220,13 @@ export class GoogleAuthService {
 
     const publicKey = createPublicKey({
       key: {
-        kty: jwk.kty,
-        n: base64urlDecode(jwk.n),
-        e: base64urlDecode(jwk.e),
-      } as any,
-      format: 'jwk' as any,
-    } as any);
+        kty: jwk.kty, // "RSA"
+        n: jwk.n, // string base64url, sin decodificar
+        e: jwk.e, // string base64url, sin decodificar
+      },
+      format: 'jwk',
+      type: 'public',
+    });
 
     const signingInput = `${headerB64}.${payloadB64}`;
     const signature = base64urlDecode(sigB64);
