@@ -60,10 +60,7 @@ describe('CartService', () => {
     });
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        CartService,
-        { provide: PrismaService, useValue: mockPrismaService },
-      ],
+      providers: [CartService, { provide: PrismaService, useValue: mockPrismaService }],
     }).compile();
 
     service = module.get<CartService>(CartService);
@@ -89,9 +86,7 @@ describe('CartService', () => {
     it('should throw NotFoundException when the variant does not exist', async () => {
       mockTx.product_variant.findUnique.mockResolvedValue(null);
 
-      await expect(service.addProduct(variantId, userId)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.addProduct(variantId, userId)).rejects.toThrow(NotFoundException);
       await expect(service.addProduct(variantId, userId)).rejects.toThrow(
         `Variante con id ${variantId} no encontrado.`,
       );
@@ -101,9 +96,7 @@ describe('CartService', () => {
       // Ya hay 5 unidades reservadas de otros carritos, igual al stock
       mockTx.cart_item.aggregate.mockResolvedValue({ _sum: { quantity: 5 } });
 
-      await expect(service.addProduct(variantId, userId)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.addProduct(variantId, userId)).rejects.toThrow(ConflictException);
       await expect(service.addProduct(variantId, userId)).rejects.toThrow(
         'No hay stock disponible',
       );

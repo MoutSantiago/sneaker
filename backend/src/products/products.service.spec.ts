@@ -3,6 +3,7 @@ import { NotFoundException } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
+import { StockAvailabilityService } from '../common/stock-availability.service';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
@@ -16,6 +17,9 @@ jest.mock('../prisma/prisma.service', () => ({
 }));
 jest.mock('../storage/storage.service', () => ({
   StorageService: jest.fn(),
+}));
+jest.mock('../common/stock-availability.service', () => ({
+  StockAvailabilityService: jest.fn(),
 }));
 
 import { product, product_variant } from '../generated/prisma/client';
@@ -54,6 +58,14 @@ const mockStorage = {
   publicUrl: jest.fn(),
 };
 
+/**
+ * Mock de StockAvailabilityService. Por defecto no modifica el stock
+ * (devuelve un mapa vacío, así que enriquecer conserva el stock de BD).
+ */
+const mockStockAvailability = {
+  getAvailableStocks: jest.fn().mockResolvedValue(new Map()),
+} as any;
+
 describe('ProductsService', () => {
   let service: ProductsService;
   let module: TestingModule;
@@ -80,12 +92,14 @@ describe('ProductsService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map());
 
     const moduleInstance: TestingModule = await Test.createTestingModule({
       providers: [
         ProductsService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: StorageService, useValue: mockStorage },
+        { provide: StockAvailabilityService, useValue: mockStockAvailability },
       ],
     }).compile();
 
@@ -913,6 +927,23 @@ describe('ProductsService', () => {
       await expect(service.getOne(999)).rejects.toThrow(NotFoundException);
       await expect(service.getOne(999)).rejects.toThrow('Product with id 999 not found.');
     });
+
+    it('should return available stock instead of db stock in variants', async () => {
+      const productWithRelations = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [{ ...baseVariant, stock: 10, image: null }],
+      };
+      mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
+      mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map([[1, 3]]));
+
+      const result = await service.getOne(1);
+
+      expect(result.variants[0].stock).toBe(3);
+    });
   });
 
   describe('getManyVariants', () => {
@@ -1037,6 +1068,56 @@ describe('ProductsService', () => {
       expect(result.data).toEqual([]);
       expect(result.pagination.total).toBe(0);
       expect(result.pagination.totalPages).toBe(0);
+    });
+
+    it('should drop variants with zero available stock', async () => {
+      const variants = [
+        {
+          ...baseVariant,
+          id: 1,
+          stock: 10,
+          product_id: 1,
+          product: baseProduct,
+        },
+        {
+          ...baseVariant,
+          id: 2,
+          stock: 10,
+          product_id: 2,
+          product: { ...baseProduct, id: 2 },
+        },
+      ];
+      mockPrisma.product_variant.findMany.mockResolvedValue(variants);
+      mockStockAvailability.getAvailableStocks.mockResolvedValue(
+        new Map([
+          [1, 0],
+          [2, 5],
+        ]),
+      );
+
+      const result = await service.getManyVariants({});
+
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0].id).toBe(2);
+      expect(result.data[0].stock).toBe(5);
+    });
+
+    it('should return the available stock instead of the db stock', async () => {
+      const variants = [
+        {
+          ...baseVariant,
+          id: 1,
+          stock: 10,
+          product_id: 1,
+          product: baseProduct,
+        },
+      ];
+      mockPrisma.product_variant.findMany.mockResolvedValue(variants);
+      mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map([[1, 4]]));
+
+      const result = await service.getManyVariants({});
+
+      expect(result.data[0].stock).toBe(4);
     });
   });
 
@@ -1165,6 +1246,50 @@ describe('ProductsService', () => {
       await expect(service.getSimilarVariants(999)).rejects.toThrow(
         'Product with id 999 not found.',
       );
+    });
+
+    it('should drop variants with zero available stock', async () => {
+      const sourceProduct = {
+        id: 1,
+        model: 'Air Max 90',
+        type: 'SHOE',
+        material: 'Cuero',
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+      };
+      const variants = [
+        {
+          id: 100,
+          product_id: 2,
+          size: { toString: () => '42' } as product_variant['size'],
+          color: 'white',
+          stock: 10,
+          priority: 3,
+          image_id: null,
+          product: {
+            id: 2,
+            type: 'SHOE',
+            material: 'Cuero',
+            brand_id: 1,
+            has_category: [],
+            has_tag: [],
+            product_use: [],
+          },
+          image: null,
+        },
+      ];
+      mockPrisma.product.findUnique.mockResolvedValue(sourceProduct);
+      mockPrisma.product_variant.findMany
+        .mockResolvedValueOnce(variants)
+        .mockResolvedValueOnce([{ product_id: 2, color: 'white' }]);
+
+      mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map([[100, 0]]));
+
+      const result = await service.getSimilarVariants(1, 10);
+
+      expect(result.data).toHaveLength(0);
     });
   });
 });
