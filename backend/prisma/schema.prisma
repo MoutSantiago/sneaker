@@ -26,15 +26,16 @@ model product {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model product_variant {
-  id         Int     @id @default(autoincrement())
+  id         Int         @id @default(autoincrement())
   product_id Int
-  size       Decimal @db.Decimal(4, 1)
+  size       Decimal     @db.Decimal(4, 1)
   color      color_t
-  stock      Int     @default(0)
-  priority   Int     @default(0)
+  stock      Int         @default(0)
+  priority   Int         @default(0)
   image_id   Int?
-  image      image?  @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_product_variant_image")
-  product    product @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_variant_product")
+  cart_item  cart_item[]
+  image      image?      @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_product_variant_image")
+  product    product     @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_product_variant_product")
 
   @@unique([product_id, size, color], map: "uq_product_variant")
   @@index([image_id], map: "idx_product_variant_image_id")
@@ -129,7 +130,32 @@ model users {
   email_verified Boolean         @default(false)
   created_at     DateTime        @default(now()) @db.Timestamptz(6)
   updated_at     DateTime        @default(now()) @db.Timestamptz(6)
+  cart           cart?
   session_token  session_token[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart {
+  id          Int         @id @default(autoincrement())
+  user_id     Int         @unique(map: "uq_cart_user")
+  total_price Decimal     @default(0) @db.Decimal(10, 2)
+  users       users       @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_user")
+  cart_item   cart_item[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_item {
+  cart_id                 Int
+  product_variant_id      Int
+  quantity                Int
+  unit_price              Decimal         @db.Decimal(10, 2)
+  reserve_date            DateTime?       @db.Timestamptz(6)
+  reserve_expiration_date DateTime?       @db.Timestamptz(6)
+  cart                    cart            @relation(fields: [cart_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_item_cart")
+  product_variant         product_variant @relation(fields: [product_variant_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_cart_item_product_variant")
+
+  @@id([cart_id, product_variant_id], map: "pk_cart_item")
+  @@index([product_variant_id], map: "idx_cart_item_product_variant_id")
 }
 
 enum product_type {
