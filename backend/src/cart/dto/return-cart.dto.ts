@@ -1,4 +1,3 @@
-import { Type } from 'class-transformer';
 import { ArrayNotEmpty, IsArray, IsNumber, IsPositive, ValidateNested } from 'class-validator';
 import { ProductVariant } from '../../products/dto/return-variant.dto';
 

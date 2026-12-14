@@ -103,7 +103,9 @@ describe('CartService', () => {
       quantity: 1,
     });
 
-    mockStorageService.publicUrl.mockImplementation((key: string) => `https://storage.example.com/${key}`);
+    mockStorageService.publicUrl.mockImplementation(
+      (key: string) => `https://storage.example.com/${key}`,
+    );
     mockStockAvailabilityService.getAvailableStocks.mockResolvedValue(new Map([[variantId, 3]]));
 
     const module: TestingModule = await Test.createTestingModule({

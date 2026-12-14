@@ -15,13 +15,18 @@ describe('CartController', () => {
   let controller: CartController;
   let module: TestingModule;
 
+  const mockService = {
+    addProduct: jest.fn(),
+    shipment: jest.fn(),
+  };
+
   beforeEach(async () => {
     module = await Test.createTestingModule({
       controllers: [CartController],
       providers: [
         {
           provide: CartService,
-          useValue: { addProduct: jest.fn(), shipment: jest.fn() },
+          useValue: mockService,
         },
       ],
     }).compile();
@@ -44,8 +49,7 @@ describe('CartController', () => {
   it('should call service.shipment with the user id and return its result', async () => {
     const userId = 1;
     const expected = { shipment: 20000 };
-    const mockService = module.get(CartService);
-    jest.spyOn(mockService, 'shipment').mockResolvedValue(expected);
+    mockService.shipment.mockResolvedValue(expected);
 
     const result = await controller.shipment({ sub: userId } as any);
 
