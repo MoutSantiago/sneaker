@@ -1,8 +1,9 @@
-import { Controller, HttpCode, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/current-user.decorator';
+import { ReturnCart } from './dto/return-cart.dto';
 
 /**
  * Controlador del carrito de compras.
@@ -11,6 +12,18 @@ import type { JwtPayload } from '../auth/current-user.decorator';
 @Controller('cart')
 export class CartController {
   constructor(private readonly service: CartService) {}
+
+  /**
+   * Obtiene el carrito de un ussuario autenticado.
+   *
+   * @param user - Datos del ususario autenticado (extraidos del JWT)
+   * @returns 200 Y los datos del carrito
+   */
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  async get(@CurrentUser() user: JwtPayload): Promise<ReturnCart> {
+    return await this.service.getCart(user.sub);
+  }
 
   /**
    * Agrega una variante de producto al carrito del usuario autenticado.

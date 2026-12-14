@@ -1,5 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
+import { StockAvailabilityService } from '../common/stock-availability.service';
+import { ReturnCart } from './dto/return-cart.dto';
 
 const RESERVE_MS = 10 * 60 * 1000;
 
@@ -9,7 +12,65 @@ const RESERVE_MS = 10 * 60 * 1000;
  */
 @Injectable()
 export class CartService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly bucket: StorageService,
+    private readonly stockAvailability: StockAvailabilityService,
+  ) {}
+
+  /**
+   * Obtiene toda la información relevante del carrito de un cliente
+   *
+   * @param userId - ID del usuario propietario del carrito
+   * @returns Precio total del carrito con todos sus items
+   */
+  async getCart(userId: number): Promise<ReturnCart> {
+    const cart = await this.prisma.cart.upsert({
+      where: { user_id: userId },
+      update: {},
+      create: { user_id: userId },
+      include: {
+        cart_item: {
+          include: {
+            product_variant: {
+              include: {
+                image: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const variantIds = cart.cart_item.map((item) => item.product_variant_id);
+    const availableStocks = await this.stockAvailability.getAvailableStocks(variantIds);
+
+    const items = cart.cart_item.map((item) => {
+      const variant = item.product_variant;
+      const stock = availableStocks.get(variant.id) ?? variant.stock;
+      return {
+        ...variant,
+        stock,
+        quantity: item.quantity,
+        unit_price: Number(item.unit_price.toString()),
+        image: variant.image
+          ? {
+              width: variant.image.width,
+              height: variant.image.height,
+              url: this.bucket.publicUrl(variant.image.object_key),
+            }
+          : undefined,
+      };
+    });
+
+    const total_price = items.reduce((acc, item) => acc + item.quantity * item.unit_price, 0);
+
+    return {
+      id: cart.id,
+      items,
+      total_price,
+    };
+  }
 
   /**
    * Agrega una variante de producto al carrito del usuario (aumenta la cantidad en 1).
