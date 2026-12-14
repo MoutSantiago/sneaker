@@ -20,6 +20,7 @@ const mockTx = {
   },
   cart: {
     upsert: jest.fn(),
+    findUnique: jest.fn(),
   },
   cart_item: {
     findUnique: jest.fn(),
@@ -268,6 +269,52 @@ describe('CartService', () => {
 
       expect(result.items).toEqual([]);
       expect(result.total_price).toBe(0);
+    });
+  });
+
+  describe('shipment', () => {
+    it('should return free shipping when cart total >= 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 250000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(mockTx.cart.findUnique).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        select: { total_price: true },
+      });
+      expect(result).toEqual({ shipment: 0 });
+    });
+
+    it('should return BASE_SHIPMENT when cart total < 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 150000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
+    });
+
+    it('should return BASE_SHIPMENT when cart total is exactly 199999.99', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 199999.99 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
+    });
+
+    it('should return free shipping when cart total is exactly 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 200000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 0 });
+    });
+
+    it('should return BASE_SHIPMENT when cart does not exist', async () => {
+      mockTx.cart.findUnique.mockResolvedValue(null);
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
     });
   });
 });

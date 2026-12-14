@@ -3,8 +3,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
 import { ReturnCart } from './dto/return-cart.dto';
+import { ReturnShipment } from './dto/return-shipment.dto';
 
 const RESERVE_MS = 10 * 60 * 1000;
+const BASE_SHIPMENT = 20000;
 
 /**
  * Gestiona el carrito de compras del usuario: agregar variantes de producto,
@@ -132,5 +134,25 @@ export class CartService {
         create: { ...key, ...reserve, unit_price: variant.product.price },
       });
     });
+  }
+
+  /**
+   * Calcula el precio de envio en base al valor total del carrito
+   *
+   * @param userId - ID del usuario dueño del carrito
+   * @returns Precio de envio del carrito
+   */
+  async shipment(userId: number): Promise<ReturnShipment> {
+    const cart = await this.prisma.cart.findUnique({
+      where: { user_id: userId },
+      select: {
+        total_price: true,
+      },
+    });
+
+    const cartPrice = cart ? cart.total_price.toNumber() : 0;
+    if (cartPrice >= 200000) return { shipment: 0 };
+
+    return { shipment: BASE_SHIPMENT };
   }
 }

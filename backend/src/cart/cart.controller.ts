@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import type { JwtPayload } from '../auth/current-user.decorator';
 import { ReturnCart } from './dto/return-cart.dto';
+import { ReturnShipment } from './dto/return-shipment.dto';
 
 /**
  * Controlador del carrito de compras.
@@ -37,5 +38,17 @@ export class CartController {
   @UseGuards(JwtAuthGuard)
   async add(@Param('id', ParseIntPipe) variantId: number, @CurrentUser() user: JwtPayload) {
     await this.service.addProduct(variantId, user.sub);
+  }
+
+  /**
+   * Obtiene el precio de envio del carrito.
+   *
+   * @param user - Datos del ussuario autenticado (extraidos del JWT)
+   * @return 200 Precio del envio
+   */
+  @Get('/shipment')
+  @UseGuards(JwtAuthGuard)
+  async shipment(@CurrentUser() user: JwtPayload): Promise<ReturnShipment> {
+    return await this.service.shipment(user.sub);
   }
 }
