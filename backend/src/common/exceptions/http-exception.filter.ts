@@ -42,7 +42,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const errorResponse = this.buildErrorResponse(exception);
 
     this.logger.error(
-      `${request.method} ${request.url} ${errorResponse.statusCode} - ${JSON.stringify(errorResponse.message)} | ip=${request.ip} ua=${request.headers['user-agent']} origin=${request.headers['origin']} referer=${request.headers['referer']}`,
+      `${request.method} ${request.url} ${errorResponse.statusCode} - ${JSON.stringify(errorResponse.message)} | ip=${request.ip} ua=${request.headers?.['user-agent']} origin=${request.headers?.['origin']} referer=${request.headers?.['referer']}`,
     );
 
     response.status(errorResponse.statusCode).json(errorResponse);
