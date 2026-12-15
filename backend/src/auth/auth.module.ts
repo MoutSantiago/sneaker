@@ -17,5 +17,6 @@ import { GoogleAuthService } from './google-auth.service';
   ],
   controllers: [AuthController],
   providers: [AuthService, GoogleAuthService],
+  exports: [JwtModule],
 })
 export class AuthModule {}

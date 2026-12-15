@@ -11,6 +11,7 @@ import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { StorageService } from '../storage/storage.service';
+import { StockAvailabilityService } from '../common/stock-availability.service';
 import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 
 /**
@@ -22,6 +23,12 @@ type ProductWithVariants = product & {
     image: { width: number | null; height: number | null; object_key: string } | null;
   })[];
 };
+
+/**
+ * Objeto que tiene al menos id y stock, suficiente para
+ * enriquecer con el stock disponible calculado por StockAvailabilityService.
+ */
+type HasIdAndStock = { id: number; stock: number };
 
 /**
  * Convierte un valor numérico de la base (por ejemplo un Decimal) en number.
@@ -38,7 +45,35 @@ export class ProductsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly bucket: StorageService,
+    private readonly stockAvailability: StockAvailabilityService,
   ) {}
+
+  /**
+   * Enriquece variantes con el stock disponible (stock de BD menos reservas
+   * activas). Opcionalmente descarta las que quedan con 0 disponibles.
+   *
+   * @param variants - Variantes con id y stock
+   * @param options.dropUnavailable - Si es true, quita variantes sin stock disponible
+   * @returns Variantes con el campo `stock` reflejando el disponible
+   */
+  private async enrichWithAvailableStock<T extends HasIdAndStock>(
+    variants: T[],
+    { dropUnavailable = false }: { dropUnavailable?: boolean } = {},
+  ): Promise<T[]> {
+    const ids = variants.map((variant) => variant.id);
+    const available = await this.stockAvailability.getAvailableStocks(ids);
+
+    const enriched = variants.map((variant) => {
+      const stock = available.get(variant.id) ?? variant.stock;
+      return { ...variant, stock };
+    });
+
+    if (dropUnavailable) {
+      return enriched.filter((variant) => variant.stock > 0);
+    }
+
+    return enriched;
+  }
 
   /**
    * Genera los filtros de las variantes en base a las queries de filtrado.
@@ -468,7 +503,9 @@ export class ProductsService {
       throw new NotFoundException(`Product with id ${id} not found.`);
     }
 
-    const variants = product.product_variant.map((variant) => {
+    const variantsWithStock = await this.enrichWithAvailableStock(product.product_variant);
+
+    const variants = variantsWithStock.map((variant) => {
       const { image, ...rest } = variant;
       return {
         ...rest,
@@ -531,7 +568,12 @@ export class ProductsService {
       },
     });
 
-    const weightedVariants = variants
+    // Solo se muestran variantes con stock disponible (stock - reservados activos).
+    const availableVariants = await this.enrichWithAvailableStock(variants, {
+      dropUnavailable: true,
+    });
+
+    const weightedVariants = availableVariants
       .map((variant) => ({
         variant,
         weight: Math.random() ** (1 / variant.priority),
@@ -680,6 +722,11 @@ export class ProductsService {
       },
     });
 
+    // Solo se muestran variantes con stock disponible (stock - reservados activos).
+    const availableVariants = await this.enrichWithAvailableStock(variants, {
+      dropUnavailable: true,
+    });
+
     // Calcula el score de similitud: cuántos atributos comparte el producto de
     // la variante con el producto fuente (máximo 6).
     const scoreVariant = (
@@ -710,7 +757,7 @@ export class ProductsService {
 
     // Ordena primero por score de similitud descendente (más relevantes primero),
     // y dentro del mismo score usa peso ponderado por prioridad como desempate.
-    const scoredVariants = variants
+    const scoredVariants = availableVariants
       .map((variant) => ({
         variant,
         score: scoreVariant(variant),
@@ -799,15 +846,17 @@ export class ProductsService {
       throw new NotFoundException(`Variant with id ${id} not found.`);
     }
 
+    const [variantWithStock] = await this.enrichWithAvailableStock([variant]);
+
     // Traer los colores que tiene el producto de esta variante
     const colorRows = await this.prisma.product_variant.findMany({
-      where: { product_id: variant.product_id },
+      where: { product_id: variantWithStock.product_id },
       select: { color: true },
       distinct: ['color'],
     });
     const colors = colorRows.map((row) => row.color);
 
-    const { image, ...rest } = variant;
+    const { image, ...rest } = variantWithStock;
 
     return {
       data: [
