@@ -1,5 +1,14 @@
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import Profile from '../Profile';
+import { apiPrivate, clearAuthTokens } from '@/lib/axios/private';
+
+jest.mock('@/lib/axios/private', () => ({
+  apiPrivate: { post: jest.fn(), get: jest.fn() },
+  clearAuthTokens: jest.fn(),
+}));
+
+const mockApiPrivate = apiPrivate as jest.Mocked<typeof apiPrivate>;
+const mockClearAuthTokens = clearAuthTokens as jest.Mocked<typeof clearAuthTokens>;
 
 describe('Profile', () => {
   const defaultProps = {
@@ -7,11 +16,14 @@ describe('Profile', () => {
     name: 'Juan Pérez',
     email: 'juan@example.com',
     onClose: jest.fn(),
+    onLogout: jest.fn(),
   };
 
   afterEach(() => {
     cleanup();
     jest.clearAllMocks();
+    mockApiPrivate.post.mockReset();
+    mockClearAuthTokens.mockReset();
   });
 
   it('no renderiza nada cuando no está activo', () => {
@@ -147,6 +159,46 @@ describe('Profile', () => {
       expect(article).not.toHaveClass('fade-out-profile');
 
       jest.useRealTimers();
+    });
+  });
+
+  describe('logout', () => {
+    it('llama a apiPrivate.post /auth/logout al hacer clic en Cerrar sesión', async () => {
+      mockApiPrivate.post.mockResolvedValue(undefined);
+      render(<Profile {...defaultProps} />);
+
+      const button = screen.getByRole('button', { name: 'Cerrar sesión' });
+      await act(async () => {
+        fireEvent.click(button);
+      });
+
+      expect(mockApiPrivate.post).toHaveBeenCalledWith('/auth/logout');
+      expect(mockClearAuthTokens).toHaveBeenCalledTimes(1);
+      expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+      expect(defaultProps.onLogout).toHaveBeenCalledTimes(1);
+    });
+
+    it('limpia los tokens locales aunque el backend falle', async () => {
+      const error = new Error('Backend caído');
+      mockApiPrivate.post.mockRejectedValue(error);
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+      render(<Profile {...defaultProps} />);
+
+      const button = screen.getByRole('button', { name: 'Cerrar sesión' });
+      await act(async () => {
+        fireEvent.click(button);
+      });
+
+      expect(consoleSpy).toHaveBeenCalledWith(
+        'Error al cerrar sesión en el backend:',
+        error,
+      );
+      expect(mockClearAuthTokens).toHaveBeenCalledTimes(1);
+      expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+      expect(defaultProps.onLogout).toHaveBeenCalledTimes(1);
+
+      consoleSpy.mockRestore();
     });
   });
 });

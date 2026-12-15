@@ -135,7 +135,6 @@ export class AuthController {
    * @returns 204 No Content (sin cuerpo)
    */
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
   @HttpCode(204)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const token: string = req.cookies?.[REFRESH_COOKIE];
@@ -144,7 +143,7 @@ export class AuthController {
   }
 
   /**
-   * Obtiene los datos publicos del ususario que lo solicita.
+   * Obtiene los datos publicos del usuario que lo solicita.
    *
    * @param user Datos del usuario extraidos de del access token
    * @returns Datos publicos del usuario
@@ -173,7 +172,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      path: '/auth',
+      path: '/api/auth',
       maxAge: REFRESH_TTL_MS,
     });
   }
@@ -187,6 +186,6 @@ export class AuthController {
    * @res Response de Express para limpiar la cookie
    */
   private clearRefreshCookie(res: Response) {
-    res.clearCookie(REFRESH_COOKIE, { path: '/auth' });
+    res.clearCookie(REFRESH_COOKIE, { path: '/api/auth' });
   }
 }

@@ -53,8 +53,10 @@ export default function Profile({
   const handleLogout = async () => {
     try {
       await apiPrivate.post('/auth/logout');
-    } catch {
-      // Si falla la llamada al back, igual se limpia la sesión localmente.
+    } catch (error) {
+      // Se limpia la sesión localmente aunque el back falle, pero se registra
+      // el error para saber si la revocación del refresh token no se ejecutó.
+      console.error('Error al cerrar sesión en el backend:', error);
     }
     clearAuthTokens();
     onClose?.();

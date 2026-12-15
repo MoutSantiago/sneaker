@@ -13,7 +13,6 @@ import title_img from '@/public/home_page_header.png';
 import { getUsages } from '@/lib/api/usages';
 import { ProductVariant, ReturnVariantsDto } from '@/types';
 import type { Product } from '@/types';
-import { apiPrivate } from '@/lib/axios/private';
 
 interface UsageImage {
   width: number | null;
