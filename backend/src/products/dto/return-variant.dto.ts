@@ -3,7 +3,7 @@ import { Type } from 'class-transformer';
 import { product_variant } from '../../generated/prisma/client';
 import { PaginationDto } from './return-product.dto';
 
-type ProductVariant = product_variant & {
+export type ProductVariant = product_variant & {
   image?:
     | {
         width: number | null;

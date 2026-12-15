@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
+import { StockAvailabilityService } from '../common/stock-availability.service';
 
 /**
  * Mock de PrismaService con solo los métodos que usa CartService.
@@ -18,12 +20,21 @@ const mockTx = {
   },
   cart: {
     upsert: jest.fn(),
+    findUnique: jest.fn(),
   },
   cart_item: {
     findUnique: jest.fn(),
     aggregate: jest.fn(),
     upsert: jest.fn(),
   },
+};
+
+const mockStorageService = {
+  publicUrl: jest.fn(),
+};
+
+const mockStockAvailabilityService = {
+  getAvailableStocks: jest.fn(),
 };
 
 const mockPrismaService = {
@@ -45,6 +56,39 @@ describe('CartService', () => {
 
   const cart = { id: 1, user_id: userId };
 
+  const variantWithImage = {
+    id: variantId,
+    stock: 5,
+    color: 'black',
+    size: 42,
+    product_id: 1,
+    priority: 1,
+    image_id: 1,
+    image: {
+      id: 1,
+      object_key: 'products/a.webp',
+      width: 600,
+      height: 400,
+    },
+  };
+
+  const cartWithItem = {
+    id: 1,
+    user_id: userId,
+    total_price: 200.5,
+    cart_item: [
+      {
+        cart_id: 1,
+        product_variant_id: variantId,
+        quantity: 2,
+        unit_price: 100.25,
+        reserve_date: null,
+        reserve_expiration_date: null,
+        product_variant: variantWithImage,
+      },
+    ],
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
 
@@ -59,8 +103,18 @@ describe('CartService', () => {
       quantity: 1,
     });
 
+    mockStorageService.publicUrl.mockImplementation(
+      (key: string) => `https://storage.example.com/${key}`,
+    );
+    mockStockAvailabilityService.getAvailableStocks.mockResolvedValue(new Map([[variantId, 3]]));
+
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CartService, { provide: PrismaService, useValue: mockPrismaService }],
+      providers: [
+        CartService,
+        { provide: PrismaService, useValue: mockPrismaService },
+        { provide: StorageService, useValue: mockStorageService },
+        { provide: StockAvailabilityService, useValue: mockStockAvailabilityService },
+      ],
     }).compile();
 
     service = module.get<CartService>(CartService);
@@ -119,6 +173,150 @@ describe('CartService', () => {
         }),
       );
       expect(result.quantity).toBe(1);
+    });
+  });
+
+  describe('getCart', () => {
+    beforeEach(() => {
+      mockTx.cart.upsert.mockResolvedValue(cartWithItem);
+    });
+
+    it('should return the cart with items, available stock and total price', async () => {
+      const result = await service.getCart(userId);
+
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+        include: {
+          cart_item: {
+            include: {
+              product_variant: {
+                include: { image: true },
+              },
+            },
+          },
+        },
+      });
+      expect(mockStockAvailabilityService.getAvailableStocks).toHaveBeenCalledWith([variantId]);
+      expect(mockStorageService.publicUrl).toHaveBeenCalledWith('products/a.webp');
+
+      expect(result.id).toBe(1);
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0]).toMatchObject({
+        id: variantId,
+        quantity: 2,
+        unit_price: 100.25,
+        stock: 3,
+        image: {
+          width: 600,
+          height: 400,
+          url: 'https://storage.example.com/products/a.webp',
+        },
+      });
+      expect(result.total_price).toBe(200.5);
+    });
+
+    it('should use variant stock when no available stock is returned for a variant', async () => {
+      mockStockAvailabilityService.getAvailableStocks.mockResolvedValue(new Map());
+
+      const result = await service.getCart(userId);
+
+      expect(result.items[0].stock).toBe(5);
+    });
+
+    it('should convert Decimal total_price and unit_price to number', async () => {
+      const cartWithDecimal = {
+        ...cartWithItem,
+        total_price: { toString: () => '200.00' } as any,
+        cart_item: [
+          {
+            ...cartWithItem.cart_item[0],
+            unit_price: { toString: () => '100.00' } as any,
+          },
+        ],
+      };
+      mockTx.cart.upsert.mockResolvedValue(cartWithDecimal);
+
+      const result = await service.getCart(userId);
+
+      expect(result.total_price).toBe(200);
+      expect(result.items[0].unit_price).toBe(100);
+    });
+
+    it('should handle variant without image', async () => {
+      const cartWithoutImage = {
+        ...cartWithItem,
+        cart_item: [
+          {
+            ...cartWithItem.cart_item[0],
+            product_variant: { ...variantWithImage, image: null },
+          },
+        ],
+      };
+      mockTx.cart.upsert.mockResolvedValue(cartWithoutImage);
+
+      const result = await service.getCart(userId);
+
+      expect(result.items[0].image).toBeUndefined();
+      expect(mockStorageService.publicUrl).not.toHaveBeenCalled();
+    });
+
+    it('should return empty items array when cart has no items', async () => {
+      const emptyCart = { ...cartWithItem, cart_item: [], total_price: 0 };
+      mockTx.cart.upsert.mockResolvedValue(emptyCart);
+      mockStockAvailabilityService.getAvailableStocks.mockResolvedValue(new Map());
+
+      const result = await service.getCart(userId);
+
+      expect(result.items).toEqual([]);
+      expect(result.total_price).toBe(0);
+    });
+  });
+
+  describe('shipment', () => {
+    it('should return free shipping when cart total >= 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 250000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(mockTx.cart.findUnique).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        select: { total_price: true },
+      });
+      expect(result).toEqual({ shipment: 0 });
+    });
+
+    it('should return BASE_SHIPMENT when cart total < 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 150000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
+    });
+
+    it('should return BASE_SHIPMENT when cart total is exactly 199999.99', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 199999.99 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
+    });
+
+    it('should return free shipping when cart total is exactly 200000', async () => {
+      mockTx.cart.findUnique.mockResolvedValue({ total_price: { toNumber: () => 200000 } });
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 0 });
+    });
+
+    it('should return BASE_SHIPMENT when cart does not exist', async () => {
+      mockTx.cart.findUnique.mockResolvedValue(null);
+
+      const result = await service.shipment(userId);
+
+      expect(result).toEqual({ shipment: 20000 });
     });
   });
 });
