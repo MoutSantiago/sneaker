@@ -22,7 +22,6 @@ export default function NotFound() {
         className={styles['not-found__image']}
         src={trippedSneaker}
         alt='Zapatilla tropezada con los cordones desatados'
-        priority
       />
       <h1 className={styles['not-found__code']}>404</h1>
       <Title
