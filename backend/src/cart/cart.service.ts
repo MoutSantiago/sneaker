@@ -1,4 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
@@ -137,8 +142,89 @@ export class CartService {
   }
 
   /**
-   * Calcula el precio de envio en base al valor total del carrito
+   * Reduce en 1 la cantidad de una variante en el carrito del usuario.
+   * Si la cantidad es 1, elimina el ítem por completo del carrito.
    *
+   * @param variantId - ID de la variante de producto a remover
+   * @param userId - ID del usuario dueño del carrito
+   * @returns El ítem actualizado o null si se eliminó
+   * @throws NotFoundException si el carrito o el ítem no existen
+   */
+  async removeProduct(variantId: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.findUnique({ where: { user_id: userId } });
+      if (!cart) {
+        throw new NotFoundException(`Carrito no encontrado para el usuario ${userId}.`);
+      }
+
+      const key = { cart_id: cart.id, product_variant_id: variantId };
+      const item = await tx.cart_item.findUnique({
+        where: { cart_id_product_variant_id: key },
+      });
+      if (!item) {
+        throw new NotFoundException(`El producto con id ${variantId} no está en el carrito.`);
+      }
+
+      if (item.quantity > 1) {
+        return tx.cart_item.update({
+          where: { cart_id_product_variant_id: key },
+          data: { quantity: item.quantity - 1 },
+        });
+      }
+
+      return tx.cart_item.delete({ where: { cart_id_product_variant_id: key } });
+    });
+  }
+
+  /**
+   * Elimina completamente una variante del carrito del usuario,
+   * sin importar la cantidad establecida.
+   *
+   * @param variantId - ID de la variante de producto a eliminar
+   * @param userId - ID del usuario dueño del carrito
+   * @throws NotFoundException si el carrito o el ítem no existen
+   */
+  async deleteProduct(variantId: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.findUnique({ where: { user_id: userId } });
+      if (!cart) {
+        throw new NotFoundException(`Carrito no encontrado para el usuario ${userId}.`);
+      }
+
+      const key = { cart_id: cart.id, product_variant_id: variantId };
+      const item = await tx.cart_item.findUnique({
+        where: { cart_id_product_variant_id: key },
+      });
+      if (!item) {
+        throw new NotFoundException(`El producto con id ${variantId} no está en el carrito.`);
+      }
+
+      return tx.cart_item.delete({ where: { cart_id_product_variant_id: key } });
+    });
+  }
+
+  /**
+   * Vacía completamente el carrito especificado, eliminando todos sus ítems.
+   * Verifica que el carrito pertenezca al usuario autenticado.
+   *
+   * @param cartId - ID del carrito a vaciar
+   * @param userId - ID del usuario dueño del carrito
+   * @throws NotFoundException si el carrito no existe
+   * @throws ForbiddenException si el carrito no pertenece al usuario
+   */
+  async emptyCart(cartId: number, userId: number) {
+    const cart = await this.prisma.cart.findUnique({ where: { id: cartId } });
+    if (!cart) {
+      throw new NotFoundException(`Carrito con id ${cartId} no encontrado.`);
+    }
+    if (cart.user_id !== userId) {
+      throw new ForbiddenException('No tienes permiso para vaciar este carrito.');
+    }
+
+    return this.prisma.cart_item.deleteMany({ where: { cart_id: cartId } });
+  }
+
+  /**
    * @param userId - ID del usuario dueño del carrito
    * @returns Precio de envio del carrito
    */
