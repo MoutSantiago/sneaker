@@ -26,6 +26,9 @@ const mockTx = {
     findUnique: jest.fn(),
     aggregate: jest.fn(),
     upsert: jest.fn(),
+    update: jest.fn(),
+    delete: jest.fn(),
+    deleteMany: jest.fn(),
   },
 };
 
@@ -95,6 +98,7 @@ describe('CartService', () => {
     mockTx.$queryRaw.mockResolvedValue([]);
     mockTx.product_variant.findUnique.mockResolvedValue(variant);
     mockTx.cart.upsert.mockResolvedValue(cart);
+    mockTx.cart.findUnique.mockResolvedValue(cart);
     mockTx.cart_item.findUnique.mockResolvedValue(null);
     mockTx.cart_item.aggregate.mockResolvedValue({ _sum: { quantity: null } });
     mockTx.cart_item.upsert.mockResolvedValue({
@@ -102,6 +106,17 @@ describe('CartService', () => {
       product_variant_id: variantId,
       quantity: 1,
     });
+    mockTx.cart_item.update.mockResolvedValue({
+      cart_id: cart.id,
+      product_variant_id: variantId,
+      quantity: 1,
+    });
+    mockTx.cart_item.delete.mockResolvedValue({
+      cart_id: cart.id,
+      product_variant_id: variantId,
+      quantity: 1,
+    });
+    mockTx.cart_item.deleteMany.mockResolvedValue({ count: 1 });
 
     mockStorageService.publicUrl.mockImplementation(
       (key: string) => `https://storage.example.com/${key}`,
@@ -173,6 +188,122 @@ describe('CartService', () => {
         }),
       );
       expect(result.quantity).toBe(1);
+    });
+  });
+
+  describe('removeProduct', () => {
+    const itemInCart = {
+      cart_id: cart.id,
+      product_variant_id: variantId,
+      quantity: 2,
+      reserve_expiration_date: null,
+    };
+
+    beforeEach(() => {
+      mockTx.cart.upsert.mockResolvedValue(cart);
+      mockTx.cart_item.findUnique.mockResolvedValue(itemInCart);
+    });
+
+    it('should decrease quantity by 1 when quantity is greater than 1', async () => {
+      const result = await service.removeProduct(variantId, userId);
+
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+      expect(mockTx.cart_item.findUnique).toHaveBeenCalledWith({
+        where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
+      });
+      expect(mockTx.cart_item.update).toHaveBeenCalledWith({
+        where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
+        data: { quantity: 1 },
+      });
+      expect(mockTx.cart_item.delete).not.toHaveBeenCalled();
+      expect(result.quantity).toBe(1);
+    });
+
+    it('should delete the item completely when quantity is 1', async () => {
+      mockTx.cart_item.findUnique.mockResolvedValue({ ...itemInCart, quantity: 1 });
+
+      const result = await service.removeProduct(variantId, userId);
+
+      expect(mockTx.cart_item.delete).toHaveBeenCalledWith({
+        where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
+      });
+      expect(mockTx.cart_item.update).not.toHaveBeenCalled();
+      expect(result.quantity).toBe(1);
+    });
+
+    it('should throw NotFoundException when the item is not in the cart', async () => {
+      mockTx.cart_item.findUnique.mockResolvedValue(null);
+
+      await expect(service.removeProduct(variantId, userId)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('deleteProduct', () => {
+    const itemInCart = {
+      cart_id: cart.id,
+      product_variant_id: variantId,
+      quantity: 5,
+    };
+
+    beforeEach(() => {
+      mockTx.cart.upsert.mockResolvedValue(cart);
+      mockTx.cart_item.findUnique.mockResolvedValue(itemInCart);
+    });
+
+    it('should delete the item regardless of quantity', async () => {
+      const result = await service.deleteProduct(variantId, userId);
+
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+      expect(mockTx.cart_item.findUnique).toHaveBeenCalledWith({
+        where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
+      });
+      expect(mockTx.cart_item.delete).toHaveBeenCalledWith({
+        where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
+      });
+      expect(result).toBeDefined();
+    });
+
+    it('should throw NotFoundException when the item is not in the cart', async () => {
+      mockTx.cart_item.findUnique.mockResolvedValue(null);
+
+      await expect(service.deleteProduct(variantId, userId)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('emptyCart', () => {
+    it('should delete all items of the cart when it belongs to the user', async () => {
+      mockTx.cart.upsert.mockResolvedValue({ ...cart, id: 99 });
+
+      const result = await service.emptyCart(userId);
+
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+      expect(mockTx.cart_item.deleteMany).toHaveBeenCalledWith({ where: { cart_id: 99 } });
+      expect(result).toEqual({ count: 1 });
+    });
+
+    it('should create the cart automatically when it does not exist', async () => {
+      mockTx.cart.upsert.mockResolvedValue({ id: 1, user_id: userId });
+
+      await service.emptyCart(userId);
+
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+      expect(mockTx.cart_item.deleteMany).toHaveBeenCalledWith({ where: { cart_id: 1 } });
     });
   });
 

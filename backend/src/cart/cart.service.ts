@@ -137,8 +137,87 @@ export class CartService {
   }
 
   /**
-   * Calcula el precio de envio en base al valor total del carrito
+   * Reduce en 1 la cantidad de una variante en el carrito del usuario.
+   * Si la cantidad es 1, elimina el ítem por completo del carrito.
    *
+   * @param variantId - ID de la variante de producto a remover
+   * @param userId - ID del usuario dueño del carrito
+   * @returns El ítem actualizado o null si se eliminó
+   * @throws NotFoundException si el carrito o el ítem no existen
+   */
+  async removeProduct(variantId: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.upsert({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+
+      const key = { cart_id: cart.id, product_variant_id: variantId };
+      const item = await tx.cart_item.findUnique({
+        where: { cart_id_product_variant_id: key },
+      });
+      if (!item) {
+        throw new NotFoundException(`El producto con id ${variantId} no está en el carrito.`);
+      }
+
+      if (item.quantity > 1) {
+        return tx.cart_item.update({
+          where: { cart_id_product_variant_id: key },
+          data: { quantity: item.quantity - 1 },
+        });
+      }
+
+      return tx.cart_item.delete({ where: { cart_id_product_variant_id: key } });
+    });
+  }
+
+  /**
+   * Elimina completamente una variante del carrito del usuario,
+   * sin importar la cantidad establecida.
+   *
+   * @param variantId - ID de la variante de producto a eliminar
+   * @param userId - ID del usuario dueño del carrito
+   * @throws NotFoundException si el ítem no está en el carrito
+   */
+  async deleteProduct(variantId: number, userId: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.upsert({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+
+      const key = { cart_id: cart.id, product_variant_id: variantId };
+      const item = await tx.cart_item.findUnique({
+        where: { cart_id_product_variant_id: key },
+      });
+      if (!item) {
+        throw new NotFoundException(`El producto con id ${variantId} no está en el carrito.`);
+      }
+
+      return tx.cart_item.delete({ where: { cart_id_product_variant_id: key } });
+    });
+  }
+
+  /**
+   * Vacía completamente el carrito del usuario autenticado, eliminando todos sus ítems.
+   * Crea el carrito automáticamente si no existe.
+   *
+   * @param userId - ID del usuario dueño del carrito
+   * @returns Resultado de la eliminación de los ítems
+   */
+  async emptyCart(userId: number) {
+    const cart = await this.prisma.cart.upsert({
+      where: { user_id: userId },
+      update: {},
+      create: { user_id: userId },
+    });
+
+    return this.prisma.cart_item.deleteMany({ where: { cart_id: cart.id } });
+  }
+
+  /**
    * @param userId - ID del usuario dueño del carrito
    * @returns Precio de envio del carrito
    */

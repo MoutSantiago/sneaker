@@ -17,6 +17,9 @@ describe('CartController', () => {
 
   const mockService = {
     addProduct: jest.fn(),
+    removeProduct: jest.fn(),
+    deleteProduct: jest.fn(),
+    emptyCart: jest.fn(),
     shipment: jest.fn(),
   };
 
@@ -55,5 +58,49 @@ describe('CartController', () => {
 
     expect(mockService.shipment).toHaveBeenCalledWith(userId);
     expect(result).toEqual(expected);
+  });
+
+  it('should have a remove method', () => {
+    expect(typeof controller.remove).toBe('function');
+  });
+
+  it('should have a delete method', () => {
+    expect(typeof controller.delete).toBe('function');
+  });
+
+  it('should have an empty method', () => {
+    expect(typeof controller.empty).toBe('function');
+  });
+
+  it('should call service.removeProduct with variant id and user id', async () => {
+    const variantId = 10;
+    const userId = 1;
+    mockService.removeProduct.mockResolvedValue(undefined);
+
+    const result = await controller.remove(variantId, { sub: userId } as any);
+
+    expect(mockService.removeProduct).toHaveBeenCalledWith(variantId, userId);
+    expect(result).toBeUndefined();
+  });
+
+  it('should call service.deleteProduct with variant id and user id', async () => {
+    const variantId = 10;
+    const userId = 1;
+    mockService.deleteProduct.mockResolvedValue(undefined);
+
+    const result = await controller.delete(variantId, { sub: userId } as any);
+
+    expect(mockService.deleteProduct).toHaveBeenCalledWith(variantId, userId);
+    expect(result).toBeUndefined();
+  });
+
+  it('should call service.emptyCart with user id', async () => {
+    const userId = 1;
+    mockService.emptyCart.mockResolvedValue(undefined);
+
+    const result = await controller.empty({ sub: userId } as any);
+
+    expect(mockService.emptyCart).toHaveBeenCalledWith(userId);
+    expect(result).toBeUndefined();
   });
 });

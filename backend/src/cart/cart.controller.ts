@@ -1,4 +1,13 @@
-import { Controller, Get, HttpCode, Param, ParseIntPipe, Put, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseIntPipe,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { CartService } from './cart.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -38,6 +47,50 @@ export class CartController {
   @UseGuards(JwtAuthGuard)
   async add(@Param('id', ParseIntPipe) variantId: number, @CurrentUser() user: JwtPayload) {
     await this.service.addProduct(variantId, user.sub);
+  }
+
+  /**
+   * Reduce en 1 la cantidad de una variante del carrito del usuario autenticado.
+   * Si es el único ítem, lo elimina completamente del carrito.
+   *
+   * @param variantId - ID de la variante de producto (ruta)
+   * @param user - Datos del usuario autenticado (extraídos del JWT)
+   * @returns 204 No Content si se removió correctamente
+   */
+  @Delete('/remove/:id')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard)
+  async remove(@Param('id', ParseIntPipe) variantId: number, @CurrentUser() user: JwtPayload) {
+    await this.service.removeProduct(variantId, user.sub);
+  }
+
+  /**
+   * Elimina completamente una variante del carrito del usuario autenticado,
+   * sin importar la cantidad establecida.
+   *
+   * @param variantId - ID de la variante de producto (ruta)
+   * @param user - Datos del usuario autenticado (extraídos del JWT)
+   * @returns 204 No Content si se eliminó correctamente
+   */
+  @Delete('/delete/:id')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard)
+  async delete(@Param('id', ParseIntPipe) variantId: number, @CurrentUser() user: JwtPayload) {
+    await this.service.deleteProduct(variantId, user.sub);
+  }
+
+  /**
+   * Vacía completamente el carrito del usuario autenticado, eliminando todos sus ítems.
+   * El carrito se obtiene (y se crea si no existe) a partir del usuario autenticado.
+   *
+   * @param user - Datos del usuario autenticado (extraídos del JWT)
+   * @returns 204 No Content si se vació correctamente
+   */
+  @Delete('/empty')
+  @HttpCode(204)
+  @UseGuards(JwtAuthGuard)
+  async empty(@CurrentUser() user: JwtPayload) {
+    await this.service.emptyCart(user.sub);
   }
 
   /**
