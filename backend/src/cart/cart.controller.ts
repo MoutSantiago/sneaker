@@ -80,17 +80,17 @@ export class CartController {
   }
 
   /**
-   * Vacía completamente el carrito especificado, eliminando todos sus ítems.
+   * Vacía completamente el carrito del usuario autenticado, eliminando todos sus ítems.
+   * El carrito se obtiene (y se crea si no existe) a partir del usuario autenticado.
    *
-   * @param cartId - ID del carrito a vaciar (ruta)
    * @param user - Datos del usuario autenticado (extraídos del JWT)
    * @returns 204 No Content si se vació correctamente
    */
-  @Delete('/empty/:id')
+  @Delete('/empty')
   @HttpCode(204)
   @UseGuards(JwtAuthGuard)
-  async empty(@Param('id', ParseIntPipe) cartId: number, @CurrentUser() user: JwtPayload) {
-    await this.service.emptyCart(cartId, user.sub);
+  async empty(@CurrentUser() user: JwtPayload) {
+    await this.service.emptyCart(user.sub);
   }
 
   /**

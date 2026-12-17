@@ -1,6 +1,5 @@
 import {
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -152,10 +151,11 @@ export class CartService {
    */
   async removeProduct(variantId: number, userId: number) {
     return this.prisma.$transaction(async (tx) => {
-      const cart = await tx.cart.findUnique({ where: { user_id: userId } });
-      if (!cart) {
-        throw new NotFoundException(`Carrito no encontrado para el usuario ${userId}.`);
-      }
+      const cart = await tx.cart.upsert({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
 
       const key = { cart_id: cart.id, product_variant_id: variantId };
       const item = await tx.cart_item.findUnique({
@@ -182,14 +182,15 @@ export class CartService {
    *
    * @param variantId - ID de la variante de producto a eliminar
    * @param userId - ID del usuario dueño del carrito
-   * @throws NotFoundException si el carrito o el ítem no existen
+   * @throws NotFoundException si el ítem no está en el carrito
    */
   async deleteProduct(variantId: number, userId: number) {
     return this.prisma.$transaction(async (tx) => {
-      const cart = await tx.cart.findUnique({ where: { user_id: userId } });
-      if (!cart) {
-        throw new NotFoundException(`Carrito no encontrado para el usuario ${userId}.`);
-      }
+      const cart = await tx.cart.upsert({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
 
       const key = { cart_id: cart.id, product_variant_id: variantId };
       const item = await tx.cart_item.findUnique({
@@ -204,24 +205,20 @@ export class CartService {
   }
 
   /**
-   * Vacía completamente el carrito especificado, eliminando todos sus ítems.
-   * Verifica que el carrito pertenezca al usuario autenticado.
+   * Vacía completamente el carrito del usuario autenticado, eliminando todos sus ítems.
+   * Crea el carrito automáticamente si no existe.
    *
-   * @param cartId - ID del carrito a vaciar
    * @param userId - ID del usuario dueño del carrito
-   * @throws NotFoundException si el carrito no existe
-   * @throws ForbiddenException si el carrito no pertenece al usuario
+   * @returns Resultado de la eliminación de los ítems
    */
-  async emptyCart(cartId: number, userId: number) {
-    const cart = await this.prisma.cart.findUnique({ where: { id: cartId } });
-    if (!cart) {
-      throw new NotFoundException(`Carrito con id ${cartId} no encontrado.`);
-    }
-    if (cart.user_id !== userId) {
-      throw new ForbiddenException('No tienes permiso para vaciar este carrito.');
-    }
+  async emptyCart(userId: number) {
+    const cart = await this.prisma.cart.upsert({
+      where: { user_id: userId },
+      update: {},
+      create: { user_id: userId },
+    });
 
-    return this.prisma.cart_item.deleteMany({ where: { cart_id: cartId } });
+    return this.prisma.cart_item.deleteMany({ where: { cart_id: cart.id } });
   }
 
   /**

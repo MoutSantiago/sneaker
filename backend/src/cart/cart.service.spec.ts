@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CartService } from './cart.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
@@ -200,14 +200,18 @@ describe('CartService', () => {
     };
 
     beforeEach(() => {
-      mockTx.cart.findUnique.mockResolvedValue(cart);
+      mockTx.cart.upsert.mockResolvedValue(cart);
       mockTx.cart_item.findUnique.mockResolvedValue(itemInCart);
     });
 
     it('should decrease quantity by 1 when quantity is greater than 1', async () => {
       const result = await service.removeProduct(variantId, userId);
 
-      expect(mockTx.cart.findUnique).toHaveBeenCalledWith({ where: { user_id: userId } });
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
       expect(mockTx.cart_item.findUnique).toHaveBeenCalledWith({
         where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
       });
@@ -231,12 +235,6 @@ describe('CartService', () => {
       expect(result.quantity).toBe(1);
     });
 
-    it('should throw NotFoundException when the cart does not exist', async () => {
-      mockTx.cart.findUnique.mockResolvedValue(null);
-
-      await expect(service.removeProduct(variantId, userId)).rejects.toThrow(NotFoundException);
-    });
-
     it('should throw NotFoundException when the item is not in the cart', async () => {
       mockTx.cart_item.findUnique.mockResolvedValue(null);
 
@@ -252,14 +250,18 @@ describe('CartService', () => {
     };
 
     beforeEach(() => {
-      mockTx.cart.findUnique.mockResolvedValue(cart);
+      mockTx.cart.upsert.mockResolvedValue(cart);
       mockTx.cart_item.findUnique.mockResolvedValue(itemInCart);
     });
 
     it('should delete the item regardless of quantity', async () => {
       const result = await service.deleteProduct(variantId, userId);
 
-      expect(mockTx.cart.findUnique).toHaveBeenCalledWith({ where: { user_id: userId } });
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
       expect(mockTx.cart_item.findUnique).toHaveBeenCalledWith({
         where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
       });
@@ -267,12 +269,6 @@ describe('CartService', () => {
         where: { cart_id_product_variant_id: { cart_id: cart.id, product_variant_id: variantId } },
       });
       expect(result).toBeDefined();
-    });
-
-    it('should throw NotFoundException when the cart does not exist', async () => {
-      mockTx.cart.findUnique.mockResolvedValue(null);
-
-      await expect(service.deleteProduct(variantId, userId)).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException when the item is not in the cart', async () => {
@@ -284,25 +280,30 @@ describe('CartService', () => {
 
   describe('emptyCart', () => {
     it('should delete all items of the cart when it belongs to the user', async () => {
-      mockTx.cart.findUnique.mockResolvedValue({ ...cart, id: 99 });
+      mockTx.cart.upsert.mockResolvedValue({ ...cart, id: 99 });
 
-      const result = await service.emptyCart(99, userId);
+      const result = await service.emptyCart(userId);
 
-      expect(mockTx.cart.findUnique).toHaveBeenCalledWith({ where: { id: 99 } });
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
       expect(mockTx.cart_item.deleteMany).toHaveBeenCalledWith({ where: { cart_id: 99 } });
       expect(result).toEqual({ count: 1 });
     });
 
-    it('should throw NotFoundException when the cart does not exist', async () => {
-      mockTx.cart.findUnique.mockResolvedValue(null);
+    it('should create the cart automatically when it does not exist', async () => {
+      mockTx.cart.upsert.mockResolvedValue({ id: 1, user_id: userId });
 
-      await expect(service.emptyCart(99, userId)).rejects.toThrow(NotFoundException);
-    });
+      await service.emptyCart(userId);
 
-    it('should throw ForbiddenException when the cart does not belong to the user', async () => {
-      mockTx.cart.findUnique.mockResolvedValue({ ...cart, user_id: 999 });
-
-      await expect(service.emptyCart(cart.id, userId)).rejects.toThrow(ForbiddenException);
+      expect(mockTx.cart.upsert).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        update: {},
+        create: { user_id: userId },
+      });
+      expect(mockTx.cart_item.deleteMany).toHaveBeenCalledWith({ where: { cart_id: 1 } });
     });
   });
 

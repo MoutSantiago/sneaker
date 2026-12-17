@@ -94,14 +94,13 @@ describe('CartController', () => {
     expect(result).toBeUndefined();
   });
 
-  it('should call service.emptyCart with cart id and user id', async () => {
-    const cartId = 5;
+  it('should call service.emptyCart with user id', async () => {
     const userId = 1;
     mockService.emptyCart.mockResolvedValue(undefined);
 
-    const result = await controller.empty(cartId, { sub: userId } as any);
+    const result = await controller.empty({ sub: userId } as any);
 
-    expect(mockService.emptyCart).toHaveBeenCalledWith(cartId, userId);
+    expect(mockService.emptyCart).toHaveBeenCalledWith(userId);
     expect(result).toBeUndefined();
   });
 });
