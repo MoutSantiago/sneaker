@@ -1,0 +1,29 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 32px 16px 48px;
+  text-align: center;
+  font-family: var(--font-montserrat), Arial, Helvetica, sans-serif;
+}
+
+.not-found__image {
+  max-width: 100%;
+  height: auto;
+}
+
+.not-found__code {
+  margin: 8px 0 0;
+  font-size: clamp(4rem, 15vw, 6rem);
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.not-found p {
+  max-width: 560px;
+  margin-inline: auto;
+  color: var(--foreground-secondary);
+}
