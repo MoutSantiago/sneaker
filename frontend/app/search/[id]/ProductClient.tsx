@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import colorStyles from '@/components/products/Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
 import { Product } from '@/types';
+import { addToCart } from '@/lib/api/cart';
 
 /**
  * Propiedades del componente ProductClient.
@@ -73,6 +75,34 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
   const selectedVariant = variants.find(
     (v) => v.color === selectedColor && Number(v.size) === selectedSize,
   );
+
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState(false);
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant) return;
+    setAdding(true);
+    setError(null);
+    setAdded(false);
+    try {
+      await addToCart(selectedVariant.id);
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    } catch (err) {
+      const e = err as { response?: { status?: number } };
+      if (e?.response?.status === 409) {
+        setError('No hay stock disponible para este producto.');
+      } else if (e?.response?.status === 401) {
+        router.push('/login');
+      } else {
+        setError('No se pudo agregar el producto al carrito.');
+      }
+    } finally {
+      setAdding(false);
+    }
+  };
 
   /**
    * Selecciona un color.
@@ -220,15 +250,31 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
         </section>
 
         <section className={styles['buttons']}>
-          <button>
+          <button
+            type='button'
+            onClick={handleAddToCart}
+            disabled={adding || !selectedVariant}
+            data-testid='product-add-to-cart'
+          >
             <span className={`icon ${styles['icon--cart']}`}></span>
-            Agregar al carrito
+            {adding ? 'Agregando…' : 'Agregar al carrito'}
           </button>
           <button>
             <span className={`icon ${styles['icon--favorite']}`}></span>
             Agregar a favoritos
           </button>
         </section>
+
+        {added && (
+          <p className={styles['feedback--ok']} role='status' data-testid='product-added-ok'>
+            Agregado al carrito
+          </p>
+        )}
+        {error && (
+          <p className={styles['feedback--error']} role='alert' data-testid='product-add-error'>
+            {error}
+          </p>
+        )}
       </div>
     </section>
   );

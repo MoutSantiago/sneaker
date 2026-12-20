@@ -80,6 +80,7 @@ export default async function Product({
           colors={variant.colors ?? []}
           color={variant.color}
           stock={variant.stock}
+          variantId={variant.id}
         />
       ))
     : undefined;

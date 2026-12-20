@@ -1,0 +1,384 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1190px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background-color: var(--background);
+  min-height: calc(100vh - 160px);
+}
+
+.cart__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.action__error {
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background-color: #fdecec;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* ---------- Estado vacío ---------- */
+/* Más alto y con el contenido más abajo, para que los desplegables del header
+   (Categorias / Marcas / Variantes) no lo tapen por completo.
+   Si hace falta más espacio, subir padding-top. */
+
+.empty {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: max(90vh, 760px);
+  padding: 200px 16px 96px;
+  text-align: center;
+}
+
+.empty__title {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.empty__subtitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground-secondary);
+}
+
+.empty__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+.empty__button:hover {
+  background-color: var(--primary);
+  color: #fefefe;
+  border-color: var(--primary);
+}
+
+.button__arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ---------- Grid de 2 columnas ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.items__col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary__col {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+/* ---------- Tarjeta de ítem ---------- */
+
+.item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 12px;
+  background-color: var(--card-background);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px #0000001a;
+}
+
+.item__image {
+  width: 145px;
+  height: 148px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: #f2f2f2;
+}
+
+.item__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item__name {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 1.0625rem;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--foreground);
+  overflow-wrap: break-word;
+}
+
+.item__details {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.item__details p {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--foreground-secondary);
+}
+
+.item__bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.item__price {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.item__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+/* ---------- Stepper de cantidad ---------- */
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 2px;
+  background-color: #fff;
+}
+
+/* Los <button> heredan estilos globales (borde rojo, radio 64px, padding):
+   acá se pisan todos explícitamente. */
+.step__btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-width: 0;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: none;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.step__btn:hover {
+  background-color: transparent;
+}
+
+.step__btn:hover:not(:disabled) {
+  background-color: #f2f2f2;
+}
+
+.step__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.step__qty {
+  min-width: 22px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--foreground);
+}
+
+/* ---------- Botón eliminar y favorito ---------- */
+
+.delete__btn,
+.favorite__btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  line-height: 1;
+  text-transform: none;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.delete__btn:hover,
+.favorite__btn:hover {
+  background-color: transparent;
+}
+
+.delete__btn {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.delete__btn:hover:not(:disabled) {
+  color: var(--primary);
+}
+
+.delete__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon--favorite {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url('../../public/heart.svg') no-repeat center / contain;
+  mask: url('../../public/heart.svg') no-repeat center / contain;
+}
+
+/* ---------- Botón Seguir comprando (columna del resumen) ---------- */
+
+.keep__button {
+  box-sizing: border-box;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  height: 58px;
+  padding: 0 24px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+.keep__button:hover {
+  background-color: var(--primary);
+  color: #fefefe;
+  border-color: var(--primary);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+  font-size: 1rem;
+  color: var(--foreground-secondary);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .summary__col {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .item__image {
+    width: 100%;
+    height: 200px;
+  }
+
+  .item__actions {
+    flex-direction: row;
+  }
+}

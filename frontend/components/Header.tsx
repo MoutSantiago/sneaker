@@ -362,6 +362,7 @@ function Header(
             <span
               className={`icon icon--primary ${styles['icon--cart']}`}
               data-testid='icon-cart'
+              onClick={() => router.push('/cart')}
             ></span>
           </li>
           <li>

@@ -25,6 +25,8 @@ export interface ProductCardProps {
   color: string;
   sale?: number;
   stock?: number;
+  /** ID de la variante a agregar al carrito. Si no se provee, el ícono del carrito navega a /cart. */
+  variantId?: number;
 }
 
 /**

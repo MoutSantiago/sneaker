@@ -21,3 +21,46 @@ export interface OrderTotals {
   /** Importe a pagar: subtotal más envío menos descuento, nunca negativo. */
   total: number;
 }
+
+/**
+ * Imagen de una variante tal como la devuelve el backend (GET /cart).
+ */
+export interface CartItemImage {
+  width: number | null;
+  height: number | null;
+  url: string;
+}
+
+/**
+ * Ítem de carrito devuelto por GET /cart: una variante del producto con su
+ * cantidad y precio unitario en el carrito.
+ */
+export interface CartItemResponse {
+  id: number;
+  product_id: number;
+  size: number;
+  color: string;
+  stock: number;
+  priority: number;
+  price: number;
+  image_id: number | null;
+  image: CartItemImage | undefined;
+  quantity: number;
+  unit_price: number;
+}
+
+/**
+ * Respuesta de GET /cart: lista de ítems, id del carrito y precio total.
+ */
+export interface CartResponse {
+  items: CartItemResponse[];
+  id: number;
+  total_price: number;
+}
+
+/**
+ * Respuesta de GET /cart/shipment.
+ */
+export interface ShipmentResponse {
+  shipment: number;
+}

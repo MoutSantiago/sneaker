@@ -1,3 +1,5 @@
+'use client';
+
 import { ProductCardProps } from '@/types';
 import styles from './VerticalProductCard.module.css';
 import colorsStyles from './Colors.module.css';
@@ -5,6 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
+import { useAddToCart } from './useAddToCart';
 
 /**
  * Componente VerticalProductCard que muestra una tarjeta de producto en disposición vertical con imagen, colores, precio y acciones.
@@ -31,7 +34,10 @@ export default function VerticalProductCard({
   color,
   sale,
   stock,
+  variantId,
 }: ProductCardProps) {
+  const { handleAddToCart, adding, toast } = useAddToCart(variantId);
+
   return (
     <article className={`${styles['card__container']} card`}>
       <figure className={styles['card__figure']}>
@@ -112,11 +118,26 @@ export default function VerticalProductCard({
 
         <div className={`${styles['buttons__row']}`}>
           <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
-          <Link className={styles['link--cart']} href={`/cart`}>
-            <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
-          </Link>
+          {variantId ? (
+            <button
+              type='button'
+              className={styles['link--cart']}
+              onClick={handleAddToCart}
+              aria-label='Agregar al carrito'
+              aria-busy={adding}
+              data-testid='product-card-cart'
+            >
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </button>
+          ) : (
+            <Link className={styles['link--cart']} href={`/cart`}>
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </Link>
+          )}
         </div>
       </div>
+
+      {toast}
     </article>
   );
 }

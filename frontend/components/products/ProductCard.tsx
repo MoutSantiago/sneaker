@@ -1,9 +1,11 @@
+'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './ProductCard.module.css';
 import colorStyles from './Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
+import { useAddToCart } from './useAddToCart';
 import type { ProductCardProps } from '@/types';
 
 /**
@@ -31,7 +33,10 @@ export default function ProductCard({
   color,
   sale,
   stock,
+  variantId,
 }: ProductCardProps) {
+  const { handleAddToCart, adding, toast } = useAddToCart(variantId);
+
   return (
     <article className={`${styles['card__container']} card`} data-testid='product-card'>
       <figure className={styles['card__figure']}>
@@ -74,13 +79,26 @@ export default function ProductCard({
           >
             <span className={`${styles['actions__icon']} icon ${styles['icon--favorites']}`}></span>
           </Link>
-          <Link
-            className={`${styles['actions__item']}`}
-            href={'/cart'}
-            data-testid='product-card-cart'
-          >
-            <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
-          </Link>
+          {variantId ? (
+            <button
+              type='button'
+              className={styles['actions__item']}
+              onClick={handleAddToCart}
+              aria-label='Agregar al carrito'
+              aria-busy={adding}
+              data-testid='product-card-cart'
+            >
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </button>
+          ) : (
+            <Link
+              className={`${styles['actions__item']}`}
+              href={'/cart'}
+              data-testid='product-card-cart'
+            >
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </Link>
+          )}
         </div>
       </figure>
 
@@ -123,6 +141,8 @@ export default function ProductCard({
           <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
         </div>
       </div>
+
+      {toast}
     </article>
   );
 }

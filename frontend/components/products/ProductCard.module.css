@@ -130,6 +130,34 @@
   transform: scale(1.1);
 }
 
+/* El botón de "Agregar al carrito" debe verse idéntico al enlace de favoritos:
+   se anulan los estilos globales de <button> (borde, box-sizing, etc.). */
+button.actions__item {
+  appearance: none;
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 8px;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  background-color: #e2e1e1;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+button.actions__item:hover {
+  background-color: #d0cfcf;
+  box-shadow: none;
+  transform: scale(1.1);
+}
+
 .actions__icon {
   background-color: #000000;
 }
