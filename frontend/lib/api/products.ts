@@ -24,6 +24,23 @@ export async function getFullProduct(id: number): Promise<Product | null> {
   }
 }
 
+/**
+ * Obtiene un producto completo con sus variantes y el campo `inCart` indicando
+ * si cada variante está en el carrito del usuario autenticado.
+ * Usa la instancia privada de axios para enviar el token de autenticación.
+ *
+ * @param id - ID del producto.
+ * @returns Producto con variantes marcadas con `inCart`, o null si falla.
+ */
+export async function getFullProductWithCart(id: number): Promise<Product | null> {
+  try {
+    const res = await apiPrivate.get<Product>(`/products/${id}`);
+    return res.data;
+  } catch {
+    return null;
+  }
+}
+
 export async function getSimilarVariants(
   id: number,
   limit: number,
