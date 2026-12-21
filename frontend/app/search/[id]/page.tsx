@@ -1,6 +1,5 @@
 import ProductClient from './ProductClient';
 import Review from '@/components/Review';
-import Carousel from '@/components/Carousel';
 import SimilarProductsSection from '@/components/products/SimilarProductsSection';
 
 import Title from '@/components/Title';

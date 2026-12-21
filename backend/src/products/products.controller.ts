@@ -116,7 +116,7 @@ export class ProductsController {
   async getSimilarVariants(
     @Param('id', ParseIntPipe) id: number,
     @Query('limit') limit?: number,
-    @CurrentUser() user?: JwtPayload | undefined,
+    @CurrentUser() user?: JwtPayload,
   ): Promise<ReturnVariantsDto> {
     return await this.service.getSimilarVariants(id, limit, user?.sub);
   }

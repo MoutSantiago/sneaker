@@ -157,7 +157,9 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany({}));
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: {} });
       // La lista de variantes no se expone: la respuesta trae solo el producto (y su imagen).
-      expect(result.data).toEqual([{ ...baseProduct, colors: [] }]);
+      expect(result.data).toEqual([
+        { ...baseProduct, colors: [], inCart: false },
+      ]);
       expect(result.pagination).toEqual({
         total: 1,
         page: 1,

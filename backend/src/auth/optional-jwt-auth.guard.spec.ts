@@ -1,5 +1,4 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { OptionalJwtAuthGuard } from './optional-jwt-auth.guard';
 
 const mockJwtService = {
