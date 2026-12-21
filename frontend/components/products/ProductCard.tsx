@@ -34,8 +34,9 @@ export default function ProductCard({
   sale,
   stock,
   variantId,
+  inCart: initialInCart,
 }: ProductCardProps) {
-  const { handleAddToCart, adding, toast } = useAddToCart(variantId);
+  const { handleAddToCart, adding, inCart, toast } = useAddToCart(variantId, initialInCart);
 
   return (
     <article className={`${styles['card__container']} card`} data-testid='product-card'>
@@ -79,7 +80,16 @@ export default function ProductCard({
           >
             <span className={`${styles['actions__icon']} icon ${styles['icon--favorites']}`}></span>
           </Link>
-          {variantId ? (
+          {variantId && inCart ? (
+            <Link
+              className={`${styles['actions__item']} ${styles['actions__item--in-cart']}`}
+              href={'/cart'}
+              data-testid='product-card-cart'
+              aria-label='Ir al carrito'
+            >
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </Link>
+          ) : variantId ? (
             <button
               type='button'
               className={styles['actions__item']}

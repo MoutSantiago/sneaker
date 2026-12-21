@@ -26,6 +26,8 @@ export interface ProductVariant {
   image_id: number | null;
   image: ProductImage | null;
   colors?: string[];
+  /** Indica si la variante ya está en el carrito del usuario. */
+  inCart?: boolean;
 }
 
 /**

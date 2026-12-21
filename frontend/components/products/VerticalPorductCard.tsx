@@ -35,8 +35,9 @@ export default function VerticalProductCard({
   sale,
   stock,
   variantId,
+  inCart: initialInCart,
 }: ProductCardProps) {
-  const { handleAddToCart, adding, toast } = useAddToCart(variantId);
+  const { handleAddToCart, adding, inCart, toast } = useAddToCart(variantId, initialInCart);
 
   return (
     <article className={`${styles['card__container']} card`}>
@@ -118,7 +119,16 @@ export default function VerticalProductCard({
 
         <div className={`${styles['buttons__row']}`}>
           <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
-          {variantId ? (
+          {variantId && inCart ? (
+            <Link
+              className={`${styles['link--cart']} ${styles['link--cart--in-cart']}`}
+              href={`/cart`}
+              data-testid='product-card-cart'
+              aria-label='Ir al carrito'
+            >
+              <span className={`${styles['actions__icon']} icon ${styles['icon--cart']}`}></span>
+            </Link>
+          ) : variantId ? (
             <button
               type='button'
               className={styles['link--cart']}

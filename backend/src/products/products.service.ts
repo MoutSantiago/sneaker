@@ -206,7 +206,7 @@ export class ProductsService {
   private toCatalogProduct(
     { product_variant: variants, ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
-  ): CatalogProduct {
+  ): CatalogProduct & { variantId: number | undefined } {
     const colors = [...new Set(variants.map((variant) => variant.color))];
     const matching = variants.filter((variant) => selectedColors.includes(variant.color));
     const candidates = matching.length > 0 ? matching : variants;
@@ -215,6 +215,7 @@ export class ProductsService {
 
     return {
       ...rest,
+      variantId: shown?.id,
       colors,
       color: shown?.color,
       image: image
@@ -310,7 +311,10 @@ export class ProductsService {
    * @param query Queries de filtrado del catálogo.
    * @returns Lista con los productos encontrados.
    */
-  async getMany(query: CatalogQueryDto): Promise<ReturnProductsDto> {
+  async getMany(
+    query: CatalogQueryDto,
+    userId?: number,
+  ): Promise<ReturnProductsDto> {
     const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
 
     const where = this.buildCatalogFilter(query);
@@ -333,8 +337,23 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
 
+    const catalogProducts = products.map((item) =>
+      this.toCatalogProduct(item, query.color),
+    );
+
+    // Marca cada producto con `inCart` usando el id de su variante representativa.
+    const enriched = await this.markInCart(
+      catalogProducts.map((p) => ({ id: p.variantId ?? p.id })),
+      userId,
+    );
+
+    const data = catalogProducts.map((p, i) => ({
+      ...p,
+      inCart: enriched[i].inCart,
+    }));
+
     return {
-      data: products.map((item) => this.toCatalogProduct(item, query.color)),
+      data,
       pagination: {
         total,
         page,

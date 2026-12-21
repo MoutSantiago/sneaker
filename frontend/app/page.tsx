@@ -1,18 +1,15 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Title from '@/components/Title';
-import ProductCard from '@/components/products/ProductCard';
 import UsageCard from '@/components/UsageCard';
 import Carousel from '@/components/Carousel';
 import SaleCard from '@/components/products/SaleCard';
 import ComboCard from '@/components/products/ComboCard';
-import { getVariants } from '@/lib/api/products';
+import HomeProductsSection from '@/components/products/HomeProductsSection';
 
 import styles from './page.module.css';
 import title_img from '@/public/home_page_header.png';
 import { getUsages } from '@/lib/api/usages';
-import { ProductVariant, ReturnVariantsDto } from '@/types';
-import type { Product } from '@/types';
 
 interface UsageImage {
   width: number | null;
@@ -27,45 +24,10 @@ interface Usage {
   image: UsageImage | null;
 }
 
-function ProductsLoading() {
-  return (
-    <section className={styles['products']}>
-      <div className={styles['loading']}>Cargando productos…</div>
-    </section>
-  );
-}
-
 function UsagesLoading() {
   return (
     <section className={styles['usages__grid']}>
       <div className={styles['loading']}>Cargando usos…</div>
-    </section>
-  );
-}
-
-async function ProductsSection() {
-  const { data: variants = [] }: ReturnVariantsDto = await getVariants();
-
-  return (
-    <section className={styles['products']}>
-      {variants.map((variant: ProductVariant & { product: Product }) => (
-        <ProductCard
-          key={variant.id}
-          id={variant.product_id}
-          model={variant.product.model}
-          description={variant.product.description ?? 'Descripción'}
-          price={
-            typeof variant.product.price === 'string'
-              ? parseFloat(variant.product.price)
-              : (variant.product.price ?? 9.99)
-          }
-          image={variant.image ?? undefined}
-          colors={variant.colors ?? []}
-          color={variant.color}
-          stock={variant.stock}
-          variantId={variant.id}
-        />
-      ))}
     </section>
   );
 }
@@ -142,9 +104,7 @@ export default async function Home() {
           title='Nuestros productos'
           subtitle='Calzado y accesorios diseñados para acompañar cada paso de tu camino'
         />
-        <Suspense fallback={<ProductsLoading />}>
-          <ProductsSection />
-        </Suspense>
+        <HomeProductsSection />
       </main>
     </>
   );

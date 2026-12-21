@@ -20,13 +20,17 @@ const TOAST_MS = 2500;
  * - Otro error: mensaje genérico.
  * - El aviso se renderiza en un portal (fixed), por lo que no altera el
  *   diseño ni la maquetación de la card.
+ * - Al hacer clic en agregar, marca la variante como `inCart` de forma
+ *   optimista (inmediato) y la revierte solo si la petición falla.
  *
  * @param variantId - ID de la variante a agregar.
- * @returns `handleAddToCart`, `adding` y `toast` (elemento a renderizar dentro de la card).
+ * @param initialInCart - Si la variante ya viene marcada como en carrito.
+ * @returns `handleAddToCart`, `adding`, `inCart` y `toast` (elemento a renderizar dentro de la card).
  */
-export function useAddToCart(variantId?: number) {
+export function useAddToCart(variantId?: number, initialInCart = false) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
+  const [inCart, setInCart] = useState(initialInCart);
   const [toast, setToast] = useState<Toast>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -47,10 +51,12 @@ export function useAddToCart(variantId?: number) {
     if (!variantId || busy.current) return;
     busy.current = true;
     setAdding(true);
+    setInCart(true); // optimista: se refleja de inmediato en la card
     try {
       await addToCart(variantId);
       showToast({ kind: 'ok', message: 'Agregado al carrito' });
     } catch (err) {
+      setInCart(false); // revierte el optimista solo si falla
       const e = err as { response?: { status?: number } };
       if (e?.response?.status === 401) {
         router.push('/login');
@@ -81,5 +87,5 @@ export function useAddToCart(variantId?: number) {
         )
       : null;
 
-  return { handleAddToCart, adding, toast: toastElement };
+  return { handleAddToCart, adding, inCart, toast: toastElement };
 }

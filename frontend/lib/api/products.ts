@@ -1,11 +1,12 @@
 import { apiPublic } from '../axios/public';
+import { apiPrivate } from '../axios/private';
 import { buildCatalogParams } from '../catalog-query';
 import type { CatalogFiltersResponse, CatalogQuery, CatalogResponse } from '@/types';
 import { Product, ReturnVariantsDto, HeaderFilters } from '@/types';
 
 export async function getVariants(limit: number = 12) {
   try {
-    const res = await apiPublic.get<ReturnVariantsDto>('/products/variants', {
+    const res = await apiPrivate.get<ReturnVariantsDto>('/products/variants', {
       params: { limit: limit },
     });
     return res.data;
@@ -28,7 +29,7 @@ export async function getSimilarVariants(
   limit: number,
 ): Promise<ReturnVariantsDto | null> {
   try {
-    const res = await apiPublic.get<ReturnVariantsDto>(
+    const res = await apiPrivate.get<ReturnVariantsDto>(
       `/products/${id}/similar-variants`,
       { params: { limit: limit } },
     );
@@ -78,7 +79,7 @@ export async function getCatalogProducts(
   limit = 15,
 ): Promise<CatalogResponse> {
   try {
-    const res = await apiPublic.get<CatalogResponse>('/products', {
+    const res = await apiPrivate.get<CatalogResponse>('/products', {
       params: buildCatalogParams(query, { page, limit }),
     });
     return res.data;

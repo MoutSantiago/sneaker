@@ -27,6 +27,8 @@ export interface ProductCardProps {
   stock?: number;
   /** ID de la variante a agregar al carrito. Si no se provee, el ícono del carrito navega a /cart. */
   variantId?: number;
+  /** Si la variante ya está en el carrito del usuario. El botón navega al carrito con colores invertidos. */
+  inCart?: boolean;
 }
 
 /**
@@ -123,7 +125,7 @@ export interface TypeChipsProps {
  */
 export interface CatalogContentProps {
   /** Parámetros de la URL, tal como los entrega Next.js. */
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
+  searchParams: Record<string, string | string[] | undefined>;
 }
 
 /**

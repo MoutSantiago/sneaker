@@ -23,11 +23,16 @@ export class ProductsController {
    * Busca varios productos en la base de datos.
    *
    * @param query Queries para el filtrado de prodctos.
+   * @param user - Usuario autenticado (opcional), para marcar productos en su carrito.
    * @returns Lista de productos.
    */
   @Get()
-  async getMany(@Query() query: CatalogQueryDto): Promise<ReturnProductsDto> {
-    return await this.service.getMany(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getMany(
+    @Query() query: CatalogQueryDto,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnProductsDto> {
+    return await this.service.getMany(query, user?.sub);
   }
 
   /**

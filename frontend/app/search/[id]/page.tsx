@@ -1,12 +1,11 @@
 import ProductClient from './ProductClient';
 import Review from '@/components/Review';
 import Carousel from '@/components/Carousel';
-import VerticalProductCard from '@/components/products/VerticalPorductCard';
+import SimilarProductsSection from '@/components/products/SimilarProductsSection';
 
 import Title from '@/components/Title';
 import styles from './page.module.css';
-import { getFullProduct, getSimilarVariants } from '@/lib/api/products';
-import { ReturnVariantsDto } from '@/types';
+import { getFullProduct } from '@/lib/api/products';
 import type { Product } from '@/types';
 
 /**
@@ -58,32 +57,6 @@ export default async function Product({
     colors: [],
     sizes: [],
   };
-  const similarProductsData = await getSimilarVariants(product.id, 10);
-  const similarProducts: ReturnVariantsDto = similarProductsData ?? {
-    data: [],
-    pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
-  };
-
-  const similarProductsElements = similarProducts
-    ? similarProducts.data.map((variant) => (
-        <VerticalProductCard
-          key={variant.id}
-          id={variant.product_id}
-          model={variant.product.model}
-          description={variant.product.description ?? ''}
-          price={
-            typeof variant.product.price === 'string'
-              ? parseFloat(variant.product.price)
-              : (variant.product.price ?? 0.0)
-          }
-          image={variant.image ?? undefined}
-          colors={variant.colors ?? []}
-          color={variant.color}
-          stock={variant.stock}
-          variantId={variant.id}
-        />
-      ))
-    : undefined;
 
   return (
     <main className='main'>
@@ -114,7 +87,7 @@ export default async function Product({
 
       <section>
         <Title title='Productos similares' />
-        <Carousel>{similarProductsElements}</Carousel>
+        <SimilarProductsSection productId={product.id} />
       </section>
     </main>
   );

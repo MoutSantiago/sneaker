@@ -86,9 +86,9 @@ describe('ProductsController', () => {
       };
       mockService.getMany.mockResolvedValue(expected);
 
-      const result = await controller.getMany(query);
+      const result = await controller.getMany(query, undefined);
 
-      expect(mockService.getMany).toHaveBeenCalledWith(query);
+      expect(mockService.getMany).toHaveBeenCalledWith(query, undefined);
       expect(result).toEqual(expected);
     });
   });

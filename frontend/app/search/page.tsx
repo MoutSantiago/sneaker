@@ -15,11 +15,12 @@ export const metadata: Metadata = {
  * @param props - Props de la página.
  * @returns {JSX.Element} Página del catálogo.
  */
-export default function SearchPage({ searchParams }: PageProps<'/search'>) {
+export default async function SearchPage({ searchParams }: PageProps<'/search'>) {
+  const params = await searchParams;
   return (
     <main className={styles['catalog']}>
       <Suspense fallback={<p className={styles['catalog__loading']}>Cargando productos…</p>}>
-        <CatalogContent searchParams={searchParams} />
+        <CatalogContent searchParams={params} />
       </Suspense>
     </main>
   );

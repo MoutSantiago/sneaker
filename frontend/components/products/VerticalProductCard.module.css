@@ -172,3 +172,17 @@
   width: 100%;
   margin-top: 16px;
 }
+
+/* Variante ya en carrito: colores invertidos y navegación al carrito en lugar de agregar. */
+.link--cart--in-cart {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+.link--cart--in-cart .actions__icon {
+  background-color: #ffffff;
+}
+.link--cart--in-cart:hover {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  opacity: 0.9;
+}

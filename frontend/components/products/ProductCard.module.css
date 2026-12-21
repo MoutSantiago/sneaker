@@ -239,3 +239,24 @@ button.actions__item:hover {
   opacity: 1;
   visibility: visible;
 }
+
+/* Variante ya en carrito: colores invertidos y navegación al carrito en lugar de agregar. */
+.actions__item--in-cart {
+  background-color: var(--primary);
+}
+.actions__item--in-cart .actions__icon {
+  background-color: #ffffff;
+}
+.actions__item--in-cart:hover {
+  background-color: var(--primary);
+  opacity: 0.9;
+}
+button.actions__item--in-cart {
+  background-color: var(--primary);
+}
+button.actions__item--in-cart:hover {
+  background-color: var(--primary);
+  opacity: 0.9;
+  box-shadow: none;
+  transform: scale(1.1);
+}
