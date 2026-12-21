@@ -4,6 +4,7 @@ import { ProductsService } from './products.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 
 // Mock de los módulos generados de Prisma para evitar cargar el cliente real
 // (usa imports .js con moduleFormat cjs que Jest no resuelve en este entorno).
@@ -12,6 +13,15 @@ jest.mock('../generated/prisma/models', () => ({}));
 jest.mock('../prisma/prisma.service', () => ({
   PrismaService: jest.fn(),
 }));
+
+// Mock de OptionalJwtAuthGuard para evitar resolver JwtService en el módulo de prueba
+jest.mock('../auth/optional-jwt-auth.guard', () => ({
+  OptionalJwtAuthGuard: jest.fn(),
+}));
+
+const mockOptionalJwtAuthGuard = {
+  canActivate: jest.fn(() => true),
+};
 
 import { product, product_variant } from '../generated/prisma/client';
 
@@ -59,7 +69,10 @@ describe('ProductsController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],
       providers: [{ provide: ProductsService, useValue: mockService }],
-    }).compile();
+    })
+      .overrideGuard(OptionalJwtAuthGuard)
+      .useValue(mockOptionalJwtAuthGuard)
+      .compile();
 
     controller = module.get<ProductsController>(ProductsController);
   });
@@ -147,9 +160,9 @@ describe('ProductsController', () => {
       };
       mockService.getOne.mockResolvedValue(expected);
 
-      const result = await controller.getOne(1);
+      const result = await controller.getOne(1, undefined);
 
-      expect(mockService.getOne).toHaveBeenCalledWith(1);
+      expect(mockService.getOne).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -163,9 +176,9 @@ describe('ProductsController', () => {
       };
       mockService.getManyVariants.mockResolvedValue(expected);
 
-      const result = await controller.getManyVariants(query);
+      const result = await controller.getManyVariants(query, undefined);
 
-      expect(mockService.getManyVariants).toHaveBeenCalledWith(query);
+      expect(mockService.getManyVariants).toHaveBeenCalledWith(query, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -179,9 +192,9 @@ describe('ProductsController', () => {
       };
       mockService.getOneVariant.mockResolvedValue(expected);
 
-      const result = await controller.getOneVariant(1);
+      const result = await controller.getOneVariant(1, undefined);
 
-      expect(mockService.getOneVariant).toHaveBeenCalledWith(1);
+      expect(mockService.getOneVariant).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -195,9 +208,9 @@ describe('ProductsController', () => {
       };
       mockService.getOneVariant.mockResolvedValue(expected);
 
-      const result = await controller.getVariants(1);
+      const result = await controller.getVariants(1, undefined);
 
-      expect(mockService.getOneVariant).toHaveBeenCalledWith(1);
+      expect(mockService.getOneVariant).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -210,9 +223,9 @@ describe('ProductsController', () => {
       };
       mockService.getSimilarVariants.mockResolvedValue(expected);
 
-      const result = await controller.getSimilarVariants(1, 5);
+      const result = await controller.getSimilarVariants(1, 5, undefined);
 
-      expect(mockService.getSimilarVariants).toHaveBeenCalledWith(1, 5);
+      expect(mockService.getSimilarVariants).toHaveBeenCalledWith(1, 5, undefined);
       expect(result).toEqual(expected);
     });
   });

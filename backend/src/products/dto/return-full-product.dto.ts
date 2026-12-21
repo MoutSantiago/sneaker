@@ -10,6 +10,8 @@ type Variant = product_variant & {
         url: string;
       }
     | undefined;
+  /** Indica si la variante está en el carrito propio del usuario autenticado */
+  inCart?: boolean;
 };
 
 /**
