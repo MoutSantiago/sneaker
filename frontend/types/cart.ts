@@ -9,6 +9,8 @@ export interface OrderSummaryItem {
   name: string;
   /** Importe de la fila en pesos, entero (89990 se muestra como $89.990). */
   price: number;
+  /** Unidades de este ítem en el carrito; si es mayor que 1 se muestra junto al nombre. */
+  quantity?: number;
 }
 
 /**

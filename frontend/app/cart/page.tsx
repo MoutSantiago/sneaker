@@ -200,6 +200,7 @@ export default function CartPage() {
       items.map((item) => ({
         id: item.id,
         name: products[item.product_id]?.model ?? fallbackLabel(item),
+        quantity: item.quantity,
         price: Math.round(item.quantity * Number(item.unit_price)),
       })),
     [items, products],
