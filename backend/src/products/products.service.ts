@@ -127,15 +127,18 @@ export class ProductsService {
   }
 
   /**
-   * Genera el filtro de búsqueda por texto sobre el modelo y la marca.
+   * Genera el filtro de búsqueda por texto sobre los productos.
    *
    * Separa el texto en palabras. Cada palabra debe aparecer en el modelo o en el
    * nombre de la marca (sin distinguir mayúsculas) y todas las palabras deben cumplirse.
+   * Con los campos del catálogo, cada palabra también puede aparecer en la descripción,
+   * en una categoría, en una etiqueta o en un uso.
    *
    * @param q - Texto de búsqueda ya validado y sin espacios en los extremos.
+   * @param includeCatalogFields - Si es true, amplía la búsqueda con los campos del catálogo.
    * @returns Filtro de Prisma para la tabla de productos.
    */
-  private buildSearchFilter(q: string): productWhereInput {
+  private buildSearchFilter(q: string, includeCatalogFields = false): productWhereInput {
     const terms = q.split(/\s+/).filter(Boolean);
 
     return {
@@ -143,6 +146,22 @@ export class ProductsService {
         OR: [
           { model: { contains: term, mode: 'insensitive' } },
           { brand: { name: { contains: term, mode: 'insensitive' } } },
+          ...(includeCatalogFields
+            ? ([
+                { description: { contains: term, mode: 'insensitive' } },
+                {
+                  has_category: {
+                    some: { category: { name: { contains: term, mode: 'insensitive' } } },
+                  },
+                },
+                { has_tag: { some: { tag: { name: { contains: term, mode: 'insensitive' } } } } },
+                {
+                  product_use: {
+                    some: { usage: { name: { contains: term, mode: 'insensitive' } } },
+                  },
+                },
+              ] satisfies productWhereInput[])
+            : []),
         ],
       })),
     };
@@ -213,7 +232,8 @@ export class ProductsService {
    * evalúan sobre la misma variante, y solo cuentan las variantes visibles
    * (priority > 0). Una lista vacía o ausente no filtra.
    *
-   * El texto de búsqueda (q) pide que cada palabra esté en el modelo o en la marca.
+   * El texto de búsqueda (q) pide que cada palabra esté en el modelo, la marca, la
+   * descripción, una categoría, una etiqueta o un uso.
    *
    * @param query Queries de filtrado del catálogo.
    * @returns Filtro de Prisma para la tabla de productos.
@@ -224,7 +244,7 @@ export class ProductsService {
     const hasColor = color !== undefined && color.length > 0;
 
     return {
-      ...(q ? this.buildSearchFilter(q) : {}),
+      ...(q ? this.buildSearchFilter(q, true) : {}),
 
       ...(brand?.length ? { brand: { name: { in: brand } } } : {}),
 

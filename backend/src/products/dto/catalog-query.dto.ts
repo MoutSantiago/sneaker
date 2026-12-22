@@ -48,7 +48,8 @@ function ListParam() {
  */
 export class CatalogQueryDto {
   /**
-   * Texto a buscar en el modelo o en la marca del producto.
+   * Texto a buscar en el modelo, la marca, la descripción, las categorías,
+   * las etiquetas y los usos del producto.
    * Se recortan los espacios de los extremos; si queda vacío no filtra.
    */
   @IsOptional()
