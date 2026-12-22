@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import CartItem from '@/components/cart/CartItem';
 import OrderSummary from '@/components/cart/OrderSummary';
 import { addToCart, deleteFromCart, getCart, getShipment, removeFromCart } from '@/lib/api/cart';
 import { getFullProduct } from '@/lib/api/products';
 import { formatPrice } from '@/lib/cart';
-import placeholder from '@/public/placeholder.webp';
 import type { CartItemResponse } from '@/types';
 import styles from './Cart.module.css';
 
@@ -266,78 +265,20 @@ export default function CartPage() {
             const name = info?.model ?? fallbackLabel(item);
             const busy = isMutating(item.id);
             return (
-              <article key={item.id} className={styles['item']} data-testid='cart-item'>
-                <Image
-                  className={styles['item__image']}
-                  src={item.image?.url ?? placeholder}
-                  alt={name}
-                  width={item.image?.width ?? 145}
-                  height={item.image?.height ?? 148}
-                ></Image>
-
-                <div className={styles['item__info']}>
-                  <h3 className={styles['item__name']} data-testid='cart-item-name'>
-                    {name}
-                  </h3>
-                  <div className={styles['item__details']}>
-                    {info?.detail && <p data-testid='cart-item-detail'>{info.detail}</p>}
-                    <p data-testid='cart-item-size'>Talle: {formatSize(item.size)}</p>
-                    <p data-testid='cart-item-color'>Color: {formatColor(item.color)}</p>
-                  </div>
-
-                  <div className={styles['item__bottom']}>
-                    <p className={styles['item__price']} data-testid='cart-item-price'>
-                      {formatPrice(Math.round(Number(item.unit_price)))}
-                    </p>
-                    <div className={styles['stepper']} data-testid='cart-stepper'>
-                      <button
-                        type='button'
-                        className={styles['step__btn']}
-                        data-testid='cart-decrease'
-                        disabled={busy}
-                        onClick={() => handleRemove(item.id)}
-                        aria-label='Disminuir cantidad'
-                      >
-                        −
-                      </button>
-                      <span className={styles['step__qty']} data-testid='cart-qty'>
-                        {item.quantity}
-                      </span>
-                      <button
-                        type='button'
-                        className={styles['step__btn']}
-                        data-testid='cart-increase'
-                        disabled={busy || item.quantity >= item.stock}
-                        onClick={() => handleAdd(item.id)}
-                        aria-label='Aumentar cantidad'
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles['item__actions']}>
-                  <button
-                    type='button'
-                    className={styles['delete__btn']}
-                    data-testid='cart-delete'
-                    disabled={busy}
-                    onClick={() => handleDelete(item.id)}
-                    aria-label='Eliminar producto'
-                  >
-                    ×
-                  </button>
-                  <button
-                    type='button'
-                    className={styles['favorite__btn']}
-                    data-testid='cart-favorite'
-                    aria-label='Agregar a favoritos'
-                  >
-                    <span className={styles['icon--favorite']}></span>
-                  </button>
-                </div>
-              </article>
+              <CartItem
+                key={item.id}
+                item={item}
+                name={name}
+                detail={info?.detail}
+                sizeLabel={formatSize(item.size)}
+                colorLabel={formatColor(item.color)}
+                price={formatPrice(Math.round(Number(item.unit_price)))}
+                busy={busy}
+                onAdd={() => handleAdd(item.id)}
+                onRemove={() => handleRemove(item.id)}
+                onDelete={() => handleDelete(item.id)}
+                onFavorite={() => {}}
+              />
             );
           })}
         </div>
