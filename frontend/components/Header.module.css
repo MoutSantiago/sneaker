@@ -30,7 +30,6 @@
 
 /* Categorías: pegadas al logo, a la izquierda */
 .list--filter {
-  flex-grow: 1;
   justify-content: flex-start;
   text-decoration: underline;
 }
@@ -41,7 +40,7 @@
 
 /* Íconos: a la derecha */
 .list--icons {
-  flex-grow: 0;
+  flex-grow: 1;
   justify-content: flex-end;
   align-items: center;
   gap: 16px;
