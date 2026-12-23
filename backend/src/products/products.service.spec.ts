@@ -106,6 +106,22 @@ describe('ProductsService', () => {
     module = moduleInstance;
     service = module.get<ProductsService>(ProductsService);
   });
+  /**
+   * Condición esperada para una palabra en el catálogo: debe estar en alguno de los seis campos.
+   *
+   * @param term - Palabra buscada.
+   * @returns Condición de Prisma esperada para esa palabra.
+   */
+  const catalogTermFilter = (term: string) => ({
+    OR: [
+      { model: { contains: term, mode: 'insensitive' } },
+      { brand: { name: { contains: term, mode: 'insensitive' } } },
+      { description: { contains: term, mode: 'insensitive' } },
+      { has_category: { some: { category: { name: { contains: term, mode: 'insensitive' } } } } },
+      { has_tag: { some: { tag: { name: { contains: term, mode: 'insensitive' } } } } },
+      { product_use: { some: { usage: { name: { contains: term, mode: 'insensitive' } } } } },
+    ],
+  });
 
   describe('getMany', () => {
     const defaultQuery: CatalogQueryDto = {};
@@ -174,18 +190,12 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where });
     });
 
-    it('should require every word of the search text in the model or the brand', async () => {
+    it('should require every word of the search text in any of the six fields', async () => {
       givenProducts();
 
       await service.getMany({ q: 'nike air' });
 
-      const term = (value: string) => ({
-        OR: [
-          { model: { contains: value, mode: 'insensitive' } },
-          { brand: { name: { contains: value, mode: 'insensitive' } } },
-        ],
-      });
-      const where = { AND: [term('nike'), term('air')] };
+      const where = { AND: [catalogTermFilter('nike'), catalogTermFilter('air')] };
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany(where));
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where });
     });
@@ -197,17 +207,32 @@ describe('ProductsService', () => {
 
       expect(mockPrisma.product.count).toHaveBeenCalledWith({
         where: {
-          AND: [
-            {
-              OR: [
-                { model: { contains: 'air', mode: 'insensitive' } },
-                { brand: { name: { contains: 'air', mode: 'insensitive' } } },
-              ],
-            },
-          ],
+          AND: [catalogTermFilter('air')],
           brand: { name: { in: ['Nike'] } },
         },
       });
+    });
+
+    it('should keep the category and usage filters when searching', async () => {
+      givenProducts();
+
+      await service.getMany({ q: 'running', category: ['Casual'], usage: ['skate'] });
+
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({
+        where: {
+          AND: [catalogTermFilter('running')],
+          product_use: { some: { usage: { name: { in: ['skate'] } } } },
+          has_category: { some: { category: { name: { in: ['Casual'] } } } },
+        },
+      });
+    });
+
+    it('should not filter when the search text is empty', async () => {
+      givenProducts();
+
+      await service.getMany({ q: '' });
+
+      expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: {} });
     });
 
     it('should filter by several product types', async () => {
@@ -752,16 +777,7 @@ describe('ProductsService', () => {
 
       await service.getFilters({ q: 'air' });
 
-      const search = {
-        AND: [
-          {
-            OR: [
-              { model: { contains: 'air', mode: 'insensitive' } },
-              { brand: { name: { contains: 'air', mode: 'insensitive' } } },
-            ],
-          },
-        ],
-      };
+      const search = { AND: [catalogTermFilter('air')] };
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: search });
     });
   });
