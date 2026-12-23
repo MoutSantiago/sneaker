@@ -311,10 +311,7 @@ export class ProductsService {
    * @param query Queries de filtrado del catálogo.
    * @returns Lista con los productos encontrados.
    */
-  async getMany(
-    query: CatalogQueryDto,
-    userId?: number,
-  ): Promise<ReturnProductsDto> {
+  async getMany(query: CatalogQueryDto, userId?: number): Promise<ReturnProductsDto> {
     const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
 
     const where = this.buildCatalogFilter(query);
@@ -337,9 +334,7 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
 
-    const catalogProducts = products.map((item) =>
-      this.toCatalogProduct(item, query.color),
-    );
+    const catalogProducts = products.map((item) => this.toCatalogProduct(item, query.color));
 
     // Marca cada producto con `inCart` usando el id de su variante representativa.
     const enriched = await this.markInCart(
@@ -719,7 +714,11 @@ export class ProductsService {
    * @throws NotFoundException si el producto fuente no se encuentra.
    * @returns Lista de variantes de productos similares ordenadas por relevancia.
    */
-  async getSimilarVariants(id: number, limit?: number, userId?: number): Promise<ReturnVariantsDto> {
+  async getSimilarVariants(
+    id: number,
+    limit?: number,
+    userId?: number,
+  ): Promise<ReturnVariantsDto> {
     // Traer el producto fuente con sus relaciones de similitud.
     const sourceProduct = await this.prisma.product.findUnique({
       where: { id },

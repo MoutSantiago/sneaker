@@ -116,9 +116,7 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
       await addToCart(selectedVariant.id);
       // Actualiza la variante local para que el botón cambie inmediatamente a "Ver en carrito".
       setVariantsWithCart((prev) =>
-        prev.map((v) =>
-          v.id === selectedVariant!.id ? { ...v, inCart: true } : v,
-        ),
+        prev.map((v) => (v.id === selectedVariant!.id ? { ...v, inCart: true } : v)),
       );
     } catch (err) {
       const e = err as { response?: { status?: number } };
