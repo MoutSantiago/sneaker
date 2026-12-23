@@ -40,12 +40,12 @@ const filters: CatalogFiltersResponse = {
 };
 
 /**
- * Renderiza el componente de servidor con los parámetros de URL indicados.
+ * Renderiza el componente con los parámetros de URL indicados.
  *
  * @param params - Parámetros de la URL.
  */
-async function renderContent(params: Record<string, string | string[] | undefined> = {}) {
-  render(await CatalogContent({ searchParams: Promise.resolve(params) }));
+function renderContent(params: Record<string, string | string[] | undefined> = {}) {
+  return render(<CatalogContent searchParams={params} />);
 }
 
 describe('CatalogContent', () => {
@@ -59,73 +59,82 @@ describe('CatalogContent', () => {
   });
 
   it('muestra la cantidad de resultados y una tarjeta por producto', async () => {
-    await renderContent();
+    renderContent();
 
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('2 resultados');
-    expect(screen.getAllByTestId('product-card')).toHaveLength(2);
+    const count = await screen.findByTestId('catalog-count');
+    expect(count).toHaveTextContent('2 resultados');
+    const cards = await screen.findAllByTestId('product-card');
+    expect(cards).toHaveLength(2);
   });
 
   it('usa el singular cuando hay un solo resultado', async () => {
     mockProducts.mockResolvedValue(makePage([1]));
 
-    await renderContent();
+    renderContent();
 
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('1 resultado');
-    expect(screen.getByTestId('catalog-count')).not.toHaveTextContent('1 resultados');
+    const count = await screen.findByTestId('catalog-count');
+    expect(count).toHaveTextContent('1 resultado');
+    expect(count).not.toHaveTextContent('1 resultados');
   });
 
   it('pide productos y filtros con la selección de la URL', async () => {
-    await renderContent({ type: 'SHOE', brand: 'Nike' });
+    renderContent({ type: 'SHOE', brand: 'Nike' });
 
+    await screen.findByTestId('catalog-count');
     const expected = expect.objectContaining({ type: ['SHOE'], brand: ['Nike'] });
     expect(mockProducts).toHaveBeenCalledWith(expected);
     expect(mockFilters).toHaveBeenCalledWith(expected);
   });
 
   it('ignora los parámetros inválidos de la URL', async () => {
-    await renderContent({ type: 'HACK', minPrice: 'abc' });
+    renderContent({ type: 'HACK', minPrice: 'abc' });
 
+    await screen.findByTestId('catalog-count');
     expect(mockProducts).toHaveBeenCalledWith(expect.objectContaining({ type: [] }));
   });
 
   it('muestra los chips con los contadores de la API', async () => {
-    await renderContent();
+    renderContent();
 
+    await screen.findByTestId('type-chip-shoes');
     expect(screen.getByTestId('type-chip-shoes')).toHaveTextContent('ZAPATILLAS [2]');
   });
 
   it('muestra el mensaje de sin resultados', async () => {
     mockProducts.mockResolvedValue(makePage([]));
 
-    await renderContent({ brand: 'Inexistente' });
+    renderContent({ brand: 'Inexistente' });
 
-    expect(screen.getByTestId('catalog-count')).toHaveTextContent('0 resultados');
-    expect(screen.getByTestId('product-grid-empty')).toBeInTheDocument();
+    const count = await screen.findByTestId('catalog-count');
+    expect(count).toHaveTextContent('0 resultados');
+    await screen.findByTestId('product-grid-empty');
   });
 
   it('muestra el panel de filtros con las opciones de la API', async () => {
-    await renderContent({ brand: 'Nike' });
+    renderContent({ brand: 'Nike' });
 
-    expect(screen.getByTestId('filters-panel')).toBeInTheDocument();
+    await screen.findByTestId('filters-panel');
     expect(screen.getByLabelText('Nike')).toBeChecked();
   });
 
   it('muestra el selector de orden con la opción de la URL', async () => {
-    await renderContent({ sortBy: 'price', order: 'desc' });
+    renderContent({ sortBy: 'price', order: 'desc' });
 
+    await screen.findByTestId('sort-select');
     expect(screen.getByTestId('sort-select')).toHaveValue('price-desc');
   });
 
   it('muestra el botón de filtros y el buscador con el texto de la URL', async () => {
-    await renderContent({ q: 'nike' });
+    renderContent({ q: 'nike' });
 
-    expect(screen.getByTestId('filters-toggle')).toBeInTheDocument();
+    await screen.findByTestId('filters-toggle');
     expect(screen.getByTestId('header-search-input')).toHaveValue('nike');
   });
 
   it('pide productos y filtros con el texto de búsqueda', async () => {
-    await renderContent({ q: 'nike' });
+    renderContent({ q: 'nike' });
 
+    await screen.findByTestId('catalog-count');
     const expected = expect.objectContaining({ q: 'nike' });
     expect(mockProducts).toHaveBeenCalledWith(expected);
     expect(mockFilters).toHaveBeenCalledWith(expected);

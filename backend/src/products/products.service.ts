@@ -76,6 +76,49 @@ export class ProductsService {
   }
 
   /**
+   * Marca cada variante con el campo `inCart` indicando si pertenece al carrito
+   * propio del usuario autenticado.
+   *
+   * - Si no hay `userId` (usuario no autenticado), todas las variantes reciben
+   *   `inCart: false`.
+   * - Si hay `userId`, consulta los ítems del carrito de ese usuario y marca
+   *   `inCart: true` solo en las variantes que estén presentes.
+   *
+   * @param variants - Variantes a enriquecer (deben tener `id`).
+   * @param userId - ID del usuario autenticado, o undefined si no hay sesión.
+   * @returns Variantes con el campo `inCart` agregado.
+   */
+  private async markInCart<T extends { id: number }>(
+    variants: T[],
+    userId?: number,
+  ): Promise<(T & { inCart: boolean })[]> {
+    if (!userId) {
+      return variants.map((variant) => ({ ...variant, inCart: false }));
+    }
+
+    const cart = await this.prisma.cart.findUnique({
+      where: { user_id: userId },
+      select: { id: true },
+    });
+
+    let cartVariantIds: number[] = [];
+    if (cart) {
+      const items = await this.prisma.cart_item.findMany({
+        where: { cart_id: cart.id },
+        select: { product_variant_id: true },
+      });
+      cartVariantIds = items.map((item) => item.product_variant_id);
+    }
+
+    const cartVariantIdSet = new Set(cartVariantIds);
+
+    return variants.map((variant) => ({
+      ...variant,
+      inCart: cartVariantIdSet.has(variant.id),
+    }));
+  }
+
+  /**
    * Genera los filtros de las variantes en base a las queries de filtrado.
    *
    * @param query Datos de filtrado.
@@ -182,7 +225,7 @@ export class ProductsService {
   private toCatalogProduct(
     { product_variant: variants, ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
-  ): CatalogProduct {
+  ): CatalogProduct & { variantId: number | undefined } {
     const colors = [...new Set(variants.map((variant) => variant.color))];
     const matching = variants.filter((variant) => selectedColors.includes(variant.color));
     const candidates = matching.length > 0 ? matching : variants;
@@ -191,6 +234,7 @@ export class ProductsService {
 
     return {
       ...rest,
+      variantId: shown?.id,
       colors,
       color: shown?.color,
       image: image
@@ -287,7 +331,7 @@ export class ProductsService {
    * @param query Queries de filtrado del catálogo.
    * @returns Lista con los productos encontrados.
    */
-  async getMany(query: CatalogQueryDto): Promise<ReturnProductsDto> {
+  async getMany(query: CatalogQueryDto, userId?: number): Promise<ReturnProductsDto> {
     const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
 
     const where = this.buildCatalogFilter(query);
@@ -310,8 +354,21 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
 
+    const catalogProducts = products.map((item) => this.toCatalogProduct(item, query.color));
+
+    // Marca cada producto con `inCart` usando el id de su variante representativa.
+    const enriched = await this.markInCart(
+      catalogProducts.map((p) => ({ id: p.variantId ?? p.id })),
+      userId,
+    );
+
+    const data = catalogProducts.map((p, i) => ({
+      ...p,
+      inCart: enriched[i].inCart,
+    }));
+
     return {
-      data: products.map((item) => this.toCatalogProduct(item, query.color)),
+      data,
       pagination: {
         total,
         page,
@@ -499,11 +556,12 @@ export class ProductsService {
    * de las variantes traídas (sin consulta extra).
    *
    * @param id Id del producto buscado.
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @throws NotFoundException si el producto no se encuentra en la base de datos.
    * @returns DTO con los datos completos del producto: id, modelo, descripción, precio,
    * tipo, material, marca, uso, variantes (con imagen), colores y talles.
    */
-  async getOne(id: number): Promise<ReturnFullPorductDto> {
+  async getOne(id: number, userId?: number): Promise<ReturnFullPorductDto> {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
@@ -525,19 +583,22 @@ export class ProductsService {
 
     const variantsWithStock = await this.enrichWithAvailableStock(product.product_variant);
 
-    const variants = variantsWithStock.map((variant) => {
-      const { image, ...rest } = variant;
-      return {
-        ...rest,
-        image: image
-          ? {
-              width: image.width,
-              height: image.height,
-              url: this.bucket.publicUrl(image.object_key),
-            }
-          : undefined,
-      };
-    });
+    const variants = await this.markInCart(
+      variantsWithStock.map((variant) => {
+        const { image, ...rest } = variant;
+        return {
+          ...rest,
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+        };
+      }),
+      userId,
+    );
 
     const colors = [...new Set(variants.map((variant) => variant.color))] as color_t[];
     const sizes = [...new Set(variants.map((variant) => Number(variant.size)))];
@@ -570,9 +631,10 @@ export class ProductsService {
    * y con la información de paginación.
    *
    * @param query Quieries de filtrado.
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @returns Lista con las variantes encontradas.
    */
-  async getManyVariants(query: ProductsQueryDto): Promise<ReturnVariantsDto> {
+  async getManyVariants(query: ProductsQueryDto, userId?: number): Promise<ReturnVariantsDto> {
     const { page = 1, limit = 10 } = query;
 
     const where: product_variantWhereInput = {
@@ -630,17 +692,20 @@ export class ProductsService {
 
     const start = (page - 1) * limit;
 
-    const data = selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
-      ...rest,
-      image: image
-        ? {
-            width: image.width,
-            height: image.height,
-            url: this.bucket.publicUrl(image.object_key),
-          }
-        : undefined,
-      colors: colorsByProduct.get(rest.product_id) ?? [],
-    }));
+    const data = await this.markInCart(
+      selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
+        ...rest,
+        image: image
+          ? {
+              width: image.width,
+              height: image.height,
+              url: this.bucket.publicUrl(image.object_key),
+            }
+          : undefined,
+        colors: colorsByProduct.get(rest.product_id) ?? [],
+      })),
+      userId,
+    );
 
     return {
       data,
@@ -665,10 +730,15 @@ export class ProductsService {
    *
    * @param id Id del producto fuente.
    * @param limit Cantidad máxima de variantes a retornar (default 10).
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @throws NotFoundException si el producto fuente no se encuentra.
    * @returns Lista de variantes de productos similares ordenadas por relevancia.
    */
-  async getSimilarVariants(id: number, limit?: number): Promise<ReturnVariantsDto> {
+  async getSimilarVariants(
+    id: number,
+    limit?: number,
+    userId?: number,
+  ): Promise<ReturnVariantsDto> {
     // Traer el producto fuente con sus relaciones de similitud.
     const sourceProduct = await this.prisma.product.findUnique({
       where: { id },
@@ -820,17 +890,20 @@ export class ProductsService {
     const limitVal = limit ?? 10;
     const start = (page - 1) * limitVal;
 
-    const data = selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => ({
-      ...rest,
-      image: image
-        ? {
-            width: image.width,
-            height: image.height,
-            url: this.bucket.publicUrl(image.object_key),
-          }
-        : undefined,
-      colors: colorsByProduct.get(rest.product_id) ?? [],
-    }));
+    const data = await this.markInCart(
+      selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => ({
+        ...rest,
+        image: image
+          ? {
+              width: image.width,
+              height: image.height,
+              url: this.bucket.publicUrl(image.object_key),
+            }
+          : undefined,
+        colors: colorsByProduct.get(rest.product_id) ?? [],
+      })),
+      userId,
+    );
 
     return {
       data,
@@ -850,10 +923,11 @@ export class ProductsService {
    * Utiliza el id como unico parametro del where para filtrado.
    *
    * @param id Id de la variante buscada.
+   * @param userId - ID del usuario autenticado, para marcar la variante en su carrito.
    * @throws NotFoundException Cuando no se encuentra la variante buscada.
    * @returns Variante buscada.
    */
-  async getOneVariant(id: number): Promise<ReturnVariantsDto> {
+  async getOneVariant(id: number, userId?: number): Promise<ReturnVariantsDto> {
     const variant = await this.prisma.product_variant.findUnique({
       where: { id },
       include: {
@@ -878,8 +952,8 @@ export class ProductsService {
 
     const { image, ...rest } = variantWithStock;
 
-    return {
-      data: [
+    const [data] = await this.markInCart(
+      [
         {
           ...rest,
           image: image
@@ -891,6 +965,11 @@ export class ProductsService {
             : undefined,
         },
       ],
+      userId,
+    );
+
+    return {
+      data: [data],
       colors,
       pagination: {
         total: 1,

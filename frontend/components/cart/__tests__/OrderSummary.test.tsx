@@ -124,4 +124,43 @@ describe('OrderSummary', () => {
       'button',
     );
   });
+
+  it('muestra la cantidad junto al nombre cuando hay más de una unidad', () => {
+    renderSummary({
+      items: [{ id: 1, name: 'Nike Air Max Impact 4', price: 269970, quantity: 3 }],
+    });
+
+    const row = getRow('Nike Air Max Impact 4');
+
+    expect(within(row).getByText('(3)')).toBeInTheDocument();
+    expect(within(row).getByText('$269.970')).toBeInTheDocument();
+  });
+
+  it('no muestra la cantidad cuando hay una sola unidad', () => {
+    renderSummary({
+      items: [{ id: 1, name: 'Nike Air Max Impact 4', price: 89990, quantity: 1 }],
+    });
+
+    expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument();
+  });
+
+  it('no muestra la cantidad cuando el ítem no la informa', () => {
+    renderSummary();
+
+    expect(screen.queryByText(/\(\d+\)/)).not.toBeInTheDocument();
+  });
+
+  it('suma el importe de cada fila sin volver a multiplicar por la cantidad', () => {
+    renderSummary({
+      items: [
+        { id: 1, name: 'Nike Air Max Impact 4', price: 179980, quantity: 2 },
+        { id: 2, name: 'Adidas Runfalcon 3.0', price: 74990, quantity: 1 },
+      ],
+      shipping: 5000,
+      discount: 0,
+    });
+
+    expect(within(getRow('Subtotal')).getByText('$254.970')).toBeInTheDocument();
+    expect(within(getRow('Total')).getByText('$259.970')).toBeInTheDocument();
+  });
 });

@@ -7,7 +7,9 @@ export interface JwtPayload {
   exp: number;
 }
 
-/** Devuelve el payload que JwtAuthGuard dejó en req.user */
+/** Devuelve el payload que JwtAuthGuard (o OptionalJwtAuthGuard) dejó en req.user.
+ * Puede ser undefined cuando el endpoint es público y no viene token válido. */
 export const CurrentUser = createParamDecorator(
-  (_: unknown, ctx: ExecutionContext): JwtPayload => ctx.switchToHttp().getRequest().user,
+  (_: unknown, ctx: ExecutionContext): JwtPayload | undefined =>
+    ctx.switchToHttp().getRequest().user,
 );

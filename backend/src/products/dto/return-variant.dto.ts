@@ -12,6 +12,8 @@ export type ProductVariant = product_variant & {
       }
     | undefined;
   colors?: string[];
+  /** Indica si la variante está en el carrito propio del usuario autenticado */
+  inCart?: boolean;
 };
 
 /**

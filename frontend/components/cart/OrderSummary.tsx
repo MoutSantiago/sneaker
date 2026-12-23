@@ -33,6 +33,8 @@ interface SummaryRowProps {
   label: string;
   /** Importe ya formateado para mostrar. */
   amount: string;
+  /** Unidades del ítem; si es mayor que 1 se muestra junto al nombre, por ejemplo "×3". */
+  quantity?: number;
   /** Si es true, la fila usa el tamaño y el color de la fila del total. */
   isTotal?: boolean;
 }
@@ -44,12 +46,21 @@ interface SummaryRowProps {
  * @param props.label - Nombre de la fila.
  * @param props.amount - Importe ya formateado.
  * @param props.isTotal - Indica si es la fila del total.
+ * @param props.quantity - Unidades del ítem (opcional).
  * @returns Un par nombre/importe de la lista de descripción.
  */
-function SummaryRow({ label, amount, isTotal = false }: SummaryRowProps) {
+function SummaryRow({ label, amount, quantity, isTotal = false }: SummaryRowProps) {
   return (
     <div className={`${styles['summary__row']} ${isTotal ? styles['summary__row--total'] : ''}`}>
-      <dt className={styles['summary__label']}>{label}</dt>
+      <dt className={styles['summary__label']}>
+        {label}
+        {quantity !== undefined && quantity > 1 && (
+          <>
+            {' '}
+            <span className={styles['summary__quantity']}>({quantity})</span>
+          </>
+        )}
+      </dt>
       <dd className={styles['summary__amount']}>{amount}</dd>
     </div>
   );
@@ -83,7 +94,12 @@ export default function OrderSummary({ items, shipping, discount }: OrderSummary
         <div className={styles['summary__rows']}>
           <dl className={styles['summary__list']}>
             {items.map((item) => (
-              <SummaryRow key={item.id} label={item.name} amount={formatPrice(item.price)} />
+              <SummaryRow
+                key={item.id}
+                label={item.name}
+                quantity={item.quantity}
+                amount={formatPrice(item.price)}
+              />
             ))}
           </dl>
           <dl className={styles['summary__list']}>

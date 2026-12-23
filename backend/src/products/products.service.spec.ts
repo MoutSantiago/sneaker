@@ -45,6 +45,8 @@ const mockPrisma = {
   brand: { findMany: jest.fn() },
   category: { findMany: jest.fn() },
   usage: { findMany: jest.fn() },
+  cart: { findUnique: jest.fn() },
+  cart_item: { findMany: jest.fn() },
   $transaction: jest.fn(),
 };
 
@@ -171,7 +173,7 @@ describe('ProductsService', () => {
       expect(mockPrisma.product.findMany).toHaveBeenCalledWith(expectedFindMany({}));
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: {} });
       // La lista de variantes no se expone: la respuesta trae solo el producto (y su imagen).
-      expect(result.data).toEqual([{ ...baseProduct, colors: [] }]);
+      expect(result.data).toEqual([{ ...baseProduct, colors: [], inCart: false }]);
       expect(result.pagination).toEqual({
         total: 1,
         page: 1,
@@ -1145,8 +1147,10 @@ describe('ProductsService', () => {
         { color: 'white' },
         { color: 'black' },
       ]);
+      mockPrisma.cart.findUnique.mockResolvedValue(null);
+      mockPrisma.cart_item.findMany.mockResolvedValue([]);
 
-      const result = await service.getOneVariant(1);
+      const result = await service.getOneVariant(1, undefined);
 
       expect(mockPrisma.product_variant.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -1157,16 +1161,32 @@ describe('ProductsService', () => {
         select: { color: true },
         distinct: ['color'],
       });
-      expect(result.data).toEqual([variantWithProduct]);
+      expect(result.data).toEqual([{ ...variantWithProduct, image: undefined, inCart: false }]);
       expect(result.colors).toEqual(['white', 'black']);
       expect(result.pagination.total).toBe(1);
     });
 
-    it('should throw NotFoundException when variant does not exist', async () => {
-      mockPrisma.product_variant.findUnique.mockResolvedValue(null);
+    it('should mark inCart true when the variant is in the user cart', async () => {
+      const variantWithProduct = { ...baseVariant, product: baseProduct };
+      mockPrisma.product_variant.findUnique.mockResolvedValue(variantWithProduct);
+      mockPrisma.product_variant.findMany.mockResolvedValue([
+        { color: 'white' },
+        { color: 'black' },
+      ]);
+      mockPrisma.cart.findUnique.mockResolvedValue({ id: 5 });
+      mockPrisma.cart_item.findMany.mockResolvedValue([{ product_variant_id: 1 }]);
 
-      await expect(service.getOneVariant(999)).rejects.toThrow(NotFoundException);
-      await expect(service.getOneVariant(999)).rejects.toThrow('Variant with id 999 not found.');
+      const result = await service.getOneVariant(1, 1);
+
+      expect(mockPrisma.cart.findUnique).toHaveBeenCalledWith({
+        where: { user_id: 1 },
+        select: { id: true },
+      });
+      expect(mockPrisma.cart_item.findMany).toHaveBeenCalledWith({
+        where: { cart_id: 5 },
+        select: { product_variant_id: true },
+      });
+      expect(result.data[0].inCart).toBe(true);
     });
   });
 

@@ -169,6 +169,32 @@
   mask: url('../../../public/shopping-cart.svg') no-repeat center / contain;
 }
 
+.button--in-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 64px;
+  font-size: 1rem;
+  font-weight: normal;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+
+.button--in-cart:hover {
+  opacity: 0.9;
+}
+
+.button--in-cart .icon--cart {
+  background-color: #ffffff;
+}
+
 .icon--favorite {
   background-color: var(--primary);
   -webkit-mask: url('../../../public/heart.svg') no-repeat center / contain;

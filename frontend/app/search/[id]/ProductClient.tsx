@@ -1,11 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import colorStyles from '@/components/products/Colors.module.css';
 import placeholder from '@/public/placeholder.webp';
-import { Product } from '@/types';
+import { Product, ProductVariant } from '@/types';
+import { addToCart } from '@/lib/api/cart';
+import { getFullProductWithCart } from '@/lib/api/products';
 
 /**
  * Propiedades del componente ProductClient.
@@ -70,9 +74,63 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
   const [selectedColor, setSelectedColor] = useState<string | undefined>(initialSelection.color);
   const [selectedSize, setSelectedSize] = useState<number | undefined>(initialSelection.size);
 
-  const selectedVariant = variants.find(
+  const router = useRouter();
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Obtiene las variantes con el campo inCart desde el cliente (puede leer el token de auth).
+  const [variantsWithCart, setVariantsWithCart] = useState<
+    (ProductVariant & { inCart?: boolean })[]
+  >([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getFullProductWithCart(product.id).then((data) => {
+      if (!cancelled && data?.variants) {
+        setVariantsWithCart(data.variants);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [product.id]);
+
+  /**
+   * Devuelve las variantes enriquecidas con inCart si se pudo obtener, o las variantes
+   * originales del servidor si no.
+   */
+  const effectiveVariants = useMemo(
+    () => (variantsWithCart.length > 0 ? variantsWithCart : variants),
+    [variantsWithCart, variants],
+  );
+
+  const selectedVariant = effectiveVariants.find(
     (v) => v.color === selectedColor && Number(v.size) === selectedSize,
   );
+
+  const handleAddToCart = useCallback(async () => {
+    if (!selectedVariant) return;
+    setAdding(true);
+    setError(null);
+    try {
+      await addToCart(selectedVariant.id);
+      // Actualiza la variante local para que el botón cambie inmediatamente a "Ver en carrito".
+      setVariantsWithCart((prev) =>
+        prev.map((v) => (v.id === selectedVariant!.id ? { ...v, inCart: true } : v)),
+      );
+    } catch (err) {
+      const e = err as { response?: { status?: number } };
+      if (e?.response?.status === 409) {
+        setError('No hay stock disponible para este producto.');
+      } else if (e?.response?.status === 401) {
+        router.push('/login');
+      } else {
+        setError('No se pudo agregar el producto al carrito.');
+      }
+    } finally {
+      setAdding(false);
+    }
+  }, [selectedVariant, router]);
 
   /**
    * Selecciona un color.
@@ -220,15 +278,38 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
         </section>
 
         <section className={styles['buttons']}>
-          <button>
-            <span className={`icon ${styles['icon--cart']}`}></span>
-            Agregar al carrito
-          </button>
+          {selectedVariant?.inCart ? (
+            <Link
+              href='/cart'
+              className={styles['button--in-cart']}
+              data-testid='product-add-to-cart'
+              aria-label='Ver en carrito'
+            >
+              <span className={`icon ${styles['icon--cart']}`}></span>
+              Ver en carrito
+            </Link>
+          ) : (
+            <button
+              type='button'
+              onClick={handleAddToCart}
+              disabled={adding || !selectedVariant}
+              data-testid='product-add-to-cart'
+            >
+              <span className={`icon ${styles['icon--cart']}`}></span>
+              {adding ? 'Agregando…' : 'Agregar al carrito'}
+            </button>
+          )}
           <button>
             <span className={`icon ${styles['icon--favorite']}`}></span>
             Agregar a favoritos
           </button>
         </section>
+
+        {error && (
+          <p className={styles['feedback--error']} role='alert' data-testid='product-add-error'>
+            {error}
+          </p>
+        )}
       </div>
     </section>
   );

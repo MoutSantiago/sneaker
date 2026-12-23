@@ -43,6 +43,10 @@ export type CatalogProduct = product & {
   color?: string;
   /** Colores de las variantes visibles, sin repetir y por prioridad. */
   colors?: string[];
+  /** ID de la variante representativa a agregar al carrito. */
+  variantId?: number;
+  /** Indica si la variante ya está en el carrito del usuario autenticado. */
+  inCart?: boolean;
 };
 
 /**
