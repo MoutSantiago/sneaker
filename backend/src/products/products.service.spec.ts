@@ -45,6 +45,7 @@ const mockPrisma = {
   brand: { findMany: jest.fn() },
   category: { findMany: jest.fn() },
   usage: { findMany: jest.fn() },
+  sale: { findFirst: jest.fn(), findMany: jest.fn() },
   cart: { findUnique: jest.fn() },
   cart_item: { findMany: jest.fn() },
   $transaction: jest.fn(),
@@ -95,6 +96,7 @@ describe('ProductsService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map());
+    mockPrisma.sale.findMany.mockResolvedValue([]);
 
     const moduleInstance: TestingModule = await Test.createTestingModule({
       providers: [
@@ -133,6 +135,10 @@ describe('ProductsService', () => {
 
     // Include que getMany debe enviarle a Prisma para obtener las imágenes.
     const expectedInclude = {
+      brand: true,
+      has_category: { include: { category: true } },
+      has_tag: { include: { tag: true } },
+      product_use: { include: { usage: true } },
       product_variant: {
         where: { priority: { gt: 0 } },
         orderBy: { priority: 'desc' },
@@ -534,6 +540,52 @@ describe('ProductsService', () => {
 
       expect(result.data[0].color).toBeUndefined();
       expect(result.data[0].colors).toEqual([]);
+    });
+
+    it('should add sale_price and sale_percentage when there is an active promotion', async () => {
+      mockStorage.publicUrl.mockImplementation((key: string) => `https://cdn.test/${key}`);
+      const productWithPromo = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [
+          {
+            id: 1,
+            color: 'white',
+            priority: 3,
+            image: { object_key: 'a.webp', width: 100, height: 100 },
+          },
+        ],
+      };
+      mockPrisma.$transaction.mockResolvedValue([[productWithPromo], 1]);
+      mockPrisma.sale.findMany.mockResolvedValueOnce([{ discount_percentage: 20 }]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].sale_price).toBe(96);
+      expect(result.data[0].sale_percentage).toBe(20);
+    });
+
+    it('should not add sale fields when there is no active promotion', async () => {
+      const productWithoutPromo = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [{ id: 1, color: 'white', priority: 3, image: null }],
+      };
+      mockPrisma.$transaction.mockResolvedValue([[productWithoutPromo], 1]);
+      mockPrisma.sale.findMany.mockResolvedValueOnce([]);
+
+      const result = await service.getMany({});
+
+      expect(result.data[0].sale_price).toBeUndefined();
+      expect(result.data[0].sale_percentage).toBeUndefined();
     });
   });
 
@@ -962,6 +1014,67 @@ describe('ProductsService', () => {
 
       expect(result.variants[0].stock).toBe(3);
     });
+
+    it('should add sale_price and sale_percentage at product level when there is an active promotion', async () => {
+      const productWithRelations = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [{ ...baseVariant, image: null }],
+      };
+      mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
+      mockPrisma.sale.findMany.mockResolvedValue([{ discount_percentage: 20 }]);
+
+      const result = await service.getOne(1);
+
+      expect(result.sale_price).toBe(96);
+      expect(result.sale_percentage).toBe(20);
+    });
+
+    it('should not add sale fields when there is no active promotion', async () => {
+      const productWithRelations = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [{ ...baseVariant, image: null }],
+      };
+      mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
+      mockPrisma.sale.findMany.mockResolvedValue([]);
+
+      const result = await service.getOne(1);
+
+      expect(result.sale_price).toBeUndefined();
+      expect(result.sale_percentage).toBeUndefined();
+    });
+
+    it('should apply the promotion with the highest discount when multiple are active', async () => {
+      const productWithRelations = {
+        ...baseProduct,
+        brand: { id: 1, name: 'Nike' },
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+        product_variant: [{ ...baseVariant, image: null }],
+      };
+      mockPrisma.product.findUnique.mockResolvedValue(productWithRelations);
+      mockPrisma.sale.findMany.mockResolvedValue([
+        { discount_percentage: 10 },
+        { discount_percentage: 30 },
+        { discount_percentage: 20 },
+      ]);
+
+      const result = await service.getOne(1);
+
+      expect(result.sale_price).toBe(84);
+      expect(result.sale_percentage).toBe(30);
+    });
   });
 
   describe('getManyVariants', () => {
@@ -980,7 +1093,16 @@ describe('ProductsService', () => {
           product: {},
           priority: { gt: 0 },
         },
-        include: { product: true, image: true },
+        include: {
+          product: {
+            include: {
+              has_category: { include: { category: true } },
+              has_tag: { include: { tag: true } },
+              product_use: { include: { usage: true } },
+            },
+          },
+          image: true,
+        },
       });
       expect(result.data).toHaveLength(2);
     });
@@ -1000,7 +1122,16 @@ describe('ProductsService', () => {
           color: { equals: 'white' },
           priority: { gt: 0 },
         },
-        include: { product: true, image: true },
+        include: {
+          product: {
+            include: {
+              has_category: { include: { category: true } },
+              has_tag: { include: { tag: true } },
+              product_use: { include: { usage: true } },
+            },
+          },
+          image: true,
+        },
       });
     });
 
@@ -1017,7 +1148,16 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true, image: true },
+        include: {
+          product: {
+            include: {
+              has_category: { include: { category: true } },
+              has_tag: { include: { tag: true } },
+              product_use: { include: { usage: true } },
+            },
+          },
+          image: true,
+        },
       });
     });
 
@@ -1040,7 +1180,16 @@ describe('ProductsService', () => {
           },
           priority: { gt: 0 },
         },
-        include: { product: true, image: true },
+        include: {
+          product: {
+            include: {
+              has_category: { include: { category: true } },
+              has_tag: { include: { tag: true } },
+              product_use: { include: { usage: true } },
+            },
+          },
+          image: true,
+        },
       });
     });
 
@@ -1137,6 +1286,50 @@ describe('ProductsService', () => {
 
       expect(result.data[0].stock).toBe(4);
     });
+
+    it('should add sale_price and sale_percentage when there is an active promotion', async () => {
+      const variant = {
+        ...baseVariant,
+        id: 1,
+        product_id: 1,
+        product: {
+          ...baseProduct,
+          brand_id: 1,
+          has_category: [],
+          has_tag: [],
+          product_use: [],
+        },
+      };
+      mockPrisma.product_variant.findMany.mockResolvedValue([variant]);
+      mockPrisma.sale.findMany.mockResolvedValue([{ discount_percentage: 30 }]);
+
+      const result = await service.getManyVariants({});
+
+      expect(result.data[0].sale_price).toBe(84);
+      expect(result.data[0].sale_percentage).toBe(30);
+    });
+
+    it('should not add sale fields when there is no active promotion', async () => {
+      const variant = {
+        ...baseVariant,
+        id: 1,
+        product_id: 1,
+        product: {
+          ...baseProduct,
+          brand_id: 1,
+          has_category: [],
+          has_tag: [],
+          product_use: [],
+        },
+      };
+      mockPrisma.product_variant.findMany.mockResolvedValue([variant]);
+      mockPrisma.sale.findMany.mockResolvedValue([]);
+
+      const result = await service.getManyVariants({});
+
+      expect(result.data[0].sale_price).toBeUndefined();
+      expect(result.data[0].sale_percentage).toBeUndefined();
+    });
   });
 
   describe('getOneVariant', () => {
@@ -1154,7 +1347,16 @@ describe('ProductsService', () => {
 
       expect(mockPrisma.product_variant.findUnique).toHaveBeenCalledWith({
         where: { id: 1 },
-        include: { product: true, image: true },
+        include: {
+          product: {
+            include: {
+              has_category: { include: { category: true } },
+              has_tag: { include: { tag: true } },
+              product_use: { include: { usage: true } },
+            },
+          },
+          image: true,
+        },
       });
       expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
         where: { product_id: 1 },
@@ -1187,6 +1389,29 @@ describe('ProductsService', () => {
         select: { product_variant_id: true },
       });
       expect(result.data[0].inCart).toBe(true);
+    });
+
+    it('should add sale_price and sale_percentage when there is an active promotion', async () => {
+      const variantWithProduct = {
+        ...baseVariant,
+        product: {
+          ...baseProduct,
+          brand_id: 1,
+          has_category: [],
+          has_tag: [],
+          product_use: [],
+        },
+      };
+      mockPrisma.product_variant.findUnique.mockResolvedValue(variantWithProduct);
+      mockPrisma.product_variant.findMany.mockResolvedValue([{ color: 'white' }]);
+      mockPrisma.cart.findUnique.mockResolvedValue(null);
+      mockPrisma.cart_item.findMany.mockResolvedValue([]);
+      mockPrisma.sale.findMany.mockResolvedValue([{ discount_percentage: 25 }]);
+
+      const result = await service.getOneVariant(1, undefined);
+
+      expect(result.data[0].sale_price).toBe(90);
+      expect(result.data[0].sale_percentage).toBe(25);
     });
   });
 

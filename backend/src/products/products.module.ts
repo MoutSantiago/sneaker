@@ -9,5 +9,6 @@ import { StockAvailabilityModule } from '../common/stock-availability.module';
   imports: [AuthModule, StorageModule, StockAvailabilityModule],
   providers: [ProductsService],
   controllers: [ProductsController],
+  exports: [ProductsService],
 })
 export class ProductsModule {}
