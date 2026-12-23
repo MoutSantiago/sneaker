@@ -35,7 +35,7 @@ export default function CartItem({
 }: CartItemProps) {
   return (
     <article className={styles.item} data-testid='cart-item'>
-      <Link href={`/search/${item.product_id}`} className={styles.item__imageLink}>
+      <Link href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`} className={styles.item__imageLink}>
         <Image
           className={styles.item__image}
           src={item.image?.url ?? placeholder}
@@ -47,7 +47,7 @@ export default function CartItem({
       </Link>
 
       <div className={styles.item__info}>
-        <Link href={`/search/${item.product_id}`} className={styles.item__nameLink}>
+        <Link href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`} className={styles.item__nameLink}>
           <h3 className={styles.item__name} data-testid='cart-item-name'>
             {name}
           </h3>
