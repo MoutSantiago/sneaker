@@ -282,50 +282,52 @@ function Header(
           ></Image>
         </Link>
 
-        <ul
-          className={`${styles['header__list']} ${styles['list--filter']}`}
-          data-testid='header-categories'
-        >
-          <li>
-            <button
-              type='button'
-              className={styles['header--link-button']}
-              onClick={() => handleFilterButtonClick('categorias')}
-              aria-haspopup='true'
-              aria-expanded={isCategoriasOpen}
-              aria-controls='filter-panel'
-              data-testid='header-categories-button'
-            >
-              Categorias
-            </button>
-          </li>
-          <li>
-            <button
-              type='button'
-              className={styles['header--link-button']}
-              onClick={() => handleFilterButtonClick('marcas')}
-              aria-haspopup='true'
-              aria-expanded={isMarcasOpen}
-              aria-controls='filter-panel'
-              data-testid='header-marcas-button'
-            >
-              Marcas
-            </button>
-          </li>
-          <li>
-            <button
-              type='button'
-              className={styles['header--link-button']}
-              onClick={() => handleFilterButtonClick('variantes')}
-              aria-haspopup='true'
-              aria-expanded={isVariantesOpen}
-              aria-controls='filter-panel'
-              data-testid='header-variantes-button'
-            >
-              Variantes
-            </button>
-          </li>
-        </ul>
+        {!hasCatalogSearch && (
+          <ul
+            className={`${styles['header__list']} ${styles['list--filter']}`}
+            data-testid='header-categories'
+          >
+            <li>
+              <button
+                type='button'
+                className={styles['header--link-button']}
+                onClick={() => handleFilterButtonClick('categorias')}
+                aria-haspopup='true'
+                aria-expanded={isCategoriasOpen}
+                aria-controls='filter-panel'
+                data-testid='header-categories-button'
+              >
+                Categorias
+              </button>
+            </li>
+            <li>
+              <button
+                type='button'
+                className={styles['header--link-button']}
+                onClick={() => handleFilterButtonClick('marcas')}
+                aria-haspopup='true'
+                aria-expanded={isMarcasOpen}
+                aria-controls='filter-panel'
+                data-testid='header-marcas-button'
+              >
+                Marcas
+              </button>
+            </li>
+            <li>
+              <button
+                type='button'
+                className={styles['header--link-button']}
+                onClick={() => handleFilterButtonClick('variantes')}
+                aria-haspopup='true'
+                aria-expanded={isVariantesOpen}
+                aria-controls='filter-panel'
+                data-testid='header-variantes-button'
+              >
+                Variantes
+              </button>
+            </li>
+          </ul>
+        )}
 
         <ul
           className={`${styles['header__list']} ${styles['list--icons']}`}
@@ -478,7 +480,6 @@ function Header(
         )}
       </header>
 
-      {/* Sin fondo oscuro (Background: false): solo captura el click afuera */}
       {isFilterOpen && (
         <div
           className={styles['filter--backdrop']}
