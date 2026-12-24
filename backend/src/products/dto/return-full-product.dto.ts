@@ -1,6 +1,14 @@
 import { product_variant } from '../../generated/prisma/client';
 import { color_t, product_type } from '../../generated/prisma/enums';
-import { IsArray, IsInt, IsNotEmpty, IsNumber, IsPositive, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 
 type Variant = product_variant & {
   image?:
@@ -67,4 +75,14 @@ export class ReturnFullPorductDto {
 
   @IsArray()
   categories: string[];
+
+  /** Precio con descuento aplicado si hay una promoción vigente */
+  @IsNumber()
+  @IsOptional()
+  sale_price?: number;
+
+  /** Porcentaje de descuento de la promoción vigente */
+  @IsNumber()
+  @IsOptional()
+  sale_percentage?: number;
 }

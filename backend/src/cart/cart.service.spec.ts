@@ -4,6 +4,7 @@ import { CartService } from './cart.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
+import { ProductsService } from '../products/products.service';
 
 /**
  * Mock de PrismaService con solo los métodos que usa CartService.
@@ -40,6 +41,10 @@ const mockStockAvailabilityService = {
   getAvailableStocks: jest.fn(),
 };
 
+const mockProductsService = {
+  getPromotionForProduct: jest.fn().mockResolvedValue(undefined),
+};
+
 const mockPrismaService = {
   $transaction: jest.fn(async (callback: any) => callback(mockTx)),
   ...mockTx,
@@ -67,6 +72,13 @@ describe('CartService', () => {
     product_id: 1,
     priority: 1,
     image_id: 1,
+    product: {
+      id: 1,
+      brand_id: 1,
+      has_category: [],
+      has_tag: [],
+      product_use: [],
+    },
     image: {
       id: 1,
       object_key: 'products/a.webp',
@@ -129,6 +141,7 @@ describe('CartService', () => {
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: StockAvailabilityService, useValue: mockStockAvailabilityService },
+        { provide: ProductsService, useValue: mockProductsService },
       ],
     }).compile();
 
@@ -323,7 +336,16 @@ describe('CartService', () => {
           cart_item: {
             include: {
               product_variant: {
-                include: { image: true },
+                include: {
+                  image: true,
+                  product: {
+                    include: {
+                      has_category: { include: { category: true } },
+                      has_tag: { include: { tag: true } },
+                      product_use: { include: { usage: true } },
+                    },
+                  },
+                },
               },
             },
           },
@@ -402,6 +424,30 @@ describe('CartService', () => {
 
       expect(result.items).toEqual([]);
       expect(result.total_price).toBe(0);
+    });
+
+    it('should add sale_price and sale_percentage to cart items when there is an active promotion', async () => {
+      mockProductsService.getPromotionForProduct.mockResolvedValueOnce({
+        sale_price: 80,
+        sale_percentage: 20,
+      });
+
+      const result = await service.getCart(userId);
+
+      expect(result.items[0].sale_price).toBe(80);
+      expect(result.items[0].sale_percentage).toBe(20);
+      expect(mockProductsService.getPromotionForProduct).toHaveBeenCalledWith(
+        cartWithItem.cart_item[0].product_variant.product,
+      );
+    });
+
+    it('should not add sale fields to cart items when there is no active promotion', async () => {
+      mockProductsService.getPromotionForProduct.mockResolvedValueOnce(undefined);
+
+      const result = await service.getCart(userId);
+
+      expect(result.items[0].sale_price).toBeUndefined();
+      expect(result.items[0].sale_percentage).toBeUndefined();
     });
   });
 

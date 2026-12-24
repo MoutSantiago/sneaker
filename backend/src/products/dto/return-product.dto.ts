@@ -47,6 +47,10 @@ export type CatalogProduct = product & {
   variantId?: number;
   /** Indica si la variante ya está en el carrito del usuario autenticado. */
   inCart?: boolean;
+  /** Precio con descuento aplicado si hay una promoción vigente */
+  sale_price?: number;
+  /** Porcentaje de descuento de la promoción vigente */
+  sale_percentage?: number;
 };
 
 /**

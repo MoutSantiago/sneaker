@@ -42,9 +42,10 @@ model product_variant {
 }
 
 model brand {
-  id      Int       @id @default(autoincrement())
-  name    String    @unique @db.VarChar(50)
-  product product[]
+  id        Int         @id @default(autoincrement())
+  name      String      @unique @db.VarChar(50)
+  product   product[]
+  sale_rule sale_rule[]
 }
 
 model category {
@@ -52,6 +53,7 @@ model category {
   name         String         @db.VarChar(50)
   description  String?
   has_category has_category[]
+  sale_rule    sale_rule[]
 }
 
 model has_category {
@@ -82,9 +84,10 @@ model product_use {
 }
 
 model tag {
-  id      Int       @id @default(autoincrement())
-  name    String    @db.VarChar(50)
-  has_tag has_tag[]
+  id        Int         @id @default(autoincrement())
+  name      String      @db.VarChar(50)
+  has_tag   has_tag[]
+  sale_rule sale_rule[]
 }
 
 model usage {
@@ -92,6 +95,7 @@ model usage {
   name        String        @unique @db.VarChar(50)
   image_id    Int?
   product_use product_use[]
+  sale_rule   sale_rule[]
   image       image?        @relation(fields: [image_id], references: [id], onUpdate: NoAction, map: "fk_usage_image")
 
   @@index([image_id], map: "idx_usage_image_id")
@@ -158,6 +162,33 @@ model cart_item {
   @@index([product_variant_id], map: "idx_cart_item_product_variant_id")
 }
 
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale {
+  id                  Int         @id @default(autoincrement())
+  title               String
+  description         String
+  discount_percentage Int
+  start_date          DateTime    @default(now()) @db.Timestamptz(6)
+  end_date            DateTime    @db.Timestamptz(6)
+  sale_rule           sale_rule[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model sale_rule {
+  id          Int       @id @default(autoincrement())
+  type        sale_type
+  sale_id     Int
+  brand_id    Int?
+  usage_id    Int?
+  category_id Int?
+  tag_id      Int?
+  brand       brand?    @relation(fields: [brand_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  category    category? @relation(fields: [category_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale        sale      @relation(fields: [sale_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tag         tag?      @relation(fields: [tag_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usage       usage?    @relation(fields: [usage_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
 enum product_type {
   SHOELACE
   SHOE
@@ -187,4 +218,11 @@ enum color_t {
   off_white   @map("off-white")
   gold
   silver
+}
+
+enum sale_type {
+  CATEGORY
+  BRAND
+  TAG
+  USAGE
 }
