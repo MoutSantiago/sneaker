@@ -23,6 +23,8 @@ async function connect() {
 async function truncateAll(client) {
   await client.query(`
     TRUNCATE TABLE
+      sale_rule,
+      sale,
       product_variant,
       product_use,
       has_category,

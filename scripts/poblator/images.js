@@ -1,7 +1,6 @@
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { randomUUID } = require('crypto');
 const sharp = require('sharp');
-const { query } = require('./db');
 
 const s3 = new S3Client({
   region: process.env.OCI_REGION,
@@ -37,14 +36,16 @@ function getContrastColor(hex) {
 /**
  * Descarga una imagen placeholder de placehold.co.
  * Utiliza el color hexadecimal para el fondo y un color contrastante para el texto.
+ * El parametro `text` se muestra en la imagen y debe ser descriptivo (ej: 'zapatillas', 'medias').
  *
  * @param {string} hex - Color hexadecimal del fondo sin '#' (ej: 'FF0000')
+ * @param {string} [text='placeholder'] - Texto descriptivo que se muestra en la imagen.
  * @returns {Promise<{ buffer: Buffer, contentType: string }>} Objeto con el buffer de la imagen y su tipo MIME base (sin charset).
  * @throws {Error} Si la descarga falla.
  */
-async function downloadPlaceholder(hex) {
+async function downloadPlaceholder(hex, text = 'placeholder') {
   const textColor = getContrastColor(hex);
-  const url = `https://placehold.co/600x600/${hex}/${textColor}?text=placeholder`;
+  const url = `https://placehold.co/600x600/${hex}/${textColor}?text=${encodeURIComponent(text)}`;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Error descargando placeholder ${hex}: ${res.status}`);
@@ -72,9 +73,7 @@ async function downloadPlaceholder(hex) {
  */
 async function uploadAndSave(client, buffer, mimeType, folder) {
   // Siempre convertir a WebP para coincidir con el backend (storage.service.ts)
-  const processed = await sharp(buffer)
-    .webp({ quality: 80 })
-    .toBuffer({ resolveWithObject: true });
+  const processed = await sharp(buffer).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
 
   const key = `${folder}/${randomUUID()}.webp`;
   const width = processed.info.width;
@@ -86,13 +85,13 @@ async function uploadAndSave(client, buffer, mimeType, folder) {
       Key: key,
       Body: processed.data,
       ContentType: 'image/webp',
-    })
+    }),
   );
 
   const result = await client.query(
     `INSERT INTO image (object_key, mime_type, size_bytes, width, height)
      VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [key, 'image/webp', processed.data.length, width, height]
+    [key, 'image/webp', processed.data.length, width, height],
   );
 
   return result.rows[0].id;

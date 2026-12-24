@@ -24,9 +24,7 @@ jest.mock('./db', () => ({
 }));
 
 const { getContrastColor, downloadPlaceholder, uploadAndSave } = require('./images');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const sharp = require('sharp');
-const { query } = require('./db');
 
 describe('getContrastColor', () => {
   test('debe devolver blanco (FFFFFF) para colores oscuros', () => {
@@ -84,7 +82,7 @@ describe('downloadPlaceholder', () => {
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
     expect(global.fetch).toHaveBeenCalledWith(
-      expect.stringContaining('placehold.co/600x600/FF0000/')
+      expect.stringContaining('placehold.co/600x600/FF0000/'),
     );
     expect(Buffer.isBuffer(resultado.buffer)).toBe(true);
     expect(resultado.contentType).toBe('image/svg+xml');
@@ -112,7 +110,7 @@ describe('downloadPlaceholder', () => {
     global.fetch.mockResolvedValue(mockRes);
 
     await expect(downloadPlaceholder('FF0000')).rejects.toThrow(
-      'Error descargando placeholder FF0000: 404'
+      'Error descargando placeholder FF0000: 404',
     );
   });
 
@@ -142,13 +140,13 @@ describe('downloadPlaceholder', () => {
     // Fondo negro -> texto blanco
     await downloadPlaceholder('000000');
     expect(global.fetch).toHaveBeenCalledWith(
-      'https://placehold.co/600x600/000000/FFFFFF?text=placeholder'
+      'https://placehold.co/600x600/000000/FFFFFF?text=placeholder',
     );
 
     // Fondo blanco -> texto negro
     await downloadPlaceholder('FFFFFF');
     expect(global.fetch).toHaveBeenCalledWith(
-      'https://placehold.co/600x600/FFFFFF/000000?text=placeholder'
+      'https://placehold.co/600x600/FFFFFF/000000?text=placeholder',
     );
   });
 });
@@ -174,12 +172,15 @@ describe('uploadAndSave', () => {
         Key: expect.stringMatching(/^products\/[0-9a-f-]+\.webp$/),
         Body: expect.any(Buffer),
         ContentType: 'image/webp',
-      })
+      }),
     );
-    expect(mockClient.query).toHaveBeenCalledWith(
-      expect.stringContaining('INSERT INTO image'),
-      [expect.any(String), 'image/webp', expect.any(Number), 600, 600]
-    );
+    expect(mockClient.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO image'), [
+      expect.any(String),
+      'image/webp',
+      expect.any(Number),
+      600,
+      600,
+    ]);
     expect(resultado).toBe(42);
   });
 
@@ -205,8 +206,8 @@ describe('uploadAndSave', () => {
     mockSend.mockRejectedValueOnce(new Error('Error de red'));
 
     const buffer = Buffer.from('imagen-original');
-    await expect(
-      uploadAndSave(mockClient, buffer, 'image/png', 'products')
-    ).rejects.toThrow('Error de red');
+    await expect(uploadAndSave(mockClient, buffer, 'image/png', 'products')).rejects.toThrow(
+      'Error de red',
+    );
   });
 });
