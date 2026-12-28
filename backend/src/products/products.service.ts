@@ -6,7 +6,7 @@ import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
-import { color_t, product_type } from '../generated/prisma/enums';
+import { color_t, product_type, sale_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
@@ -116,6 +116,61 @@ export class ProductsService {
       ...variant,
       inCart: cartVariantIdSet.has(variant.id),
     }));
+  }
+
+  /**
+   * Busca la promoción vigente con mayor descuento aplicable a un producto.
+   *
+   * Una promoción aplica cuando su fecha de inicio es menor o igual a hoy,
+   * su fecha de fin es mayor o igual a hoy y alguna de sus reglas coincide
+   * con la marca, categoría, etiqueta o uso del producto. Si hay varias
+   * promociones vigentes, se aplica la que tenga mayor descuento.
+   *
+   * @param product - Producto con sus relaciones de marca, categorías, etiquetas y usos.
+   * @returns El precio y porcentaje de descuento, o undefined si no hay promoción.
+   */
+  async getPromotionForProduct(product: {
+    brand_id: number;
+    price: unknown;
+    has_category?: { category_id: number }[];
+    has_tag?: { tag_id: number }[];
+    product_use?: { usage_id: number }[];
+  }): Promise<{ sale_price: number; sale_percentage: number } | undefined> {
+    const now = new Date();
+
+    const categoryIds = product.has_category?.map((hc) => hc.category_id) ?? [];
+    const tagIds = product.has_tag?.map((ht) => ht.tag_id) ?? [];
+    const usageIds = product.product_use?.map((pu) => pu.usage_id) ?? [];
+
+    const sales = await this.prisma.sale.findMany({
+      where: {
+        start_date: { lte: now },
+        end_date: { gte: now },
+        sale_rule: {
+          some: {
+            OR: [
+              { type: sale_type.BRAND, brand_id: product.brand_id },
+              ...categoryIds.map((id) => ({ type: sale_type.CATEGORY, category_id: id })),
+              ...tagIds.map((id) => ({ type: sale_type.TAG, tag_id: id })),
+              ...usageIds.map((id) => ({ type: sale_type.USAGE, usage_id: id })),
+            ],
+          },
+        },
+      },
+      select: {
+        discount_percentage: true,
+      },
+    });
+
+    if (sales.length === 0) {
+      return undefined;
+    }
+
+    const bestPercentage = Math.max(...sales.map((s) => Number(s.discount_percentage)));
+    const originalPrice = Number(product.price);
+    const salePrice = Number((originalPrice * (1 - bestPercentage / 100)).toFixed(2));
+
+    return { sale_price: salePrice, sale_percentage: bestPercentage };
   }
 
   /**
@@ -340,6 +395,10 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         include: {
+          brand: true,
+          has_category: { include: { category: true } },
+          has_tag: { include: { tag: true } },
+          product_use: { include: { usage: true } },
           product_variant: {
             where: { priority: { gt: 0 } },
             orderBy: { priority: 'desc' },
@@ -362,10 +421,19 @@ export class ProductsService {
       userId,
     );
 
-    const data = catalogProducts.map((p, i) => ({
-      ...p,
-      inCart: enriched[i].inCart,
-    }));
+    // Inyecta el precio con descuento y el porcentaje cuando hay una promoción vigente.
+    const data = await Promise.all(
+      catalogProducts.map(async (p, i) => {
+        const promotion = await this.getPromotionForProduct(products[i]);
+        return {
+          ...p,
+          inCart: enriched[i].inCart,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+        };
+      }),
+    );
 
     return {
       data,
@@ -600,6 +668,8 @@ export class ProductsService {
       userId,
     );
 
+    const promotion = await this.getPromotionForProduct(product);
+
     const colors = [...new Set(variants.map((variant) => variant.color))] as color_t[];
     const sizes = [...new Set(variants.map((variant) => Number(variant.size)))];
 
@@ -617,6 +687,9 @@ export class ProductsService {
       sizes,
       tags: product.has_tag.map((ht) => ht.tag.name),
       categories: product.has_category.map((hc) => hc.category.name),
+      ...(promotion
+        ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+        : {}),
     };
   }
 
@@ -645,7 +718,13 @@ export class ProductsService {
     const variants = await this.prisma.product_variant.findMany({
       where,
       include: {
-        product: true,
+        product: {
+          include: {
+            has_category: { include: { category: true } },
+            has_tag: { include: { tag: true } },
+            product_use: { include: { usage: true } },
+          },
+        },
         image: true,
       },
     });
@@ -690,20 +769,40 @@ export class ProductsService {
       colorsByProduct.get(row.product_id)!.push(row.color);
     }
 
+    // Calcular la promoción aplicable una sola vez por producto.
+    const promotionByProduct = new Map<
+      number,
+      { sale_price: number; sale_percentage: number } | undefined
+    >();
+    for (const variant of selectedVariants) {
+      if (!promotionByProduct.has(variant.product_id)) {
+        promotionByProduct.set(
+          variant.product_id,
+          await this.getPromotionForProduct(variant.product),
+        );
+      }
+    }
+
     const start = (page - 1) * limit;
 
     const data = await this.markInCart(
-      selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
-        ...rest,
-        image: image
-          ? {
-              width: image.width,
-              height: image.height,
-              url: this.bucket.publicUrl(image.object_key),
-            }
-          : undefined,
-        colors: colorsByProduct.get(rest.product_id) ?? [],
-      })),
+      selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => {
+        const promotion = promotionByProduct.get(rest.product_id);
+        return {
+          ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+          colors: colorsByProduct.get(rest.product_id) ?? [],
+        };
+      }),
       userId,
     );
 
@@ -890,18 +989,38 @@ export class ProductsService {
     const limitVal = limit ?? 10;
     const start = (page - 1) * limitVal;
 
+    // Calcular la promoción aplicable una sola vez por producto.
+    const promotionByProduct = new Map<
+      number,
+      { sale_price: number; sale_percentage: number } | undefined
+    >();
+    for (const variant of selectedVariants) {
+      if (!promotionByProduct.has(variant.product_id)) {
+        promotionByProduct.set(
+          variant.product_id,
+          await this.getPromotionForProduct(variant.product),
+        );
+      }
+    }
+
     const data = await this.markInCart(
-      selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => ({
-        ...rest,
-        image: image
-          ? {
-              width: image.width,
-              height: image.height,
-              url: this.bucket.publicUrl(image.object_key),
-            }
-          : undefined,
-        colors: colorsByProduct.get(rest.product_id) ?? [],
-      })),
+      selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => {
+        const promotion = promotionByProduct.get(rest.product_id);
+        return {
+          ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+          colors: colorsByProduct.get(rest.product_id) ?? [],
+        };
+      }),
       userId,
     );
 
@@ -931,7 +1050,13 @@ export class ProductsService {
     const variant = await this.prisma.product_variant.findUnique({
       where: { id },
       include: {
-        product: true,
+        product: {
+          include: {
+            has_category: { include: { category: true } },
+            has_tag: { include: { tag: true } },
+            product_use: { include: { usage: true } },
+          },
+        },
         image: true,
       },
     });
@@ -941,6 +1066,8 @@ export class ProductsService {
     }
 
     const [variantWithStock] = await this.enrichWithAvailableStock([variant]);
+
+    const promotion = await this.getPromotionForProduct(variantWithStock.product);
 
     // Traer los colores que tiene el producto de esta variante
     const colorRows = await this.prisma.product_variant.findMany({
@@ -956,6 +1083,9 @@ export class ProductsService {
       [
         {
           ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
           image: image
             ? {
                 width: image.width,
