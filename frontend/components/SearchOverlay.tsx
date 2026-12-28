@@ -32,13 +32,11 @@ export function SearchOverlay({
   onClear,
   inputRef,
 }: SearchOverlayProps) {
-  // Foco en el input al abrir el buscador
   useEffect(() => {
     if (!isOpen) return;
     inputRef.current?.focus();
   }, [isOpen, inputRef]);
 
-  // Cerrar con la tecla Escape
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -52,7 +50,6 @@ export function SearchOverlay({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, handleKeyDown]);
 
-  // Cierra solo si se hace click en el fondo oscuro, no dentro de la tarjeta
   const handleOverlayClick = useCallback(
     (event: MouseEvent<HTMLDivElement>) => {
       if (event.target === event.currentTarget) onClose();

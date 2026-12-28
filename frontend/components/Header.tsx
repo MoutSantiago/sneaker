@@ -7,31 +7,19 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { getHeaderFilters } from '@/lib/api/products';
 import { HeaderFilters } from '@/types';
-import styles from './Header.module.css';
 import { FilterPanel, FilterType } from './FilterPanel';
 import { SearchOverlay } from './SearchOverlay';
 import { IconRow } from './IconRow';
+import styles from './Header.module.css';
 
 const FILTER_ANIMATION_MS = 300;
 type FilterState = 'closed' | 'open' | 'closing';
 
-/**
- * Barra de navegación principal.
- * Componente de composición que delega en subcomponentes:
- *  - FilterPanel: panel de filtros (categorías, marcas, variantes) con animación
- *  - SearchOverlay: buscador con overlay, foco, Escape y dropdown
- *  - IconRow: iconos de asistente, favoritos, carrito y perfil (delegado a AuthButtons)
- *
- * @param {{ onProfileToggle?: () => void }} props - Props del header
- * @param {() => void} [props.onProfileToggle] - Abre o cierra el modal de perfil
- * @returns {JSX.Element} Header con navegación, filtros y buscador
- */
 function Header(
   { onProfileToggle }: { onProfileToggle?: () => void },
   ref: React.ForwardedRef<HTMLHeadingElement>,
 ) {
   const router = useRouter();
-  // En el catálogo la barra de búsqueda ya está en la página: no hace falta la lupa.
   const pathname = usePathname();
   const hasCatalogSearch = pathname === '/search';
   const [query, setQuery] = useState('');
@@ -40,7 +28,6 @@ function Header(
   const [filterType, setFilterType] = useState<FilterType>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Todos los datos de filtros provienen de la base de datos (vía endpoint unificado).
   const [filters, setFilters] = useState<HeaderFilters>({
     categories: [],
     productTypes: [],
@@ -70,7 +57,6 @@ function Header(
         );
       } catch {
         if (!mounted) return;
-        // Error de carga: se degradan a paneles vacíos sin romper el layout.
         setFilters({
           categories: [],
           productTypes: [],
@@ -95,11 +81,10 @@ function Header(
   const isMarcasOpen = filterType === 'marcas' && isFilterOpen;
   const isVariantesOpen = filterType === 'variantes' && isFilterOpen;
 
-  // Cuando empieza a cerrarse, esperamos que termine la animación y recién ahí lo desmontamos
   useEffect(() => {
     if (filterState !== 'closing') return;
     const timer = setTimeout(() => setFilterState('closed'), FILTER_ANIMATION_MS);
-    return () => clearTimeout(timer); // si se vuelve a abrir mientras cierra, se cancela
+    return () => clearTimeout(timer);
   }, [filterState]);
 
   const closeFilter = useCallback(
@@ -120,7 +105,7 @@ function Header(
   );
 
   const openSearch = useCallback(() => {
-    closeFilter(); // el panel también sale con animación
+    closeFilter();
     setIsOpen(true);
   }, [closeFilter]);
 

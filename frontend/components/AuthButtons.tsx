@@ -8,11 +8,6 @@ export interface AuthButtonsProps {
   onProfileToggle: () => void;
 }
 
-/**
- * Botón de perfil del header.
- * Si no hay token de acceso, redirige a /login. De lo contrario delega a
- * onProfileToggle para que el padre abra el modal de perfil.
- */
 export function AuthButtons({ onProfileToggle }: AuthButtonsProps) {
   const router = useRouter();
 

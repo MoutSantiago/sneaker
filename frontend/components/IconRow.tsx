@@ -8,11 +8,6 @@ export interface IconRowProps {
   onProfileToggle: () => void;
 }
 
-/**
- * Fila de iconos de acción del header: asistente, favoritos, carrito y perfil.
- * El botón de perfil se delega en AuthButtons (redirect a /login sin token).
- * El carrito redirige a /cart.
- */
 export function IconRow({ onProfileToggle }: IconRowProps) {
   const router = useRouter();
 

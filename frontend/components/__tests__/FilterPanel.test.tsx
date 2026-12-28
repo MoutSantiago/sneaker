@@ -13,7 +13,6 @@ const filters: HeaderFilters = {
 
 const renderPanel = (props: Partial<Parameters<typeof FilterPanel>[0]> = {}) => {
   const onSelect = jest.fn();
-  const onClose = jest.fn();
   render(
     <FilterPanel
       isOpen={true}
@@ -22,11 +21,10 @@ const renderPanel = (props: Partial<Parameters<typeof FilterPanel>[0]> = {}) => 
       filters={filters}
       loading={false}
       onSelect={onSelect}
-      onClose={onClose}
       {...props}
     />,
   );
-  return { onSelect, onClose };
+  return { onSelect };
 };
 
 describe('FilterPanel', () => {
@@ -41,7 +39,6 @@ describe('FilterPanel', () => {
         filters={filters}
         loading={false}
         onSelect={jest.fn()}
-        onClose={jest.fn()}
       />,
     );
     expect(screen.queryByTestId('filter-modal')).not.toBeInTheDocument();
@@ -81,7 +78,6 @@ describe('FilterPanel', () => {
         filters={filters}
         loading={false}
         onSelect={jest.fn()}
-        onClose={jest.fn()}
       />,
     );
     expect(screen.getByTestId('filter-modal')).toHaveClass(
@@ -116,7 +112,6 @@ describe('FilterPanel', () => {
         filters={filters}
         loading={true}
         onSelect={jest.fn()}
-        onClose={jest.fn()}
       />,
     );
     expect(screen.getByTestId('filter-modal')).toHaveAttribute('aria-busy', 'true');

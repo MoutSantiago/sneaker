@@ -24,7 +24,6 @@ export interface FilterPanelProps {
   onSelect: (param: string, value: string) => void;
 }
 
-// Logos de marca por nombre (recurso de presentación; el listado de marcas viene de la DB).
 const BRAND_LOGOS: Record<string, typeof nikeLogo> = {
   Nike: nikeLogo,
   Adidas: adidasLogo,
@@ -36,7 +35,6 @@ const BRAND_LOGOS: Record<string, typeof nikeLogo> = {
   Vans: vansLogo,
 };
 
-// Nombre visible en español de cada color del enumerado `color_t` (solo para etiquetas de accesibilidad).
 const COLOR_NAMES: Record<string, string> = {
   black: 'Negro',
   white: 'Blanco',
@@ -61,10 +59,6 @@ const COLOR_NAMES: Record<string, string> = {
   silver: 'Plata',
 };
 
-/**
- * Traduce un valor del enum `product_type` al español para mostrarlo en la UI.
- * El valor original del enum se conserva para el query param de `/search`.
- */
 function translateProductType(type: string): string {
   switch (type) {
     case 'SHOELACE':
@@ -90,10 +84,8 @@ export function FilterPanel({
 }: FilterPanelProps) {
   if (!isOpen) return null;
 
-  // Colores disponibles en la DB (colores individuales, no bicolores).
   const COLORES: string[] = filters.colors;
 
-  // Grupos del panel de Categorías, con datos de la DB (categorías, usos y tipos de producto).
   const CATEGORIES_GROUPS = [
     {
       title: 'Categorías',
