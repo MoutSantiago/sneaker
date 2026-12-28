@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
-import { ProductsService } from '../products/products.service';
+import { CatalogService } from '../products/catalog.service';
 import { ReturnCart } from './dto/return-cart.dto';
 import { ReturnShipment } from './dto/return-shipment.dto';
 
@@ -19,7 +19,7 @@ export class CartService {
     private readonly prisma: PrismaService,
     private readonly bucket: StorageService,
     private readonly stockAvailability: StockAvailabilityService,
-    private readonly productsService: ProductsService,
+    private readonly catalog: CatalogService,
   ) {}
 
   /**
@@ -60,7 +60,7 @@ export class CartService {
       cart.cart_item.map(async (item) => {
         const variant = item.product_variant;
         const stock = availableStocks.get(variant.id) ?? variant.stock;
-        const promotion = await this.productsService.getPromotionForProduct(variant.product);
+        const promotion = await this.catalog.getPromotionForProduct(variant.product);
         return {
           ...variant,
           stock,
