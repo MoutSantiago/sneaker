@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
-import { ProductsService } from './products.service';
+import { ProductDetailService } from './product-detail.service';
+import { CatalogService } from './catalog.service';
+import { VariantService } from './variant.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
@@ -66,8 +68,8 @@ const mockStockAvailability = {
   getAvailableStocks: jest.fn().mockResolvedValue(new Map()),
 } as any;
 
-describe('ProductsService', () => {
-  let service: ProductsService;
+describe('ProductDetailService', () => {
+  let service: ProductDetailService;
   let module: TestingModule;
 
   const baseProduct: product = {
@@ -97,7 +99,9 @@ describe('ProductsService', () => {
 
     const moduleInstance: TestingModule = await Test.createTestingModule({
       providers: [
-        ProductsService,
+        ProductDetailService,
+        CatalogService,
+        VariantService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: StorageService, useValue: mockStorage },
         { provide: StockAvailabilityService, useValue: mockStockAvailability },
@@ -105,7 +109,7 @@ describe('ProductsService', () => {
     }).compile();
 
     module = moduleInstance;
-    service = module.get<ProductsService>(ProductsService);
+    service = module.get<ProductDetailService>(ProductDetailService);
   });
 
   describe('getOne', () => {
