@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
+import { ProductsService } from '../products/products.service';
 import { ReturnCart } from './dto/return-cart.dto';
 import { ReturnShipment } from './dto/return-shipment.dto';
 
@@ -18,6 +19,7 @@ export class CartService {
     private readonly prisma: PrismaService,
     private readonly bucket: StorageService,
     private readonly stockAvailability: StockAvailabilityService,
+    private readonly productsService: ProductsService,
   ) {}
 
   /**
@@ -37,6 +39,13 @@ export class CartService {
             product_variant: {
               include: {
                 image: true,
+                product: {
+                  include: {
+                    has_category: { include: { category: true } },
+                    has_tag: { include: { tag: true } },
+                    product_use: { include: { usage: true } },
+                  },
+                },
               },
             },
           },
@@ -47,29 +56,38 @@ export class CartService {
     const variantIds = cart.cart_item.map((item) => item.product_variant_id);
     const availableStocks = await this.stockAvailability.getAvailableStocks(variantIds);
 
-    const items = cart.cart_item.map((item) => {
-      const variant = item.product_variant;
-      const stock = availableStocks.get(variant.id) ?? variant.stock;
-      return {
-        ...variant,
-        stock,
-        quantity: item.quantity,
-        unit_price: Number(item.unit_price.toString()),
-        image: variant.image
-          ? {
-              width: variant.image.width,
-              height: variant.image.height,
-              url: this.bucket.publicUrl(variant.image.object_key),
-            }
-          : undefined,
-      };
-    });
+    const itemsWithPromo = await Promise.all(
+      cart.cart_item.map(async (item) => {
+        const variant = item.product_variant;
+        const stock = availableStocks.get(variant.id) ?? variant.stock;
+        const promotion = await this.productsService.getPromotionForProduct(variant.product);
+        return {
+          ...variant,
+          stock,
+          quantity: item.quantity,
+          unit_price: Number(item.unit_price.toString()),
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+          image: variant.image
+            ? {
+                width: variant.image.width,
+                height: variant.image.height,
+                url: this.bucket.publicUrl(variant.image.object_key),
+              }
+            : undefined,
+        };
+      }),
+    );
 
-    const total_price = items.reduce((acc, item) => acc + item.quantity * item.unit_price, 0);
+    const total_price = itemsWithPromo.reduce(
+      (acc, item) => acc + item.quantity * item.unit_price,
+      0,
+    );
 
     return {
       id: cart.id,
-      items,
+      items: itemsWithPromo,
       total_price,
     };
   }

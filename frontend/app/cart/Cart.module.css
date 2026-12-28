@@ -1,0 +1,187 @@
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1190px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background-color: var(--background);
+  min-height: calc(100vh - 160px);
+}
+
+.cart__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.action__error {
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  background-color: #fdecec;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* ---------- Estado vacío ---------- */
+/* Más alto y con el contenido más abajo, para que los desplegables del header
+   (Categorias / Marcas / Variantes) no lo tapen por completo.
+   Si hace falta más espacio, subir padding-top. */
+
+.empty {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: max(90vh, 760px);
+  padding: 200px 16px 96px;
+  text-align: center;
+}
+
+.empty__title {
+  margin: 0;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.empty__subtitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--foreground-secondary);
+}
+
+.empty__button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+.empty__button:hover {
+  background-color: var(--primary);
+  color: #fefefe;
+  border-color: var(--primary);
+}
+
+.button__arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ---------- Grid de 2 columnas ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.items__col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summary__col {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+/* Estilos de ítem de carrito movidos a CartItem.module.css */
+
+/* ---------- Botón Seguir comprando (columna del resumen) ---------- */
+
+.keep__button {
+  box-sizing: border-box;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  height: 58px;
+  padding: 0 24px;
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-montserrat), Montserrat, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    border-color 0.15s ease-out;
+}
+
+.keep__button:hover {
+  background-color: var(--primary);
+  color: #fefefe;
+  border-color: var(--primary);
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+  font-size: 1rem;
+  color: var(--foreground-secondary);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .summary__col {
+    gap: 24px;
+  }
+}

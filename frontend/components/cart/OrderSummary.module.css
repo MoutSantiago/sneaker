@@ -124,3 +124,8 @@
   border-color: var(--summary-accent);
   color: var(--summary-on-accent);
 }
+
+.summary__quantity {
+  color: var(--primary);
+  white-space: nowrap;
+}

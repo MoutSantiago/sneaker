@@ -6,7 +6,7 @@ import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { product_variantWhereInput, productWhereInput } from '../generated/prisma/models';
 import { product, product_variant } from '../generated/prisma/client';
-import { color_t, product_type } from '../generated/prisma/enums';
+import { color_t, product_type, sale_type } from '../generated/prisma/enums';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
@@ -73,6 +73,104 @@ export class ProductsService {
     }
 
     return enriched;
+  }
+
+  /**
+   * Marca cada variante con el campo `inCart` indicando si pertenece al carrito
+   * propio del usuario autenticado.
+   *
+   * - Si no hay `userId` (usuario no autenticado), todas las variantes reciben
+   *   `inCart: false`.
+   * - Si hay `userId`, consulta los ítems del carrito de ese usuario y marca
+   *   `inCart: true` solo en las variantes que estén presentes.
+   *
+   * @param variants - Variantes a enriquecer (deben tener `id`).
+   * @param userId - ID del usuario autenticado, o undefined si no hay sesión.
+   * @returns Variantes con el campo `inCart` agregado.
+   */
+  private async markInCart<T extends { id: number }>(
+    variants: T[],
+    userId?: number,
+  ): Promise<(T & { inCart: boolean })[]> {
+    if (!userId) {
+      return variants.map((variant) => ({ ...variant, inCart: false }));
+    }
+
+    const cart = await this.prisma.cart.findUnique({
+      where: { user_id: userId },
+      select: { id: true },
+    });
+
+    let cartVariantIds: number[] = [];
+    if (cart) {
+      const items = await this.prisma.cart_item.findMany({
+        where: { cart_id: cart.id },
+        select: { product_variant_id: true },
+      });
+      cartVariantIds = items.map((item) => item.product_variant_id);
+    }
+
+    const cartVariantIdSet = new Set(cartVariantIds);
+
+    return variants.map((variant) => ({
+      ...variant,
+      inCart: cartVariantIdSet.has(variant.id),
+    }));
+  }
+
+  /**
+   * Busca la promoción vigente con mayor descuento aplicable a un producto.
+   *
+   * Una promoción aplica cuando su fecha de inicio es menor o igual a hoy,
+   * su fecha de fin es mayor o igual a hoy y alguna de sus reglas coincide
+   * con la marca, categoría, etiqueta o uso del producto. Si hay varias
+   * promociones vigentes, se aplica la que tenga mayor descuento.
+   *
+   * @param product - Producto con sus relaciones de marca, categorías, etiquetas y usos.
+   * @returns El precio y porcentaje de descuento, o undefined si no hay promoción.
+   */
+  async getPromotionForProduct(product: {
+    brand_id: number;
+    price: unknown;
+    has_category?: { category_id: number }[];
+    has_tag?: { tag_id: number }[];
+    product_use?: { usage_id: number }[];
+  }): Promise<{ sale_price: number; sale_percentage: number } | undefined> {
+    const now = new Date();
+
+    const categoryIds = product.has_category?.map((hc) => hc.category_id) ?? [];
+    const tagIds = product.has_tag?.map((ht) => ht.tag_id) ?? [];
+    const usageIds = product.product_use?.map((pu) => pu.usage_id) ?? [];
+
+    const sales = await this.prisma.sale.findMany({
+      where: {
+        start_date: { lte: now },
+        end_date: { gte: now },
+        sale_rule: {
+          some: {
+            OR: [
+              { type: sale_type.BRAND, brand_id: product.brand_id },
+              ...categoryIds.map((id) => ({ type: sale_type.CATEGORY, category_id: id })),
+              ...tagIds.map((id) => ({ type: sale_type.TAG, tag_id: id })),
+              ...usageIds.map((id) => ({ type: sale_type.USAGE, usage_id: id })),
+            ],
+          },
+        },
+      },
+      select: {
+        discount_percentage: true,
+      },
+    });
+
+    if (sales.length === 0) {
+      return undefined;
+    }
+
+    const bestPercentage = Math.max(...sales.map((s) => Number(s.discount_percentage)));
+    const originalPrice = Number(product.price);
+    const salePrice = Number((originalPrice * (1 - bestPercentage / 100)).toFixed(2));
+
+    return { sale_price: salePrice, sale_percentage: bestPercentage };
   }
 
   /**
@@ -182,7 +280,7 @@ export class ProductsService {
   private toCatalogProduct(
     { product_variant: variants, ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
-  ): CatalogProduct {
+  ): CatalogProduct & { variantId: number | undefined } {
     const colors = [...new Set(variants.map((variant) => variant.color))];
     const matching = variants.filter((variant) => selectedColors.includes(variant.color));
     const candidates = matching.length > 0 ? matching : variants;
@@ -191,6 +289,7 @@ export class ProductsService {
 
     return {
       ...rest,
+      variantId: shown?.id,
       colors,
       color: shown?.color,
       image: image
@@ -287,7 +386,7 @@ export class ProductsService {
    * @param query Queries de filtrado del catálogo.
    * @returns Lista con los productos encontrados.
    */
-  async getMany(query: CatalogQueryDto): Promise<ReturnProductsDto> {
+  async getMany(query: CatalogQueryDto, userId?: number): Promise<ReturnProductsDto> {
     const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
 
     const where = this.buildCatalogFilter(query);
@@ -296,6 +395,10 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         include: {
+          brand: true,
+          has_category: { include: { category: true } },
+          has_tag: { include: { tag: true } },
+          product_use: { include: { usage: true } },
           product_variant: {
             where: { priority: { gt: 0 } },
             orderBy: { priority: 'desc' },
@@ -310,8 +413,30 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
 
+    const catalogProducts = products.map((item) => this.toCatalogProduct(item, query.color));
+
+    // Marca cada producto con `inCart` usando el id de su variante representativa.
+    const enriched = await this.markInCart(
+      catalogProducts.map((p) => ({ id: p.variantId ?? p.id })),
+      userId,
+    );
+
+    // Inyecta el precio con descuento y el porcentaje cuando hay una promoción vigente.
+    const data = await Promise.all(
+      catalogProducts.map(async (p, i) => {
+        const promotion = await this.getPromotionForProduct(products[i]);
+        return {
+          ...p,
+          inCart: enriched[i].inCart,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+        };
+      }),
+    );
+
     return {
-      data: products.map((item) => this.toCatalogProduct(item, query.color)),
+      data,
       pagination: {
         total,
         page,
@@ -499,11 +624,12 @@ export class ProductsService {
    * de las variantes traídas (sin consulta extra).
    *
    * @param id Id del producto buscado.
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @throws NotFoundException si el producto no se encuentra en la base de datos.
    * @returns DTO con los datos completos del producto: id, modelo, descripción, precio,
    * tipo, material, marca, uso, variantes (con imagen), colores y talles.
    */
-  async getOne(id: number): Promise<ReturnFullPorductDto> {
+  async getOne(id: number, userId?: number): Promise<ReturnFullPorductDto> {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
@@ -525,19 +651,24 @@ export class ProductsService {
 
     const variantsWithStock = await this.enrichWithAvailableStock(product.product_variant);
 
-    const variants = variantsWithStock.map((variant) => {
-      const { image, ...rest } = variant;
-      return {
-        ...rest,
-        image: image
-          ? {
-              width: image.width,
-              height: image.height,
-              url: this.bucket.publicUrl(image.object_key),
-            }
-          : undefined,
-      };
-    });
+    const variants = await this.markInCart(
+      variantsWithStock.map((variant) => {
+        const { image, ...rest } = variant;
+        return {
+          ...rest,
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+        };
+      }),
+      userId,
+    );
+
+    const promotion = await this.getPromotionForProduct(product);
 
     const colors = [...new Set(variants.map((variant) => variant.color))] as color_t[];
     const sizes = [...new Set(variants.map((variant) => Number(variant.size)))];
@@ -556,6 +687,9 @@ export class ProductsService {
       sizes,
       tags: product.has_tag.map((ht) => ht.tag.name),
       categories: product.has_category.map((hc) => hc.category.name),
+      ...(promotion
+        ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+        : {}),
     };
   }
 
@@ -570,9 +704,10 @@ export class ProductsService {
    * y con la información de paginación.
    *
    * @param query Quieries de filtrado.
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @returns Lista con las variantes encontradas.
    */
-  async getManyVariants(query: ProductsQueryDto): Promise<ReturnVariantsDto> {
+  async getManyVariants(query: ProductsQueryDto, userId?: number): Promise<ReturnVariantsDto> {
     const { page = 1, limit = 10 } = query;
 
     const where: product_variantWhereInput = {
@@ -583,7 +718,13 @@ export class ProductsService {
     const variants = await this.prisma.product_variant.findMany({
       where,
       include: {
-        product: true,
+        product: {
+          include: {
+            has_category: { include: { category: true } },
+            has_tag: { include: { tag: true } },
+            product_use: { include: { usage: true } },
+          },
+        },
         image: true,
       },
     });
@@ -628,19 +769,42 @@ export class ProductsService {
       colorsByProduct.get(row.product_id)!.push(row.color);
     }
 
+    // Calcular la promoción aplicable una sola vez por producto.
+    const promotionByProduct = new Map<
+      number,
+      { sale_price: number; sale_percentage: number } | undefined
+    >();
+    for (const variant of selectedVariants) {
+      if (!promotionByProduct.has(variant.product_id)) {
+        promotionByProduct.set(
+          variant.product_id,
+          await this.getPromotionForProduct(variant.product),
+        );
+      }
+    }
+
     const start = (page - 1) * limit;
 
-    const data = selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => ({
-      ...rest,
-      image: image
-        ? {
-            width: image.width,
-            height: image.height,
-            url: this.bucket.publicUrl(image.object_key),
-          }
-        : undefined,
-      colors: colorsByProduct.get(rest.product_id) ?? [],
-    }));
+    const data = await this.markInCart(
+      selectedVariants.slice(start, start + limit).map(({ image, ...rest }) => {
+        const promotion = promotionByProduct.get(rest.product_id);
+        return {
+          ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+          colors: colorsByProduct.get(rest.product_id) ?? [],
+        };
+      }),
+      userId,
+    );
 
     return {
       data,
@@ -665,10 +829,15 @@ export class ProductsService {
    *
    * @param id Id del producto fuente.
    * @param limit Cantidad máxima de variantes a retornar (default 10).
+   * @param userId - ID del usuario autenticado, para marcar variantes en su carrito.
    * @throws NotFoundException si el producto fuente no se encuentra.
    * @returns Lista de variantes de productos similares ordenadas por relevancia.
    */
-  async getSimilarVariants(id: number, limit?: number): Promise<ReturnVariantsDto> {
+  async getSimilarVariants(
+    id: number,
+    limit?: number,
+    userId?: number,
+  ): Promise<ReturnVariantsDto> {
     // Traer el producto fuente con sus relaciones de similitud.
     const sourceProduct = await this.prisma.product.findUnique({
       where: { id },
@@ -820,17 +989,40 @@ export class ProductsService {
     const limitVal = limit ?? 10;
     const start = (page - 1) * limitVal;
 
-    const data = selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => ({
-      ...rest,
-      image: image
-        ? {
-            width: image.width,
-            height: image.height,
-            url: this.bucket.publicUrl(image.object_key),
-          }
-        : undefined,
-      colors: colorsByProduct.get(rest.product_id) ?? [],
-    }));
+    // Calcular la promoción aplicable una sola vez por producto.
+    const promotionByProduct = new Map<
+      number,
+      { sale_price: number; sale_percentage: number } | undefined
+    >();
+    for (const variant of selectedVariants) {
+      if (!promotionByProduct.has(variant.product_id)) {
+        promotionByProduct.set(
+          variant.product_id,
+          await this.getPromotionForProduct(variant.product),
+        );
+      }
+    }
+
+    const data = await this.markInCart(
+      selectedVariants.slice(start, start + limitVal).map(({ image, ...rest }) => {
+        const promotion = promotionByProduct.get(rest.product_id);
+        return {
+          ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
+          image: image
+            ? {
+                width: image.width,
+                height: image.height,
+                url: this.bucket.publicUrl(image.object_key),
+              }
+            : undefined,
+          colors: colorsByProduct.get(rest.product_id) ?? [],
+        };
+      }),
+      userId,
+    );
 
     return {
       data,
@@ -850,14 +1042,21 @@ export class ProductsService {
    * Utiliza el id como unico parametro del where para filtrado.
    *
    * @param id Id de la variante buscada.
+   * @param userId - ID del usuario autenticado, para marcar la variante en su carrito.
    * @throws NotFoundException Cuando no se encuentra la variante buscada.
    * @returns Variante buscada.
    */
-  async getOneVariant(id: number): Promise<ReturnVariantsDto> {
+  async getOneVariant(id: number, userId?: number): Promise<ReturnVariantsDto> {
     const variant = await this.prisma.product_variant.findUnique({
       where: { id },
       include: {
-        product: true,
+        product: {
+          include: {
+            has_category: { include: { category: true } },
+            has_tag: { include: { tag: true } },
+            product_use: { include: { usage: true } },
+          },
+        },
         image: true,
       },
     });
@@ -867,6 +1066,8 @@ export class ProductsService {
     }
 
     const [variantWithStock] = await this.enrichWithAvailableStock([variant]);
+
+    const promotion = await this.getPromotionForProduct(variantWithStock.product);
 
     // Traer los colores que tiene el producto de esta variante
     const colorRows = await this.prisma.product_variant.findMany({
@@ -878,10 +1079,13 @@ export class ProductsService {
 
     const { image, ...rest } = variantWithStock;
 
-    return {
-      data: [
+    const [data] = await this.markInCart(
+      [
         {
           ...rest,
+          ...(promotion
+            ? { sale_price: promotion.sale_price, sale_percentage: promotion.sale_percentage }
+            : {}),
           image: image
             ? {
                 width: image.width,
@@ -891,6 +1095,11 @@ export class ProductsService {
             : undefined,
         },
       ],
+      userId,
+    );
+
+    return {
+      data: [data],
       colors,
       pagination: {
         total: 1,

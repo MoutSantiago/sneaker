@@ -1,0 +1,23 @@
+.toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  max-width: calc(100vw - 48px);
+  padding: 12px 20px;
+  border-radius: 10px;
+  background-color: var(--card-background, #fff);
+  box-shadow: 0 0 20px #00000030;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.toast--ok {
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+
+.toast--error {
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}

@@ -12,6 +12,12 @@ export type ProductVariant = product_variant & {
       }
     | undefined;
   colors?: string[];
+  /** Indica si la variante está en el carrito propio del usuario autenticado */
+  inCart?: boolean;
+  /** Precio con descuento aplicado si hay una promoción vigente */
+  sale_price?: number;
+  /** Porcentaje de descuento de la promoción vigente */
+  sale_percentage?: number;
 };
 
 /**

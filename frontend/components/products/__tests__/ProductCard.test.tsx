@@ -1,5 +1,9 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import ProductCard from '../ProductCard';
+
+jest.mock('@/lib/api/cart', () => ({
+  addToCart: jest.fn().mockResolvedValue(undefined),
+}));
 
 describe('ProductCard', () => {
   const defaultProps = {
@@ -57,6 +61,39 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-card-favorites')).toHaveAttribute('href', '/favorites');
     expect(screen.getByTestId('product-card-cart')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-cart')).toHaveAttribute('href', '/cart');
+  });
+
+  describe('cuando la variante ya está en el carrito (inCart)', () => {
+    it('renderiza un enlace al carrito en lugar del botón de agregar', () => {
+      render(<ProductCard {...defaultProps} variantId={10} inCart />);
+      const cart = screen.getByTestId('product-card-cart');
+      expect(cart.tagName).toBe('A');
+      expect(cart).toHaveAttribute('href', '/cart');
+      expect(cart).toHaveAttribute('aria-label', 'Ir al carrito');
+    });
+
+    it('no renderiza el botón de agregar al carrito', () => {
+      render(<ProductCard {...defaultProps} variantId={10} inCart />);
+      expect(
+        screen.queryByRole('button', { name: 'Agregar al carrito' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('aplica colores invertidos al ítem del carrito', () => {
+      render(<ProductCard {...defaultProps} variantId={10} inCart />);
+      const cart = screen.getByTestId('product-card-cart');
+      expect(cart).toHaveClass('actions__item--in-cart');
+    });
+  });
+
+  describe('cuando la variante tiene variantId pero no está en el carrito', () => {
+    it('renderiza el botón de agregar al carrito', () => {
+      render(<ProductCard {...defaultProps} variantId={10} />);
+      const cart = screen.getByTestId('product-card-cart');
+      expect(cart.tagName).toBe('BUTTON');
+      expect(cart).toHaveAttribute('aria-label', 'Agregar al carrito');
+      expect(cart).not.toHaveClass('actions__item--in-cart');
+    });
   });
 
   it('muestra el enlace "Ver Producto"', () => {
@@ -120,5 +157,24 @@ describe('ProductCard', () => {
 
     rerender(<ProductCard {...defaultProps} sale={100} />);
     expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$0.00');
+  });
+
+  describe('al agregar al carrito', () => {
+    it('marca la variante como en carrito inmediatamente (optimista)', async () => {
+      render(<ProductCard {...defaultProps} variantId={10} />);
+      const cart = screen.getByTestId('product-card-cart');
+      expect(cart.tagName).toBe('BUTTON');
+      expect(cart).toHaveAttribute('aria-label', 'Agregar al carrito');
+
+      fireEvent.click(cart);
+
+      // Se refleja de inmediato sin esperar la respuesta del servidor
+      await waitFor(() => {
+        const updated = screen.getByTestId('product-card-cart');
+        expect(updated.tagName).toBe('A');
+        expect(updated).toHaveAttribute('href', '/cart');
+        expect(updated).toHaveAttribute('aria-label', 'Ir al carrito');
+      });
+    });
   });
 });

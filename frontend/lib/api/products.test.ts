@@ -1,4 +1,5 @@
 import { apiPublic } from '../axios/public';
+import { apiPrivate } from '../axios/private';
 import { getCatalogFilters, getCatalogProducts } from './products';
 import type { CatalogQuery } from '@/types';
 
@@ -8,8 +9,14 @@ jest.mock('../axios/public', () => ({
     get: jest.fn(),
   },
 }));
+jest.mock('../axios/private', () => ({
+  apiPrivate: {
+    get: jest.fn(),
+  },
+}));
 
 const mockApiPublic = apiPublic as jest.Mocked<typeof apiPublic>;
+const mockApiPrivate = apiPrivate as jest.Mocked<typeof apiPrivate>;
 
 /**
  * Selección vacía: sin filtros y con el orden por defecto.
@@ -35,18 +42,19 @@ describe('lib/api/products', () => {
         data: [],
         pagination: { total: 40, page: 1, limit: 15, totalPages: 3 },
       };
-      mockApiPublic.get.mockResolvedValue({ data: response });
+      mockApiPrivate.get.mockResolvedValue({ data: response });
 
       const result = await getCatalogProducts(emptyQuery);
 
-      expect(mockApiPublic.get).toHaveBeenCalledWith('/products', {
+      expect(mockApiPrivate.get).toHaveBeenCalledWith('/products', {
         params: { page: '1', limit: '15' },
       });
+      expect(mockApiPublic.get).not.toHaveBeenCalled();
       expect(result).toEqual(response);
     });
 
     it('should send the filters, the sort and the requested page', async () => {
-      mockApiPublic.get.mockResolvedValue({ data: { data: [], pagination: {} } });
+      mockApiPrivate.get.mockResolvedValue({ data: { data: [], pagination: {} } });
 
       await getCatalogProducts(
         { ...emptyQuery, brand: ['Nike', 'Adidas'], minSize: 40, sortBy: 'price', order: 'desc' },
@@ -54,7 +62,7 @@ describe('lib/api/products', () => {
         5,
       );
 
-      expect(mockApiPublic.get).toHaveBeenCalledWith('/products', {
+      expect(mockApiPrivate.get).toHaveBeenCalledWith('/products', {
         params: {
           brand: 'Nike,Adidas',
           minSize: '40',
@@ -64,10 +72,11 @@ describe('lib/api/products', () => {
           limit: '5',
         },
       });
+      expect(mockApiPublic.get).not.toHaveBeenCalled();
     });
 
     it('should return an empty page with the requested page and limit when the request fails', async () => {
-      mockApiPublic.get.mockRejectedValue(new Error('Network error'));
+      mockApiPrivate.get.mockRejectedValue(new Error('Network error'));
 
       const result = await getCatalogProducts(emptyQuery, 3, 10);
 
@@ -97,6 +106,7 @@ describe('lib/api/products', () => {
       expect(mockApiPublic.get).toHaveBeenCalledWith('/products/filters', {
         params: { color: 'tan', minSize: '40' },
       });
+      expect(mockApiPrivate.get).not.toHaveBeenCalled();
       expect(result).toEqual(response);
     });
 

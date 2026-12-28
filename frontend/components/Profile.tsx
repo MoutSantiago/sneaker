@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { ProfileProps } from '@/types';
 import styles from './Profile.module.css';
 import { apiPrivate, clearAuthTokens } from '@/lib/axios/private';
@@ -97,7 +98,9 @@ export default function Profile({
             <span className={`${styles['item']} ${styles['item--mail']}`}>{email}</span>
           </li>
           <li>
-            <span className={`${styles['item']} ${styles['item--cart']}`}>Carrito</span>
+            <Link href='/cart'>
+              <span className={`${styles['item']} ${styles['item--cart']}`}>Carrito</span>
+            </Link>
           </li>
           <li>
             <span className={`${styles['item']} ${styles['item--address']}`}>Direcciones</span>

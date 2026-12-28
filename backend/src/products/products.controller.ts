@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
 import { ReturnFullPorductDto } from './dto/return-full-product.dto';
@@ -8,6 +8,9 @@ import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
+import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
+import { CurrentUser } from '../auth/current-user.decorator';
+import type { JwtPayload } from '../auth/current-user.decorator';
 
 /**
  * Controlador de las rutas del CRUD de productos.
@@ -20,11 +23,16 @@ export class ProductsController {
    * Busca varios productos en la base de datos.
    *
    * @param query Queries para el filtrado de prodctos.
+   * @param user - Usuario autenticado (opcional), para marcar productos en su carrito.
    * @returns Lista de productos.
    */
   @Get()
-  async getMany(@Query() query: CatalogQueryDto): Promise<ReturnProductsDto> {
-    return await this.service.getMany(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getMany(
+    @Query() query: CatalogQueryDto,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnProductsDto> {
+    return await this.service.getMany(query, user?.sub);
   }
 
   /**
@@ -54,11 +62,16 @@ export class ProductsController {
    * Busca varias variable sde producto aleatorias.
    *
    * @param query Queries de filtrado.
+   * @param user - Usuario autenticado (opcional), para marcar variantes en su carrito.
    * @returns Lista de variables de producto.
    */
   @Get('variants')
-  async getManyVariants(@Query() query: ProductsQueryDto): Promise<ReturnVariantsDto> {
-    return await this.service.getManyVariants(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getManyVariants(
+    @Query() query: ProductsQueryDto,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getManyVariants(query, user?.sub);
   }
 
   /**
@@ -74,11 +87,16 @@ export class ProductsController {
    * Busca una variante especifia a la base de datos.
    *
    * @param id Id de la variante buscada.
+   * @param user - Usuario autenticado (opcional), para marcar la variante en su carrito.
    * @returns La variante buscada.
    */
   @Get('variants/:id')
-  async getOneVariant(@Param('id', ParseIntPipe) id: number): Promise<ReturnVariantsDto> {
-    return await this.service.getOneVariant(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getOneVariant(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getOneVariant(id, user?.sub);
   }
 
   /**
@@ -90,36 +108,49 @@ export class ProductsController {
    *
    * @param id Id del producto fuente.
    * @param limit Cantidad máxima de variantes a retornar.
+   * @param user - Usuario autenticado (opcional), para marcar variantes en su carrito.
    * @returns Lista de variantes de productos similares.
    */
   @Get(':id/similar-variants')
+  @UseGuards(OptionalJwtAuthGuard)
   async getSimilarVariants(
     @Param('id', ParseIntPipe) id: number,
     @Query('limit') limit?: number,
+    @CurrentUser() user?: JwtPayload,
   ): Promise<ReturnVariantsDto> {
-    return await this.service.getSimilarVariants(id, limit);
+    return await this.service.getSimilarVariants(id, limit, user?.sub);
   }
 
   /**
    * Busca un único producto mediante su id.
    *
    * @param id Id del producto buscado.
+   * @param user - Usuario autenticado (opcional), para marcar variantes en su carrito.
    * @returns DTO completo del producto encontrado: id, modelo, descripción, precio,
    * tipo, material, marca, variantes (con imagen), colores y talles.
    */
   @Get(':id')
-  async getOne(@Param('id', ParseIntPipe) id: number): Promise<ReturnFullPorductDto> {
-    return await this.service.getOne(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getOne(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnFullPorductDto> {
+    return await this.service.getOne(id, user?.sub);
   }
 
   /**
    * Obtiene todas las variantes de un producto especifico.
    *
    * @param id Id del producto.
+   * @param user - Usuario autenticado (opcional), para marcar variantes en su carrito.
    * @returns Variantes del producto.
    */
   @Get(':id/variants')
-  async getVariants(@Param('id', ParseIntPipe) id: number): Promise<ReturnVariantsDto> {
-    return await this.service.getOneVariant(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async getVariants(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: JwtPayload | undefined,
+  ): Promise<ReturnVariantsDto> {
+    return await this.service.getOneVariant(id, user?.sub);
   }
 }

@@ -17,7 +17,7 @@ const query: CatalogQuery = {
   order: 'asc',
 };
 
-const makeProduct = (id: number): CatalogProduct => ({
+const makeProduct = (id: number, overrides: Partial<CatalogProduct> = {}): CatalogProduct => ({
   id,
   model: `Modelo ${id}`,
   description: null,
@@ -28,10 +28,16 @@ const makeProduct = (id: number): CatalogProduct => ({
   image: { width: 600, height: 600, url: `/img-${id}.jpg` },
   color: 'black',
   colors: ['black', 'white'],
+  ...overrides,
 });
 
-const makePage = (ids: number[], page: number, totalPages: number): CatalogResponse => ({
-  data: ids.map(makeProduct),
+const makePage = (
+  ids: number[],
+  page: number,
+  totalPages: number,
+  overridesById?: Record<number, Partial<CatalogProduct>>,
+): CatalogResponse => ({
+  data: ids.map((id) => makeProduct(id, overridesById?.[id])),
   pagination: { total: 4, page, limit: 2, totalPages },
 });
 
@@ -46,6 +52,31 @@ describe('ProductGrid', () => {
     expect(screen.getAllByTestId('product-card')).toHaveLength(2);
     expect(screen.getAllByTestId('product-card-title')[0]).toHaveTextContent('Modelo 1');
     expect(screen.getAllByTestId('product-card-original-price')[0]).toHaveTextContent('$100');
+  });
+
+  it('pasa variantId e inCart a cada tarjeta de producto', () => {
+    render(
+      <ProductGrid
+        initial={makePage([1, 2], 1, 1, {
+          1: { variantId: 10, inCart: true },
+          2: { variantId: 20, inCart: false },
+        })}
+        query={query}
+      />
+    );
+
+    const cards = screen.getAllByTestId('product-card');
+    expect(cards).toHaveLength(2);
+
+    // Producto 1 está en el carrito: enlace al carrito, no botón de agregar.
+    const cart0 = cards[0].querySelector('[data-testid="product-card-cart"]') as HTMLElement;
+    expect(cart0.tagName).toBe('A');
+    expect(cart0).toHaveAttribute('href', '/cart');
+
+    // Producto 2 no está en el carrito: botón de agregar.
+    const cart1 = cards[1].querySelector('[data-testid="product-card-cart"]') as HTMLElement;
+    expect(cart1.tagName).toBe('BUTTON');
+    expect(cart1).toHaveAttribute('aria-label', 'Agregar al carrito');
   });
 
   it('muestra los colores de cada producto en la tarjeta', () => {
