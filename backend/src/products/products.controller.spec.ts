@@ -1,6 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from './products.controller';
-import { ProductsService } from './products.service';
+import { CatalogService } from './catalog.service';
+import { HeaderFiltersService } from './header-filters.service';
+import { ProductDetailService } from './product-detail.service';
+import { VariantService } from './variant.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
@@ -29,16 +32,10 @@ import { product, product_variant } from '../generated/prisma/client';
  * Mock del servicio. El controlador se testa de forma aislada,
  * sin llamar a la base de datos ni instalar el módulo real.
  */
-const mockService = {
-  getMany: jest.fn(),
-  search: jest.fn(),
-  getOne: jest.fn(),
-  getManyVariants: jest.fn(),
-  getOneVariant: jest.fn(),
-  getVariants: jest.fn(),
-  getFilters: jest.fn(),
-  getSimilarVariants: jest.fn(),
-};
+const mockCatalogService = { getMany: jest.fn(), search: jest.fn(), getFilters: jest.fn() };
+const mockDetailService = { getOne: jest.fn(), getOneVariant: jest.fn() };
+const mockVariantService = { getManyVariants: jest.fn(), getSimilarVariants: jest.fn() };
+const mockHeaderFiltersService = { getHeaderFilters: jest.fn() };
 
 describe('ProductsController', () => {
   let controller: ProductsController;
@@ -68,7 +65,12 @@ describe('ProductsController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],
-      providers: [{ provide: ProductsService, useValue: mockService }],
+      providers: [
+        { provide: CatalogService, useValue: mockCatalogService },
+        { provide: ProductDetailService, useValue: mockDetailService },
+        { provide: VariantService, useValue: mockVariantService },
+        { provide: HeaderFiltersService, useValue: mockHeaderFiltersService },
+      ],
     })
       .overrideGuard(OptionalJwtAuthGuard)
       .useValue(mockOptionalJwtAuthGuard)
@@ -84,11 +86,11 @@ describe('ProductsController', () => {
         data: [baseProduct],
         pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
       };
-      mockService.getMany.mockResolvedValue(expected);
+      mockCatalogService.getMany.mockResolvedValue(expected);
 
       const result = await controller.getMany(query, undefined);
 
-      expect(mockService.getMany).toHaveBeenCalledWith(query, undefined);
+      expect(mockCatalogService.getMany).toHaveBeenCalledWith(query, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -100,11 +102,11 @@ describe('ProductsController', () => {
         data: [baseProduct],
         pagination: { total: 1, page: 1, limit: 5, totalPages: 1 },
       };
-      mockService.search.mockResolvedValue(expected);
+      mockCatalogService.search.mockResolvedValue(expected);
 
       const result = await controller.search(query);
 
-      expect(mockService.search).toHaveBeenCalledWith(query);
+      expect(mockCatalogService.search).toHaveBeenCalledWith(query);
       expect(result).toEqual(expected);
     });
 
@@ -114,7 +116,7 @@ describe('ProductsController', () => {
         data: [],
         pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
       };
-      mockService.search.mockResolvedValue(expected);
+      mockCatalogService.search.mockResolvedValue(expected);
 
       const result = await controller.search(query);
 
@@ -135,11 +137,11 @@ describe('ProductsController', () => {
         price: { min: 10, max: 20 },
         size: { min: 38, max: 44 },
       };
-      mockService.getFilters.mockResolvedValue(expected);
+      mockCatalogService.getFilters.mockResolvedValue(expected);
 
       const result = await controller.getFilters(query);
 
-      expect(mockService.getFilters).toHaveBeenCalledWith(query);
+      expect(mockCatalogService.getFilters).toHaveBeenCalledWith(query);
       expect(result).toEqual(expected);
     });
   });
@@ -158,11 +160,11 @@ describe('ProductsController', () => {
         colors: ['white'],
         sizes: [42],
       };
-      mockService.getOne.mockResolvedValue(expected);
+      mockDetailService.getOne.mockResolvedValue(expected);
 
       const result = await controller.getOne(1, undefined);
 
-      expect(mockService.getOne).toHaveBeenCalledWith(1, undefined);
+      expect(mockDetailService.getOne).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -174,11 +176,11 @@ describe('ProductsController', () => {
         data: [baseVariant],
         pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
       };
-      mockService.getManyVariants.mockResolvedValue(expected);
+      mockVariantService.getManyVariants.mockResolvedValue(expected);
 
       const result = await controller.getManyVariants(query, undefined);
 
-      expect(mockService.getManyVariants).toHaveBeenCalledWith(query, undefined);
+      expect(mockVariantService.getManyVariants).toHaveBeenCalledWith(query, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -190,11 +192,11 @@ describe('ProductsController', () => {
         data: [variantWithProduct],
         pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
       };
-      mockService.getOneVariant.mockResolvedValue(expected);
+      mockDetailService.getOneVariant.mockResolvedValue(expected);
 
       const result = await controller.getOneVariant(1, undefined);
 
-      expect(mockService.getOneVariant).toHaveBeenCalledWith(1, undefined);
+      expect(mockDetailService.getOneVariant).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -206,11 +208,11 @@ describe('ProductsController', () => {
         data: variants,
         pagination: { total: 1, page: 0, limit: 1, totalPages: 0 },
       };
-      mockService.getOneVariant.mockResolvedValue(expected);
+      mockDetailService.getOneVariant.mockResolvedValue(expected);
 
       const result = await controller.getVariants(1, undefined);
 
-      expect(mockService.getOneVariant).toHaveBeenCalledWith(1, undefined);
+      expect(mockDetailService.getOneVariant).toHaveBeenCalledWith(1, undefined);
       expect(result).toEqual(expected);
     });
   });
@@ -221,11 +223,23 @@ describe('ProductsController', () => {
         data: [baseVariant],
         pagination: { total: 1, page: 1, limit: 10, totalPages: 1 },
       };
-      mockService.getSimilarVariants.mockResolvedValue(expected);
+      mockVariantService.getSimilarVariants.mockResolvedValue(expected);
 
       const result = await controller.getSimilarVariants(1, 5, undefined);
 
-      expect(mockService.getSimilarVariants).toHaveBeenCalledWith(1, 5, undefined);
+      expect(mockVariantService.getSimilarVariants).toHaveBeenCalledWith(1, 5, undefined);
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getHeaderFilters', () => {
+    it('should call headerFiltersService.getHeaderFilters and return its result', async () => {
+      const expected = { categories: [], brands: [] };
+      mockHeaderFiltersService.getHeaderFilters.mockResolvedValue(expected);
+
+      const result = await controller.getHeaderFilters();
+
+      expect(mockHeaderFiltersService.getHeaderFilters).toHaveBeenCalled();
       expect(result).toEqual(expected);
     });
   });

@@ -1,5 +1,8 @@
 import { Controller, Get, Param, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
-import { ProductsService } from './products.service';
+import { CatalogService } from './catalog.service';
+import { HeaderFiltersService } from './header-filters.service';
+import { ProductDetailService } from './product-detail.service';
+import { VariantService } from './variant.service';
 import { ReturnProductsDto } from './dto/return-product.dto';
 import { ReturnFullPorductDto } from './dto/return-full-product.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
@@ -17,7 +20,12 @@ import type { JwtPayload } from '../auth/current-user.decorator';
  */
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly service: ProductsService) {}
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly detail: ProductDetailService,
+    private readonly variants: VariantService,
+    private readonly headerFilters: HeaderFiltersService,
+  ) {}
 
   /**
    * Busca varios productos en la base de datos.
@@ -32,7 +40,7 @@ export class ProductsController {
     @Query() query: CatalogQueryDto,
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnProductsDto> {
-    return await this.service.getMany(query, user?.sub);
+    return await this.catalog.getMany(query, user?.sub);
   }
 
   /**
@@ -44,7 +52,7 @@ export class ProductsController {
    */
   @Get('search')
   async search(@Query() query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
-    return await this.service.search(query);
+    return await this.catalog.search(query);
   }
 
   /**
@@ -55,7 +63,7 @@ export class ProductsController {
    */
   @Get('filters')
   async getFilters(@Query() query: CatalogQueryDto): Promise<ReturnFiltersDto> {
-    return await this.service.getFilters(query);
+    return await this.catalog.getFilters(query);
   }
 
   /**
@@ -71,7 +79,7 @@ export class ProductsController {
     @Query() query: ProductsQueryDto,
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnVariantsDto> {
-    return await this.service.getManyVariants(query, user?.sub);
+    return await this.variants.getManyVariants(query, user?.sub);
   }
 
   /**
@@ -80,7 +88,7 @@ export class ProductsController {
    */
   @Get('header-filters')
   async getHeaderFilters(): Promise<ReturnHeaderFiltersDto> {
-    return await this.service.getHeaderFilters();
+    return await this.headerFilters.getHeaderFilters();
   }
 
   /**
@@ -96,7 +104,7 @@ export class ProductsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnVariantsDto> {
-    return await this.service.getOneVariant(id, user?.sub);
+    return await this.detail.getOneVariant(id, user?.sub);
   }
 
   /**
@@ -118,7 +126,7 @@ export class ProductsController {
     @Query('limit') limit?: number,
     @CurrentUser() user?: JwtPayload,
   ): Promise<ReturnVariantsDto> {
-    return await this.service.getSimilarVariants(id, limit, user?.sub);
+    return await this.variants.getSimilarVariants(id, limit, user?.sub);
   }
 
   /**
@@ -135,7 +143,7 @@ export class ProductsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnFullPorductDto> {
-    return await this.service.getOne(id, user?.sub);
+    return await this.detail.getOne(id, user?.sub);
   }
 
   /**
@@ -151,6 +159,6 @@ export class ProductsController {
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnVariantsDto> {
-    return await this.service.getOneVariant(id, user?.sub);
+    return await this.detail.getOneVariant(id, user?.sub);
   }
 }
