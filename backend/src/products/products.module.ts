@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { ProductsService } from './products.service';
 import { CatalogService } from './catalog.service';
 import { HeaderFiltersService } from './header-filters.service';
 import { ProductDetailService } from './product-detail.service';
@@ -11,14 +10,8 @@ import { StockAvailabilityModule } from '../common/stock-availability.module';
 
 @Module({
   imports: [AuthModule, StorageModule, StockAvailabilityModule],
-  providers: [
-    ProductsService,
-    CatalogService,
-    VariantService,
-    ProductDetailService,
-    HeaderFiltersService,
-  ],
+  providers: [CatalogService, VariantService, ProductDetailService, HeaderFiltersService],
   controllers: [ProductsController],
-  exports: [ProductsService, CatalogService],
+  exports: [CatalogService],
 })
 export class ProductsModule {}
