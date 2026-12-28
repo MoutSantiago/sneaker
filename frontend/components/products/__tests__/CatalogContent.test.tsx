@@ -2,15 +2,28 @@ import { render, screen, cleanup } from '@testing-library/react';
 import CatalogContent from '../CatalogContent';
 import { getCatalogFilters, getCatalogProducts } from '@/lib/api/products';
 import type { CatalogFiltersResponse, CatalogProduct, CatalogResponse } from '@/types';
+import { useSearchParams } from 'next/navigation';
 
 jest.mock('@/lib/api/products', () => ({
   getCatalogProducts: jest.fn(),
   getCatalogFilters: jest.fn(),
 }));
 jest.mock('@/app/search/actions', () => ({ loadMoreProducts: jest.fn() }));
+jest.mock('next/navigation', () => ({
+  useSearchParams: jest.fn(),
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn().mockResolvedValue(undefined),
+    back: jest.fn(),
+    locale: undefined,
+  }),
+  usePathname: jest.fn().mockReturnValue('/'),
+}));
 
 const mockProducts = getCatalogProducts as jest.MockedFunction<typeof getCatalogProducts>;
 const mockFilters = getCatalogFilters as jest.MockedFunction<typeof getCatalogFilters>;
+const mockUseSearchParams = useSearchParams as jest.MockedFunction<typeof useSearchParams>;
 
 const makeProduct = (id: number): CatalogProduct => ({
   id,
@@ -42,10 +55,19 @@ const filters: CatalogFiltersResponse = {
 /**
  * Renderiza el componente con los parámetros de URL indicados.
  *
- * @param params - Parámetros de la URL.
+ * @param params - Parámetros de la URL (clave → valor o lista de valores).
  */
-function renderContent(params: Record<string, string | string[] | undefined> = {}) {
-  return render(<CatalogContent searchParams={params} />);
+function renderContent(params: Record<string, string | string[]> = {}) {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (Array.isArray(value)) {
+      value.forEach((v) => searchParams.append(key, v));
+    } else {
+      searchParams.set(key, value);
+    }
+  }
+  mockUseSearchParams.mockReturnValue(searchParams);
+  return render(<CatalogContent />);
 }
 
 describe('CatalogContent', () => {

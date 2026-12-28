@@ -120,15 +120,6 @@ export interface TypeChipsProps {
 }
 
 /**
- * Props del componente CatalogContent.
- * @interface CatalogContentProps
- */
-export interface CatalogContentProps {
-  /** Parámetros de la URL, tal como los entrega Next.js. */
-  searchParams: Record<string, string | string[] | undefined>;
-}
-
-/**
  * Props del componente FiltersPanel.
  * @interface FiltersPanelProps
  */
