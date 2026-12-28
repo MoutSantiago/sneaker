@@ -22,7 +22,6 @@ export interface FilterPanelProps {
   filters: HeaderFilters;
   loading: boolean;
   onSelect: (param: string, value: string) => void;
-  onClose: () => void;
 }
 
 // Logos de marca por nombre (recurso de presentación; el listado de marcas viene de la DB).
@@ -88,7 +87,6 @@ export function FilterPanel({
   filters,
   loading,
   onSelect,
-  onClose,
 }: FilterPanelProps) {
   if (!isOpen) return null;
 

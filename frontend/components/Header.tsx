@@ -242,7 +242,6 @@ function Header(
           filters={filters}
           loading={loading}
           onSelect={handleFilterSelect}
-          onClose={closeFilter}
         />
 
         {isFilterOpen && (

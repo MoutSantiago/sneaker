@@ -32,10 +32,9 @@ export function SearchOverlay({
   onClear,
   inputRef,
 }: SearchOverlayProps) {
-  if (!isOpen) return null;
-
   // Foco en el input al abrir el buscador
   useEffect(() => {
+    if (!isOpen) return;
     inputRef.current?.focus();
   }, [isOpen, inputRef]);
 
@@ -60,6 +59,8 @@ export function SearchOverlay({
     },
     [onClose],
   );
+
+  if (!isOpen) return null;
 
   return (
     <div
