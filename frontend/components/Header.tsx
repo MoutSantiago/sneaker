@@ -120,8 +120,8 @@ function Header(
   );
 
   const handleFilterSelect = useCallback(
-    async (param: string, value: string) => {
-      await router.push(`/search?${param}=${encodeURIComponent(value)}`);
+    (param: string, value: string) => {
+      router.push(`/search?${param}=${encodeURIComponent(value)}`);
       closeFilter();
     },
     [router, closeFilter],
