@@ -334,4 +334,143 @@ describe('VariantService', () => {
       expect(result.data[0].sale_percentage).toBeUndefined();
     });
   });
+
+  describe('getSimilarVariants', () => {
+    it('should return variants of similar products based on shared attributes', async () => {
+      const sourceProduct = {
+        id: 1,
+        model: 'Air Max 90',
+        type: 'SHOE',
+        material: 'Cuero',
+        brand_id: 1,
+        has_category: [{ category_id: 10 }],
+        has_tag: [{ tag_id: 20 }],
+        product_use: [{ usage_id: 30 }],
+      };
+      const similarVariants = [
+        {
+          id: 100,
+          product_id: 2,
+          size: { toString: () => '42' } as product_variant['size'],
+          color: 'white',
+          stock: 10,
+          priority: 3,
+          image_id: null,
+          product: {
+            id: 2,
+            model: 'Nike Runner',
+            type: 'SHOE',
+            material: 'Cuero',
+            brand_id: 1,
+            has_category: [],
+            has_tag: [],
+            product_use: [],
+          },
+          image: null,
+        },
+      ];
+      mockPrisma.product.findUnique.mockResolvedValue(sourceProduct);
+      mockPrisma.product_variant.findMany
+        .mockResolvedValueOnce(similarVariants)
+        .mockResolvedValueOnce([
+          { product_id: 2, color: 'white' },
+          { product_id: 2, color: 'black' },
+        ]);
+
+      const result = await service.getSimilarVariants(1, 10);
+
+      expect(mockPrisma.product.findUnique).toHaveBeenCalledWith({
+        where: { id: 1 },
+        include: {
+          brand: true,
+          has_category: { include: { category: true } },
+          has_tag: { include: { tag: true } },
+          product_use: { include: { usage: true } },
+        },
+      });
+      expect(mockPrisma.product_variant.findMany).toHaveBeenCalledWith({
+        where: {
+          product: {
+            id: { not: 1 },
+            OR: [
+              { type: 'SHOE' },
+              { brand_id: 1 },
+              { material: 'Cuero' },
+              { has_category: { some: { category_id: { in: [10] } } } },
+              { has_tag: { some: { tag_id: { in: [20] } } } },
+              { product_use: { some: { usage_id: { in: [30] } } } },
+            ],
+          },
+          priority: { gt: 0 },
+        },
+        include: {
+          product: {
+            include: {
+              has_category: true,
+              has_tag: true,
+              product_use: true,
+            },
+          },
+          image: true,
+        },
+      });
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0].product_id).toBe(2);
+      expect(result.colors).toEqual([]);
+      expect(result.pagination.total).toBe(1);
+    });
+
+    it('should throw NotFoundException when source product does not exist', async () => {
+      mockPrisma.product.findUnique.mockResolvedValue(null);
+
+      await expect(service.getSimilarVariants(999, 10)).rejects.toThrow(NotFoundException);
+      await expect(service.getSimilarVariants(999)).rejects.toThrow(
+        'Product with id 999 not found.',
+      );
+    });
+
+    it('should drop variants with zero available stock', async () => {
+      const sourceProduct = {
+        id: 1,
+        model: 'Air Max 90',
+        type: 'SHOE',
+        material: 'Cuero',
+        brand_id: 1,
+        has_category: [],
+        has_tag: [],
+        product_use: [],
+      };
+      const variants = [
+        {
+          id: 100,
+          product_id: 2,
+          size: { toString: () => '42' } as product_variant['size'],
+          color: 'white',
+          stock: 10,
+          priority: 3,
+          image_id: null,
+          product: {
+            id: 2,
+            type: 'SHOE',
+            material: 'Cuero',
+            brand_id: 1,
+            has_category: [],
+            has_tag: [],
+            product_use: [],
+          },
+          image: null,
+        },
+      ];
+      mockPrisma.product.findUnique.mockResolvedValue(sourceProduct);
+      mockPrisma.product_variant.findMany
+        .mockResolvedValueOnce(variants)
+        .mockResolvedValueOnce([{ product_id: 2, color: 'white' }]);
+
+      mockStockAvailability.getAvailableStocks.mockResolvedValue(new Map([[100, 0]]));
+
+      const result = await service.getSimilarVariants(1, 10);
+
+      expect(result.data).toHaveLength(0);
+    });
+  });
 });
