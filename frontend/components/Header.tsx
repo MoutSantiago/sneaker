@@ -114,7 +114,7 @@ function Header(
       const value = text.trim();
       if (!value) return;
       router.push(`/search?q=${encodeURIComponent(value)}`);
-      setIsOpen(false);
+      setTimeout(() => setIsOpen(false), 0);
     },
     [router],
   );
@@ -122,7 +122,7 @@ function Header(
   const handleFilterSelect = useCallback(
     (param: string, value: string) => {
       router.push(`/search?${param}=${encodeURIComponent(value)}`);
-      closeFilter();
+      setTimeout(() => closeFilter(), 0);
     },
     [router, closeFilter],
   );
