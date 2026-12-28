@@ -5,6 +5,7 @@ import { StockAvailabilityService } from '../common/stock-availability.service';
 import { CatalogService } from '../products/catalog.service';
 import { ReturnCart } from './dto/return-cart.dto';
 import { ReturnShipment } from './dto/return-shipment.dto';
+import type { Prisma } from '../generated/prisma/client';
 
 const RESERVE_MS = 10 * 60 * 1000;
 const BASE_SHIPMENT = 20000;
@@ -23,28 +24,44 @@ export class CartService {
   ) {}
 
   /**
+   * Obtiene el carrito del usuario y lo crea si todavía no existe.
+   *
+   * @param client - Cliente de Prisma: el de una transacción o el general
+   * @param userId - ID del usuario dueño del carrito
+   * @param include - Relaciones a traer junto con el carrito (opcional)
+   * @returns El carrito del usuario, con las relaciones pedidas
+   */
+  private getOrCreateCart<T extends Prisma.cartInclude = Record<never, never>>(
+    client: Prisma.TransactionClient,
+    userId: number,
+    include?: T,
+  ) {
+    return client.cart.upsert({
+      where: { user_id: userId },
+      update: {},
+      create: { user_id: userId },
+      include,
+    }) as unknown as Promise<Prisma.cartGetPayload<{ include: T }>>;
+  }
+
+  /**
    * Obtiene toda la información relevante del carrito de un cliente
    *
    * @param userId - ID del usuario propietario del carrito
    * @returns Precio total del carrito con todos sus items
    */
   async getCart(userId: number): Promise<ReturnCart> {
-    const cart = await this.prisma.cart.upsert({
-      where: { user_id: userId },
-      update: {},
-      create: { user_id: userId },
-      include: {
-        cart_item: {
-          include: {
-            product_variant: {
-              include: {
-                image: true,
-                product: {
-                  include: {
-                    has_category: { include: { category: true } },
-                    has_tag: { include: { tag: true } },
-                    product_use: { include: { usage: true } },
-                  },
+    const cart = await this.getOrCreateCart(this.prisma, userId, {
+      cart_item: {
+        include: {
+          product_variant: {
+            include: {
+              image: true,
+              product: {
+                include: {
+                  has_category: { include: { category: true } },
+                  has_tag: { include: { tag: true } },
+                  product_use: { include: { usage: true } },
                 },
               },
             },
@@ -113,11 +130,7 @@ export class CartService {
       });
       if (!variant) throw new NotFoundException(`Variante con id ${variantId} no encontrado.`);
 
-      const cart = await tx.cart.upsert({
-        where: { user_id: userId },
-        update: {},
-        create: { user_id: userId },
-      });
+      const cart = await this.getOrCreateCart(tx, userId);
 
       const key = { cart_id: cart.id, product_variant_id: variantId };
       const item = await tx.cart_item.findUnique({
@@ -165,11 +178,7 @@ export class CartService {
    */
   async removeProduct(variantId: number, userId: number) {
     return this.prisma.$transaction(async (tx) => {
-      const cart = await tx.cart.upsert({
-        where: { user_id: userId },
-        update: {},
-        create: { user_id: userId },
-      });
+      const cart = await this.getOrCreateCart(tx, userId);
 
       const key = { cart_id: cart.id, product_variant_id: variantId };
       const item = await tx.cart_item.findUnique({
@@ -200,11 +209,7 @@ export class CartService {
    */
   async deleteProduct(variantId: number, userId: number) {
     return this.prisma.$transaction(async (tx) => {
-      const cart = await tx.cart.upsert({
-        where: { user_id: userId },
-        update: {},
-        create: { user_id: userId },
-      });
+      const cart = await this.getOrCreateCart(tx, userId);
 
       const key = { cart_id: cart.id, product_variant_id: variantId };
       const item = await tx.cart_item.findUnique({
@@ -226,11 +231,7 @@ export class CartService {
    * @returns Resultado de la eliminación de los ítems
    */
   async emptyCart(userId: number) {
-    const cart = await this.prisma.cart.upsert({
-      where: { user_id: userId },
-      update: {},
-      create: { user_id: userId },
-    });
+    const cart = await this.getOrCreateCart(this.prisma, userId);
 
     return this.prisma.cart_item.deleteMany({ where: { cart_id: cart.id } });
   }
