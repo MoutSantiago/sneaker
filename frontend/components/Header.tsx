@@ -229,14 +229,6 @@ function Header(
           onSelect={handleFilterSelect}
         />
 
-        {isFilterOpen && (
-          <div
-            className={styles['filter--backdrop']}
-            onClick={closeFilter}
-            data-testid='filter-overlay'
-          />
-        )}
-
         <SearchOverlay
           isOpen={isOpen}
           query={query}
@@ -248,6 +240,14 @@ function Header(
           inputRef={inputRef}
         />
       </header>
+
+      {isFilterOpen && (
+        <div
+          className={styles['filter--backdrop']}
+          onClick={closeFilter}
+          data-testid='filter-overlay'
+        />
+      )}
     </>
   );
 }
