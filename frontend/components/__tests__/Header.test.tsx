@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import Header from '../Header';
 
 describe('Header', () => {
@@ -45,5 +45,18 @@ describe('Header', () => {
     render(<Header />);
     const lists = screen.getAllByRole('list');
     expect(lists).toHaveLength(2);
+  });
+
+  it('abre el panel de filtros al hacer click en Categorías', () => {
+    render(<Header />);
+    fireEvent.click(screen.getByText('Categorias'));
+    expect(screen.getByTestId('filter-modal')).toBeInTheDocument();
+  });
+
+  it('abre el overlay de búsqueda al hacer click en el icono de búsqueda', () => {
+    render(<Header />);
+    fireEvent.click(screen.getByTestId('icon-search'));
+    expect(screen.getByTestId('search-overlay')).toBeInTheDocument();
+    expect(screen.getByText('Busca tu producto')).toBeInTheDocument();
   });
 });
