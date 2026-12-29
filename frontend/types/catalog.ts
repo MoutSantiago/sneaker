@@ -43,6 +43,8 @@ export interface CatalogProduct {
   colors?: string[];
   /** ID de la variante a agregar al carrito. Si no se provee, el ícono del carrito navega a /cart. */
   variantId?: number;
+  /** Talle de la variante representativa cuya imagen se muestra. */
+  size?: number;
   /** Indica si la variante ya está en el carrito del usuario. */
   inCart?: boolean;
 }
