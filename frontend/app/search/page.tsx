@@ -8,10 +8,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * Página pública del catálogo (`/search`). Los filtros y el orden viajan en la URL.
- * `CatalogContent` lee los parámetros directamente con `useSearchParams` (reactivo a la
- * navegación de cliente), así se envuelve en `<Suspense>` para permitir el prerenderizado
- * sin bloquear en datos de runtime.
+ * Página pública del catálogo (`/search`). Los filtros y el orden viajan en la URL,
+ * que es la fuente de verdad: `CatalogContent` lee `useSearchParams` de forma reactiva
+ * y cada cambio de filtro actualiza la URL con `router.push`, así los productos se
+ * refrescan inmediatamente sin desfase. Se envuelve en `<Suspense>` para permitir el
+ * prerenderizado sin bloquear en datos de runtime.
  *
  * @returns {JSX.Element} Página del catálogo.
  */
