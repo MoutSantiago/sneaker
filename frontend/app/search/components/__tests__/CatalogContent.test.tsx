@@ -66,7 +66,7 @@ function renderContent(params: Record<string, string | string[]> = {}) {
       searchParams.set(key, value);
     }
   }
-  mockUseSearchParams.mockReturnValue(searchParams);
+  mockUseSearchParams.mockReturnValue(searchParams as any);
   return render(<CatalogContent />);
 }
 
@@ -99,11 +99,11 @@ describe('CatalogContent', () => {
     expect(count).not.toHaveTextContent('1 resultados');
   });
 
-  it('pide productos y filtros con la selección de la URL', async () => {
+  it('pide productos y filtros con la selección de la URL (sin el tipo, que se filtra en cliente)', async () => {
     renderContent({ type: 'SHOE', brand: 'Nike' });
 
     await screen.findByTestId('catalog-count');
-    const expected = expect.objectContaining({ type: ['SHOE'], brand: ['Nike'] });
+    const expected = expect.objectContaining({ type: [], brand: ['Nike'] });
     expect(mockProducts).toHaveBeenCalledWith(expected);
     expect(mockFilters).toHaveBeenCalledWith(expected);
   });

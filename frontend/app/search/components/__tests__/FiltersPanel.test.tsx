@@ -2,12 +2,6 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 import FiltersPanel from '../FiltersPanel';
 import type { CatalogFiltersResponse, CatalogQuery } from '@/types';
 
-const mockPush = jest.fn();
-
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: mockPush }),
-}));
-
 const emptyQuery: CatalogQuery = {
   brand: [],
   type: [],
@@ -43,87 +37,94 @@ describe('FiltersPanel', () => {
     cleanup();
   });
 
-  it('muestra los cinco grupos con los títulos del diseño', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+  it('muestra los cuatro grupos con los títulos del diseño', () => {
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
 
-    for (const title of ['Colores', 'Marcas', 'Usos', 'Tipos', 'Artículos']) {
+    for (const title of ['Colores', 'Marcas', 'Usos', 'Tipos']) {
       expect(screen.getByRole('group', { name: title })).toBeInTheDocument();
     }
   });
 
   it('muestra los nombres traducidos y los contadores', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
 
     expect(screen.getByLabelText('Negro')).toBeInTheDocument();
     expect(screen.getByLabelText('Azul marino')).toBeInTheDocument();
     expect(screen.getByLabelText('Entrenamiento')).toBeInTheDocument();
-    expect(screen.getByLabelText('Zapatillas')).toBeInTheDocument();
     expect(within(screen.getByTestId('filter-group-brand')).getByText('12')).toBeInTheDocument();
   });
 
   it('no muestra un grupo sin opciones', () => {
-    render(<FiltersPanel query={emptyQuery} filters={{ ...filters, usages: [] }} />);
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={{ ...filters, usages: [] }} onChange={onChange} />);
 
     expect(screen.queryByRole('group', { name: 'Usos' })).not.toBeInTheDocument();
   });
 
   it('marca las opciones de la selección actual', () => {
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} />);
+    const onChange = jest.fn();
+    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} onChange={onChange} />);
 
     expect(screen.getByLabelText('Nike')).toBeChecked();
     expect(screen.getByLabelText('Puma')).not.toBeChecked();
   });
 
   it('deshabilita las opciones sin productos, salvo que estén elegidas', () => {
-    const { rerender } = render(<FiltersPanel query={emptyQuery} filters={filters} />);
+    const onChange = jest.fn();
+    const { rerender } = render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
     expect(screen.getByLabelText('Puma')).toBeDisabled();
 
-    rerender(<FiltersPanel query={{ ...emptyQuery, brand: ['Puma'] }} filters={filters} />);
+    rerender(<FiltersPanel query={{ ...emptyQuery, brand: ['Puma'] }} filters={filters} onChange={onChange} />);
     expect(screen.getByLabelText('Puma')).toBeEnabled();
   });
 
-  it('agrega el filtro a la URL al tildar una opción', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+  it('avisó al padre con el filtro al tildar una opción', () => {
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
 
     fireEvent.click(screen.getByLabelText('Nike'));
 
-    expect(mockPush).toHaveBeenCalledWith('/search?brand=Nike', { scroll: false });
+    expect(onChange).toHaveBeenCalledWith({ ...emptyQuery, brand: ['Nike'] });
   });
 
-  it('saca el filtro de la URL al destildar una opción', () => {
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike', 'Puma'] }} filters={filters} />);
+  it('saca el filtro al destildar una opción', () => {
+    const onChange = jest.fn();
+    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike', 'Puma'] }} filters={filters} onChange={onChange} />);
 
     fireEvent.click(screen.getByLabelText('Nike'));
 
-    expect(mockPush).toHaveBeenCalledWith('/search?brand=Puma', { scroll: false });
+    expect(onChange).toHaveBeenCalledWith({ ...emptyQuery, brand: ['Puma'] });
   });
 
   it('conserva los demás filtros y el orden', () => {
+    const onChange = jest.fn();
     const query: CatalogQuery = { ...emptyQuery, color: ['black'], sortBy: 'price' };
-    render(<FiltersPanel query={query} filters={filters} />);
+    render(<FiltersPanel query={query} filters={filters} onChange={onChange} />);
 
     fireEvent.click(screen.getByLabelText('Nike'));
 
-    expect(mockPush).toHaveBeenCalledWith('/search?brand=Nike&color=black&sortBy=price', {
-      scroll: false,
+    expect(onChange).toHaveBeenCalledWith({
+      ...query,
+      brand: ['Nike'],
     });
   });
 
   it('usa el parámetro correcto en cada grupo', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
-
-    fireEvent.click(screen.getByLabelText('Zapatillas'));
-    expect(mockPush).toHaveBeenLastCalledWith('/search?type=SHOE', { scroll: false });
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
 
     fireEvent.click(within(screen.getByTestId('filter-group-category')).getByLabelText('Running'));
-    expect(mockPush).toHaveBeenLastCalledWith('/search?category=Running', { scroll: false });
+    expect(onChange).toHaveBeenLastCalledWith({ ...emptyQuery, category: ['Running'] });
 
     fireEvent.click(screen.getByLabelText('Entrenamiento'));
-    expect(mockPush).toHaveBeenLastCalledWith('/search?usage=training', { scroll: false });
+    expect(onChange).toHaveBeenLastCalledWith({ ...emptyQuery, usage: ['training'] });
   });
 
   it('muestra los rangos de precio y talle con la cantidad de productos', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
 
     expect(screen.getByRole('group', { name: 'Precio' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Talle' })).toBeInTheDocument();
@@ -131,30 +132,33 @@ describe('FiltersPanel', () => {
   });
 
   it('no muestra un rango sin datos', () => {
+    const onChange = jest.fn();
     const noPrice = { ...filters, price: { min: null, max: null } };
-    render(<FiltersPanel query={emptyQuery} filters={noPrice} />);
+    render(<FiltersPanel query={emptyQuery} filters={noPrice} onChange={onChange} />);
 
     expect(screen.queryByRole('group', { name: 'Precio' })).not.toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Talle' })).toBeInTheDocument();
   });
 
-  it('agrega el precio a la URL al soltar el slider', () => {
-    render(<FiltersPanel query={emptyQuery} filters={filters} />);
+  it('avisó al padre con el precio al soltar el slider', () => {
+    const onChange = jest.fn();
+    render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
     const low = screen.getByLabelText('Precio mínimo');
 
     fireEvent.change(low, { target: { value: '60' } });
     fireEvent.pointerUp(low);
 
-    expect(mockPush).toHaveBeenCalledWith('/search?minPrice=60', { scroll: false });
+    expect(onChange).toHaveBeenCalledWith({ ...emptyQuery, minPrice: 60 });
   });
 
-  it('agrega el talle a la URL y conserva los demás filtros', () => {
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} />);
+  it('avisó al padre con el talle y conserva los demás filtros', () => {
+    const onChange = jest.fn();
+    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} onChange={onChange} />);
     const high = screen.getByLabelText('Talle máximo');
 
     fireEvent.change(high, { target: { value: '42' } });
     fireEvent.pointerUp(high);
 
-    expect(mockPush).toHaveBeenCalledWith('/search?brand=Nike&maxSize=42', { scroll: false });
+    expect(onChange).toHaveBeenCalledWith({ ...emptyQuery, brand: ['Nike'], maxSize: 42 });
   });
 });

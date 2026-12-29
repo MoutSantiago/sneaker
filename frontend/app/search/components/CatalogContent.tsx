@@ -1,91 +1,154 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import ProductGrid from './ProductGrid';
 import FiltersPanel from './FiltersPanel';
 import SortSelect from './SortSelect';
 import TypeChips from './TypeChips';
+import CatalogLayout from './CatalogLayout';
 import { getCatalogFilters, getCatalogProducts } from '@/lib/api/products';
 import { buildSearchHref, parseCatalogQuery } from '@/lib/catalog-query';
+import type { CatalogQuery, ProductType, SortField, SortOrder } from '@/types';
 import styles from './CatalogContent.module.css';
-import CatalogLayout from './CatalogLayout';
 
 /**
- * Cuerpo del contenido del catálogo: lee los parámetros de la URL, consulta productos y filtros,
- * y renderiza la UI. Se monta de nuevo cada vez que cambia la URL (gracias a la `key` del
- * componente padre), así los datos siempre coinciden con el filtro seleccionado.
- *
- * @component
- * @returns {JSX.Element} Encabezado y grilla del catálogo
+ * Quita el filtro de tipo de una query de catálogo. El tipo se maneja aparte
+ * (solo en cliente, sin llamada a la API).
  */
-function CatalogContentBody() {
-  const searchParams = useSearchParams();
-  const searchParamsString = searchParams.toString();
-  const query = useMemo(
-    () => parseCatalogQuery(Object.fromEntries(searchParams.entries())),
-    [searchParamsString],
+function queryWithoutType(query: CatalogQuery): CatalogQuery {
+  const { type, ...rest } = query;
+  return { ...rest, type: [] } as CatalogQuery;
+}
+
+function CatalogContentBody({
+  initialQuery,
+}: {
+  initialQuery: CatalogQuery;
+}) {
+  // Los filtros que viajan a la API (sin el tipo de producto).
+  const [apiQuery, setApiQuery] = useState<CatalogQuery>(() =>
+    queryWithoutType(initialQuery),
   );
-  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof getCatalogProducts>> | null>(
-    null,
+  // Tipos de producto seleccionados para filtrar en cliente (TODO / ZAPATILLAS / ACCESORIOS).
+  const [selectedTypes, setSelectedTypes] = useState<ProductType[]>(() =>
+    initialQuery.type,
   );
-  const [filters, setFilters] = useState<Awaited<ReturnType<typeof getCatalogFilters>> | null>(
-    null,
-  );
+  const [catalog, setCatalog] = useState<
+    Awaited<ReturnType<typeof getCatalogProducts>> | null
+  >(null);
+  const [filters, setFilters] = useState<
+    Awaited<ReturnType<typeof getCatalogFilters>> | null
+  >(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getCatalogProducts(query), getCatalogFilters(query)]).then(([cat, filt]) => {
-      if (!cancelled) {
-        setCatalog(cat);
-        setFilters(filt);
-      }
-    });
+    Promise.all([getCatalogProducts(apiQuery), getCatalogFilters(apiQuery)]).then(
+      ([cat, filt]) => {
+        if (!cancelled) {
+          setCatalog(cat);
+          setFilters(filt);
+        }
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [query]);
+  }, [apiQuery]);
+
+  /**
+   * Se llama cuando cambian filtros que sí viajan a la API
+   * (marca, color, precio, talle, uso, categoría). No toca la URL:
+   * solo actualiza la consulta y pide los datos.
+   */
+  const handleFilterChange = useCallback((next: CatalogQuery) => {
+    setApiQuery(queryWithoutType(next));
+  }, []);
+
+  /**
+   * Se llama al cambiar el orden. Consulta la API con el nuevo orden,
+   * sin tocar la URL.
+   */
+  const handleSortChange = useCallback(
+    (sortBy: SortField, order: SortOrder) => {
+      setApiQuery((current) => ({ ...current, sortBy, order }));
+    },
+    [],
+  );
+
+  /**
+   * Se llama al enviar el buscador. Consulta la API con el nuevo texto,
+   * sin tocar la URL.
+   */
+  const handleSearch = useCallback((q: string | undefined) => {
+    setApiQuery((current) => ({ ...current, q }));
+  }, []);
+
+  /**
+   * Se llama al cambiar el chip de tipo. Solo filtra la lista ya cargada
+   * en el cliente, sin llamar a la API ni tocar la URL.
+   */
+  const handleTypeChange = useCallback((next: ProductType[]) => {
+    setSelectedTypes(next);
+  }, []);
 
   if (!catalog || !filters) {
     return <p className={styles['catalog__loading']}>Cargando productos…</p>;
   }
 
-  const { total } = catalog.pagination;
+  const displayed = catalog.data.filter(
+    (product) =>
+      selectedTypes.length === 0 || selectedTypes.includes(product.type),
+  );
+  const total = displayed.length;
 
   return (
-    <CatalogLayout query={query} panel={<FiltersPanel query={query} filters={filters} />}>
+    <CatalogLayout
+      query={apiQuery}
+      onSearch={handleSearch}
+      panel={<FiltersPanel query={apiQuery} filters={filters} onChange={handleFilterChange} />}
+    >
       <header className={styles['header']}>
         <div className={styles['heading']}>
           <h1 className={styles['count']} data-testid='catalog-count'>
             {total === 1 ? '1 resultado' : `${total} resultados`}
           </h1>
-          <TypeChips query={query} types={filters.types} />
+          <TypeChips
+            query={{ ...apiQuery, type: selectedTypes }}
+            types={filters.types}
+            onChange={handleTypeChange}
+          />
         </div>
-        <SortSelect query={query} />
+        <SortSelect query={apiQuery} onChange={handleSortChange} />
       </header>
 
-      <ProductGrid key={buildSearchHref(query)} initial={catalog} query={query} />
+      <ProductGrid
+        key={buildSearchHref(apiQuery)}
+        initial={catalog}
+        query={apiQuery}
+        types={selectedTypes}
+      />
     </CatalogLayout>
   );
 }
 
 /**
- * Contenido de la página del catálogo: barra con buscador y filtros, cantidad de resultados, chips de tipo y grilla.
- * Es un componente de cliente para poder enviar el token de autenticación con la petición al
- * catálogo y que el backend calcule `inCart` correctamente. La grilla recibe como `key` la
- * dirección de la búsqueda, así que al cambiar los filtros o el orden arranca de cero en vez de
- * arrastrar los productos cargados con "Cargar más".
+ * Página pública del catálogo (`/search`).
  *
- * Lee los parámetros directamente de la URL con `useSearchParams`. La `key` basada en
- * `pathname + searchParams` fuerza un remount completo al cambiar de filtro, evitando que
- * Next.js reutilice el componente con datos viejos (caché de navegación de cliente).
+ * La URL se lee una sola vez al montar (deep linking: si se accede con filtros
+ * desde otra página, esos filtros se aplican inicialmente). Después de eso, los
+ * cambios de filtro se resuelven con una llamada a la API sin reemplazar la URL
+ * ni recargar la página. Los chips TODO / ZAPATILLAS / ACCESORIOS filtran la
+ * lista de productos ya cargada en el cliente, sin llamada a la API.
  *
  * @component
- * @returns {JSX.Element} Encabezado y grilla del catálogo
+ * @returns {JSX.Element} Página del catálogo.
  */
 export default function CatalogContent() {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const urlKey = `${pathname}?${searchParams.toString()}`;
-  return <CatalogContentBody key={urlKey} />;
+  const [initialQuery] = useState<CatalogQuery>(() =>
+    parseCatalogQuery(Object.fromEntries(searchParams.entries())),
+  );
+
+  return <CatalogContentBody initialQuery={initialQuery} />;
 }

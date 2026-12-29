@@ -1,11 +1,9 @@
 'use client';
 
 import { useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import RangeFilter from './RangeFilter';
 import { getFilterLabel } from '@/lib/catalog-labels';
 import {
-  buildSearchHref,
   getRangeValues,
   getSliderBounds,
   isFilterSelected,
@@ -18,18 +16,19 @@ import styles from './FiltersPanel.module.css';
 
 /**
  * Grupos del panel, en el orden del Figma. `options` indica de qué lista de la respuesta de
- * GET /products/filters salen sus opciones.
+ * GET /products/filters salen sus opciones. El grupo "tipo" (Artículos) se omite a propósito:
+ * el tipo de producto se elige exclusivamente desde los chips de TODO / ZAPATILLAS /
+ * ACCESORIOS, que filtran en cliente sin llamar a la API.
  */
 const GROUPS: {
-  group: FilterGroup;
+  group: Exclude<FilterGroup, 'type'>;
   title: string;
-  options: 'colors' | 'brands' | 'usages' | 'categories' | 'types';
+  options: 'colors' | 'brands' | 'usages' | 'categories';
 }[] = [
   { group: 'color', title: 'Colores', options: 'colors' },
   { group: 'brand', title: 'Marcas', options: 'brands' },
   { group: 'usage', title: 'Usos', options: 'usages' },
   { group: 'category', title: 'Tipos', options: 'categories' },
-  { group: 'type', title: 'Artículos', options: 'types' },
 ];
 
 /**
@@ -41,24 +40,28 @@ const RANGES: { range: RangeGroup; label: string; prefix: string }[] = [
 ];
 
 /**
- * Panel lateral de filtros del catálogo. Cada checkbox cambia la dirección de la página
- * (los filtros viajan en la URL) y la grilla se actualiza al instante. Las opciones sin
- * productos se deshabilitan, salvo que ya estén elegidas, para poder sacarlas.
+ * Panel lateral de filtros del catálogo. Cada checkbox avisa al padre con `onChange` para
+ * consultar la API con los nuevos filtros. No reemplaza la URL ni recarga la página. Las
+ * opciones sin productos se deshabilitan, salvo que ya estén elegidas, para poder sacarlas.
  * En pantallas angostas el panel se muestra y se oculta con un botón.
  *
  * @component
  * @param {FiltersPanelProps} props - Props del panel
  * @param {CatalogQuery} props.query - Filtros y orden actuales
  * @param {CatalogFiltersResponse} props.filters - Opciones de cada grupo con sus contadores
+ * @param {(next: CatalogQuery) => void} props.onChange - Se llama al cambiar un filtro
  * @returns {JSX.Element} Panel de filtros
  */
-export default function FiltersPanel({ query, filters }: FiltersPanelProps) {
-  const router = useRouter();
+export default function FiltersPanel({
+  query,
+  filters,
+  onChange,
+}: FiltersPanelProps & { onChange: (next: CatalogQuery) => void }) {
   const [isPending, startTransition] = useTransition();
 
   const navigate = (next: CatalogQuery) => {
     startTransition(() => {
-      router.push(buildSearchHref(next), { scroll: false });
+      onChange(next);
     });
   };
 

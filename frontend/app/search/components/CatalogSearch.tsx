@@ -1,34 +1,33 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-import type { FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useTransition } from 'react';
 import SearchInput from '@/components/SearchInput';
-import { buildSearchHref } from '@/lib/catalog-query';
 import type { CatalogSearchProps } from '@/types';
 
 /**
- * Buscador del catálogo. Al enviarlo cambia el texto de búsqueda de la URL y conserva los
- * filtros y el orden. Si se envía vacío, quita la búsqueda.
- * El texto se inicia una sola vez: quien lo usa debe darle un `key` que cambie con `q`,
- * así el campo se actualiza cuando la búsqueda cambia desde otro lugar (por ejemplo el header).
+ * Buscador del catálogo. Al enviarlo avisa al padre con `onSearch` para consultar la API con
+ * el nuevo texto de búsqueda. No reemplaza la URL ni recarga la página.
+ * El texto se inicia una sola vez con el valor de `query.q`.
  *
  * @component
  * @param {CatalogSearchProps} props - Props del buscador
  * @param {CatalogQuery} props.query - Selección actual del catálogo
+ * @param {(q: string | undefined) => void} props.onSearch - Se llama al enviar la búsqueda
  * @returns {JSX.Element} Campo de búsqueda
  */
-export default function CatalogSearch({ query }: CatalogSearchProps) {
-  const router = useRouter();
+export default function CatalogSearch({
+  query,
+  onSearch,
+}: CatalogSearchProps & { onSearch: (q: string | undefined) => void }) {
   const [text, setText] = useState(query.q ?? '');
   const [, startTransition] = useTransition();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = text.trim();
 
     startTransition(() => {
-      router.push(buildSearchHref({ ...query, q: value || undefined }), { scroll: false });
+      onSearch(value || undefined);
     });
   };
 

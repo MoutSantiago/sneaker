@@ -113,7 +113,7 @@ describe('ProductGrid', () => {
     fireEvent.click(screen.getByTestId('product-grid-load-more'));
 
     await waitFor(() => expect(screen.getAllByTestId('product-card')).toHaveLength(4));
-    expect(mockLoadMore).toHaveBeenCalledWith({ brand: 'Nike' }, 2);
+    expect(mockLoadMore).toHaveBeenCalledWith({ brand: 'Nike' }, 2, 12);
     expect(screen.queryByTestId('product-grid-load-more')).not.toBeInTheDocument();
   });
 
