@@ -17,40 +17,31 @@ import styles from './CatalogContent.module.css';
  * (solo en cliente, sin llamada a la API).
  */
 function queryWithoutType(query: CatalogQuery): CatalogQuery {
-  const { type, ...rest } = query;
-  return { ...rest, type: [] } as CatalogQuery;
+  const rest = { ...query };
+  rest.type = [];
+  return rest;
 }
 
-function CatalogContentBody({
-  initialQuery,
-}: {
-  initialQuery: CatalogQuery;
-}) {
+function CatalogContentBody({ initialQuery }: { initialQuery: CatalogQuery }) {
   // Los filtros que viajan a la API (sin el tipo de producto).
-  const [apiQuery, setApiQuery] = useState<CatalogQuery>(() =>
-    queryWithoutType(initialQuery),
-  );
+  const [apiQuery, setApiQuery] = useState<CatalogQuery>(() => queryWithoutType(initialQuery));
   // Tipos de producto seleccionados para filtrar en cliente (TODO / ZAPATILLAS / ACCESORIOS).
-  const [selectedTypes, setSelectedTypes] = useState<ProductType[]>(() =>
-    initialQuery.type,
+  const [selectedTypes, setSelectedTypes] = useState<ProductType[]>(() => initialQuery.type);
+  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof getCatalogProducts>> | null>(
+    null,
   );
-  const [catalog, setCatalog] = useState<
-    Awaited<ReturnType<typeof getCatalogProducts>> | null
-  >(null);
-  const [filters, setFilters] = useState<
-    Awaited<ReturnType<typeof getCatalogFilters>> | null
-  >(null);
+  const [filters, setFilters] = useState<Awaited<ReturnType<typeof getCatalogFilters>> | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getCatalogProducts(apiQuery), getCatalogFilters(apiQuery)]).then(
-      ([cat, filt]) => {
-        if (!cancelled) {
-          setCatalog(cat);
-          setFilters(filt);
-        }
-      },
-    );
+    Promise.all([getCatalogProducts(apiQuery), getCatalogFilters(apiQuery)]).then(([cat, filt]) => {
+      if (!cancelled) {
+        setCatalog(cat);
+        setFilters(filt);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -69,12 +60,9 @@ function CatalogContentBody({
    * Se llama al cambiar el orden. Consulta la API con el nuevo orden,
    * sin tocar la URL.
    */
-  const handleSortChange = useCallback(
-    (sortBy: SortField, order: SortOrder) => {
-      setApiQuery((current) => ({ ...current, sortBy, order }));
-    },
-    [],
-  );
+  const handleSortChange = useCallback((sortBy: SortField, order: SortOrder) => {
+    setApiQuery((current) => ({ ...current, sortBy, order }));
+  }, []);
 
   /**
    * Se llama al enviar el buscador. Consulta la API con el nuevo texto,
@@ -97,8 +85,7 @@ function CatalogContentBody({
   }
 
   const displayed = catalog.data.filter(
-    (product) =>
-      selectedTypes.length === 0 || selectedTypes.includes(product.type),
+    (product) => selectedTypes.length === 0 || selectedTypes.includes(product.type),
   );
   const total = displayed.length;
 

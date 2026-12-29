@@ -56,10 +56,7 @@ describe('CatalogSearch', () => {
   it('avisó con undefined si se envía vacío', () => {
     const onSearch = jest.fn();
     render(
-      <CatalogSearch
-        query={{ ...emptyQuery, q: 'nike', brand: ['Nike'] }}
-        onSearch={onSearch}
-      />,
+      <CatalogSearch query={{ ...emptyQuery, q: 'nike', brand: ['Nike'] }} onSearch={onSearch} />,
     );
 
     fireEvent.change(screen.getByTestId('header-search-input'), {

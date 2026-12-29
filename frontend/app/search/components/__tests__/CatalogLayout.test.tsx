@@ -23,11 +23,7 @@ const emptyQuery: CatalogQuery = {
  */
 const renderLayout = (query: CatalogQuery = emptyQuery) =>
   render(
-    <CatalogLayout
-      query={query}
-      onSearch={jest.fn()}
-      panel={<p>Panel de prueba</p>}
-    >
+    <CatalogLayout query={query} onSearch={jest.fn()} panel={<p>Panel de prueba</p>}>
       <p>Resultados de prueba</p>
     </CatalogLayout>,
   );

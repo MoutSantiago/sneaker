@@ -66,7 +66,9 @@ function renderContent(params: Record<string, string | string[]> = {}) {
       searchParams.set(key, value);
     }
   }
-  mockUseSearchParams.mockReturnValue(searchParams as any);
+  mockUseSearchParams.mockReturnValue(
+    searchParams as unknown as ReturnType<typeof useSearchParams>,
+  );
   return render(<CatalogContent />);
 }
 

@@ -35,7 +35,9 @@ describe('SortSelect', () => {
     const { rerender } = render(<SortSelect query={emptyQuery} onChange={onChange} />);
     expect(screen.getByTestId('sort-select')).toHaveValue('model-asc');
 
-    rerender(<SortSelect query={{ ...emptyQuery, sortBy: 'price', order: 'desc' }} onChange={onChange} />);
+    rerender(
+      <SortSelect query={{ ...emptyQuery, sortBy: 'price', order: 'desc' }} onChange={onChange} />,
+    );
     expect(screen.getByTestId('sort-select')).toHaveValue('price-desc');
   });
 
@@ -65,7 +67,9 @@ describe('SortSelect', () => {
 
   it('vuelve al orden por defecto al elegir la opción por defecto', () => {
     const onChange = jest.fn();
-    render(<SortSelect query={{ ...emptyQuery, sortBy: 'price', order: 'desc' }} onChange={onChange} />);
+    render(
+      <SortSelect query={{ ...emptyQuery, sortBy: 'price', order: 'desc' }} onChange={onChange} />,
+    );
 
     fireEvent.change(screen.getByTestId('sort-select'), { target: { value: 'model-asc' } });
 

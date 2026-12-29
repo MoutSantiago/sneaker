@@ -1,21 +1,17 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import ProductCard from '@/components/products/ProductCard';
 import { loadMoreProducts } from '@/app/search/actions';
 import { buildCatalogParams } from '@/lib/catalog-query';
-import type {
-  CatalogProduct,
-  CatalogQuery,
-  ProductGridProps,
-  ProductType,
-} from '@/types';
+import type { CatalogProduct, ProductGridProps, ProductType } from '@/types';
 import styles from './ProductGrid.module.css';
 
 /**
  * Grilla del catálogo con el botón "Cargar más".
  * Guarda en estado los productos ya cargados y pide las páginas siguientes a una Server Action.
- * Cuando `initial` o `types` cambian, la grilla arranca de cero con los nuevos productos.
+ * Cuando `initial` cambia (gracias a la `key` del padre), la grilla arranca de cero.
+ * El filtrado por tipo de producto se resuelve en el render, sin estado adicional.
  *
  * @component
  * @param {ProductGridProps} props - Props de la grilla
@@ -35,17 +31,11 @@ export default function ProductGrid({
   const [failed, setFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  // Cuando cambian los productos iniciales o los tipos, arranca de cero.
-  // Un array vacío de tipos significa "todos los tipos".
-  useEffect(() => {
-    const filtered =
-      types && types.length > 0
-        ? initial.data.filter((product) => types.includes(product.type))
-        : initial.data;
-    setProducts(filtered);
-    setPage(initial.pagination.page);
-    setTotalPages(initial.pagination.totalPages);
-  }, [initial, types]);
+  // Filtrar por tipo de producto en el render (un array vacío significa "todos").
+  const filteredProducts =
+    types && types.length > 0
+      ? products.filter((product) => types.includes(product.type))
+      : products;
 
   const handleLoadMore = () => {
     setFailed(false);
@@ -59,12 +49,7 @@ export default function ProductGrid({
           return;
         }
 
-        const newProducts =
-          types && types.length > 0
-            ? next.data.filter((product) => types.includes(product.type))
-            : next.data;
-
-        setProducts((current) => [...current, ...newProducts]);
+        setProducts((current) => [...current, ...next.data]);
         setPage(next.pagination.page);
         setTotalPages(next.pagination.totalPages);
       } catch {
@@ -73,7 +58,7 @@ export default function ProductGrid({
     });
   };
 
-  if (products.length === 0) {
+  if (filteredProducts.length === 0) {
     return (
       <p className={styles['empty']} data-testid='product-grid-empty'>
         No hay productos que coincidan con los filtros elegidos.
@@ -84,7 +69,7 @@ export default function ProductGrid({
   return (
     <>
       <section className={styles['grid']} data-testid='product-grid'>
-        {products.map((product) => (
+        {filteredProducts.map((product) => (
           <ProductCard
             key={product.id}
             id={product.id}

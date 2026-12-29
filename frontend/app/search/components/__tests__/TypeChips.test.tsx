@@ -49,7 +49,9 @@ describe('TypeChips', () => {
 
   it('marca como activo solo el chip de la selección actual', () => {
     const onChange = jest.fn();
-    render(<TypeChips query={{ ...emptyQuery, type: ['SHOE'] }} types={types} onChange={onChange} />);
+    render(
+      <TypeChips query={{ ...emptyQuery, type: ['SHOE'] }} types={types} onChange={onChange} />,
+    );
 
     const shoes = screen.getByTestId('type-chip-shoes');
     expect(shoes).toHaveAttribute('aria-current', 'true');

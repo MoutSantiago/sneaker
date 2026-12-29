@@ -58,14 +58,22 @@ describe('FiltersPanel', () => {
 
   it('no muestra un grupo sin opciones', () => {
     const onChange = jest.fn();
-    render(<FiltersPanel query={emptyQuery} filters={{ ...filters, usages: [] }} onChange={onChange} />);
+    render(
+      <FiltersPanel query={emptyQuery} filters={{ ...filters, usages: [] }} onChange={onChange} />,
+    );
 
     expect(screen.queryByRole('group', { name: 'Usos' })).not.toBeInTheDocument();
   });
 
   it('marca las opciones de la selección actual', () => {
     const onChange = jest.fn();
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} onChange={onChange} />);
+    render(
+      <FiltersPanel
+        query={{ ...emptyQuery, brand: ['Nike'] }}
+        filters={filters}
+        onChange={onChange}
+      />,
+    );
 
     expect(screen.getByLabelText('Nike')).toBeChecked();
     expect(screen.getByLabelText('Puma')).not.toBeChecked();
@@ -73,10 +81,18 @@ describe('FiltersPanel', () => {
 
   it('deshabilita las opciones sin productos, salvo que estén elegidas', () => {
     const onChange = jest.fn();
-    const { rerender } = render(<FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />);
+    const { rerender } = render(
+      <FiltersPanel query={emptyQuery} filters={filters} onChange={onChange} />,
+    );
     expect(screen.getByLabelText('Puma')).toBeDisabled();
 
-    rerender(<FiltersPanel query={{ ...emptyQuery, brand: ['Puma'] }} filters={filters} onChange={onChange} />);
+    rerender(
+      <FiltersPanel
+        query={{ ...emptyQuery, brand: ['Puma'] }}
+        filters={filters}
+        onChange={onChange}
+      />,
+    );
     expect(screen.getByLabelText('Puma')).toBeEnabled();
   });
 
@@ -91,7 +107,13 @@ describe('FiltersPanel', () => {
 
   it('saca el filtro al destildar una opción', () => {
     const onChange = jest.fn();
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike', 'Puma'] }} filters={filters} onChange={onChange} />);
+    render(
+      <FiltersPanel
+        query={{ ...emptyQuery, brand: ['Nike', 'Puma'] }}
+        filters={filters}
+        onChange={onChange}
+      />,
+    );
 
     fireEvent.click(screen.getByLabelText('Nike'));
 
@@ -153,7 +175,13 @@ describe('FiltersPanel', () => {
 
   it('avisó al padre con el talle y conserva los demás filtros', () => {
     const onChange = jest.fn();
-    render(<FiltersPanel query={{ ...emptyQuery, brand: ['Nike'] }} filters={filters} onChange={onChange} />);
+    render(
+      <FiltersPanel
+        query={{ ...emptyQuery, brand: ['Nike'] }}
+        filters={filters}
+        onChange={onChange}
+      />,
+    );
     const high = screen.getByLabelText('Talle máximo');
 
     fireEvent.change(high, { target: { value: '42' } });
