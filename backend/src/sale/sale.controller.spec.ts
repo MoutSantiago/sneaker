@@ -33,7 +33,9 @@ describe('SaleController', () => {
     discount_percentage: 20,
     start_date: new Date('2024-01-01'),
     end_date: new Date('2024-12-31'),
-    rules: [{ id: 1, type: 'CATEGORY', brand_id: null, usage_id: null, category_id: 5, tag_id: null }],
+    rules: [
+      { id: 1, type: 'CATEGORY', brand_id: null, usage_id: null, category_id: 5, tag_id: null },
+    ],
   };
 
   it('POST /sale/add should create a sale', async () => {

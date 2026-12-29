@@ -27,10 +27,7 @@ describe('SaleService', () => {
     jest.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [
-        SaleService,
-        { provide: PrismaService, useValue: mockPrisma },
-      ],
+      providers: [SaleService, { provide: PrismaService, useValue: mockPrisma }],
     }).compile();
 
     service = module.get(SaleService);
@@ -55,9 +52,7 @@ describe('SaleService', () => {
     discount_percentage: 20,
     start_date: new Date('2024-01-01'),
     end_date: new Date('2024-12-31'),
-    rules: [
-      { type: 'CATEGORY', category_id: 5 },
-    ],
+    rules: [{ type: 'CATEGORY', category_id: 5 }],
   };
 
   it('should create a sale with its rules', async () => {
@@ -122,9 +117,7 @@ describe('SaleService', () => {
   it('should throw NotFoundException when updating a non-existent sale', async () => {
     mockPrisma.sale.findUnique.mockResolvedValue(null);
 
-    await expect(service.update(999, { title: 'Nuevo' })).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(service.update(999, { title: 'Nuevo' })).rejects.toThrow(NotFoundException);
   });
 
   it('should delete a sale', async () => {
