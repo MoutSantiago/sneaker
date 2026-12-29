@@ -34,9 +34,18 @@ export default function ProductCard({
   sale,
   stock,
   variantId,
+  size,
   inCart: initialInCart,
 }: ProductCardProps) {
   const { handleAddToCart, adding, inCart, toast } = useAddToCart(variantId, initialInCart);
+
+  const productHref = (colorValue: string) => {
+    const params = new URLSearchParams({ color: colorValue });
+    if (size !== undefined) {
+      params.set('size', String(size));
+    }
+    return `/search/${id}?${params.toString()}`;
+  };
 
   return (
     <article className={`${styles['card__container']} card`} data-testid='product-card'>
@@ -57,7 +66,7 @@ export default function ProductCard({
               return (
                 <li key={index} data-testid={`product-card-color-${index}`}>
                   <Link
-                    href={`/search/${id}?color=${color}`}
+                    href={productHref(color)}
                     aria-label={`Color ${color}`}
                     data-testid={`product-card-color-link-${index}`}
                   >
@@ -148,7 +157,7 @@ export default function ProductCard({
         </div>
 
         <div className='info__link-container' data-testid='product-card-links'>
-          <ButtonLink href={`/search/${id}?color=${color}`} text='Ver producto' />
+          <ButtonLink href={productHref(color)} text='Ver producto' />
         </div>
       </div>
 

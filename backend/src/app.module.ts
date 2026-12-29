@@ -12,6 +12,7 @@ import { BrandsModule } from './brands/brands.module';
 import { CategoriesModule } from './categories/categories.module';
 import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
+import { SaleModule } from './sale/sale.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { CartModule } from './cart/cart.module';
     CategoriesModule,
     AuthModule,
     CartModule,
+    SaleModule,
   ],
   controllers: [AppController],
   providers: [

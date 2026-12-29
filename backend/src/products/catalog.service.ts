@@ -248,16 +248,27 @@ export class CatalogService {
   private toCatalogProduct(
     { product_variant: variants, ...rest }: ProductWithVariants,
     selectedColors: string[] = [],
-  ): CatalogProduct & { variantId: number | undefined } {
+    selectedSize?: number,
+  ): CatalogProduct & { variantId: number | undefined; size?: number } {
     const colors = [...new Set(variants.map((variant) => variant.color))];
-    const matching = variants.filter((variant) => selectedColors.includes(variant.color));
-    const candidates = matching.length > 0 ? matching : variants;
+
+    // Cuando se filtró por un talle exacto, priorizar variantes de ese talle para
+    // que la imagen y el talle que se muestran coincidan con el filtro elegido.
+    const sizeVariants =
+      selectedSize !== undefined
+        ? variants.filter((variant) => Number(variant.size) === selectedSize)
+        : variants;
+    const candidatesBySize = sizeVariants.length > 0 ? sizeVariants : variants;
+
+    const matching = candidatesBySize.filter((variant) => selectedColors.includes(variant.color));
+    const candidates = matching.length > 0 ? matching : candidatesBySize;
     const shown = candidates.find((variant) => variant.image) ?? candidates[0];
     const image = shown?.image;
 
     return {
       ...rest,
       variantId: shown?.id,
+      size: shown?.size == null ? undefined : Number(shown.size),
       colors,
       color: shown?.color,
       image: this.toVariantImage(image),
@@ -396,6 +407,10 @@ export class CatalogService {
    */
   async getMany(query: CatalogQueryDto, userId?: number): Promise<ReturnProductsDto> {
     const { sortBy = 'model', order = 'asc', page = 1, limit = 10 } = query;
+    // Cuando el rango de talle es un único valor, se usa para elegir la variante
+    // representativa que coincida con ese talle.
+    const selectedSize =
+      query.minSize !== undefined && query.minSize === query.maxSize ? query.minSize : undefined;
 
     const where = this.buildCatalogFilter(query);
 
@@ -421,7 +436,9 @@ export class CatalogService {
       this.prisma.product.count({ where }),
     ]);
 
-    const catalogProducts = products.map((item) => this.toCatalogProduct(item, query.color));
+    const catalogProducts = products.map((item) =>
+      this.toCatalogProduct(item, query.color, selectedSize),
+    );
 
     // Marca cada producto con `inCart` usando el id de su variante representativa.
     const enriched = await this.markInCart(

@@ -1,5 +1,37 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { useRouter } from 'next/navigation';
+import { getHeaderFilters } from '@/lib/api/products';
 import Header from '../Header';
+
+jest.mock('next/navigation', () => {
+  const pushes: jest.Mock[] = [];
+  const useRouter = jest.fn(() => {
+    const push = jest.fn();
+    pushes.push(push);
+    return { push };
+  });
+  (useRouter as jest.Mock & { pushes: jest.Mock[] }).pushes = pushes;
+  return {
+    useRouter,
+    usePathname: jest.fn().mockReturnValue('/'),
+  };
+});
+jest.mock('@/lib/api/products', () => ({
+  getHeaderFilters: jest.fn(),
+}));
+
+const mockUseRouter = useRouter as jest.Mock & { pushes: jest.Mock[] };
+const mockGetHeaderFilters = getHeaderFilters as jest.Mock;
+
+function pushedUrls() {
+  const urls: string[] = [];
+  for (const push of mockUseRouter.pushes) {
+    for (const call of push.mock.calls) {
+      urls.push(String(call[0]));
+    }
+  }
+  return urls;
+}
 
 describe('Header', () => {
   beforeEach(() => {
@@ -58,5 +90,21 @@ describe('Header', () => {
     fireEvent.click(screen.getByTestId('icon-search'));
     expect(screen.getByTestId('search-overlay')).toBeInTheDocument();
     expect(screen.getByText('Busca tu producto')).toBeInTheDocument();
+  });
+
+  it('filtra por talle al seleccionar uno en Variantes', async () => {
+    mockGetHeaderFilters.mockResolvedValue({
+      categories: [],
+      productTypes: [],
+      brands: [],
+      sizes: [39, 40],
+      colors: [],
+      usages: [],
+    });
+    render(<Header />);
+    fireEvent.click(screen.getByText('Variantes'));
+    await waitFor(() => expect(screen.getByText('40')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('40'));
+    expect(pushedUrls()).toContain('/search?minSize=40&maxSize=40');
   });
 });
