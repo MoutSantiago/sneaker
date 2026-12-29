@@ -18,7 +18,7 @@ import styles from './CatalogLayout.module.css';
  * @param {ReactNode} props.children - Encabezado y grilla de resultados
  * @returns {JSX.Element} Barra de herramientas, panel y resultados
  */
-export default function CatalogLayout({ query, panel, children }: CatalogLayoutProps) {
+export default function CatalogLayout({ query, panel, children, onSearch }: CatalogLayoutProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -50,7 +50,7 @@ export default function CatalogLayout({ query, panel, children }: CatalogLayoutP
         </button>
 
         <div className={styles['toolbar__search']}>
-          <CatalogSearch key={query.q ?? ''} query={query} />
+          <CatalogSearch key={query.q ?? ''} query={query} onSearch={onSearch} />
         </div>
       </div>
 

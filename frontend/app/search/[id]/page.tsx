@@ -1,6 +1,6 @@
 import ProductClient from './ProductClient';
 import Review from '@/components/Review';
-import SimilarProductsSection from '@/components/products/SimilarProductsSection';
+import SimilarProductsSection from '@/app/search/[id]/SimilarProductsSection';
 
 import Title from '@/components/Title';
 import styles from './page.module.css';
@@ -60,7 +60,7 @@ export default async function Product({
   return (
     <main className='main'>
       <ProductClient
-        key={product.id}
+        key={`${product.id}-${queryColor ?? ''}-${querySizeNumber ?? ''}`}
         product={product}
         initialColor={queryColor}
         initialSize={querySizeNumber}

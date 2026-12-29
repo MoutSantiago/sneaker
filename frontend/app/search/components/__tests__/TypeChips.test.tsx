@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import TypeChips from '../TypeChips';
 import type { CatalogQuery, FilterOption } from '@/types';
 
@@ -25,36 +25,33 @@ describe('TypeChips', () => {
   });
 
   it('muestra los tres chips con sus contadores', () => {
-    render(<TypeChips query={emptyQuery} types={types} />);
+    const onChange = jest.fn();
+    render(<TypeChips query={emptyQuery} types={types} onChange={onChange} />);
 
     expect(screen.getByTestId('type-chip-all')).toHaveTextContent('TODO [27]');
     expect(screen.getByTestId('type-chip-shoes')).toHaveTextContent('ZAPATILLAS [22]');
     expect(screen.getByTestId('type-chip-accessories')).toHaveTextContent('ACCESORIOS [5]');
   });
 
-  it('enlaza cada chip a la búsqueda de su tipo', () => {
-    render(<TypeChips query={emptyQuery} types={types} />);
+  it('avisó al padre con los tipos de cada chip', () => {
+    const onChange = jest.fn();
+    render(<TypeChips query={emptyQuery} types={types} onChange={onChange} />);
 
-    expect(screen.getByTestId('type-chip-all')).toHaveAttribute('href', '/search');
-    expect(screen.getByTestId('type-chip-shoes')).toHaveAttribute('href', '/search?type=SHOE');
-    expect(screen.getByTestId('type-chip-accessories')).toHaveAttribute(
-      'href',
-      '/search?type=SHOELACE,INSOLE,SOCK',
-    );
-  });
+    fireEvent.click(screen.getByTestId('type-chip-all'));
+    expect(onChange).toHaveBeenCalledWith([]);
 
-  it('conserva los demás filtros al cambiar de chip', () => {
-    render(<TypeChips query={{ ...emptyQuery, brand: ['Nike'], type: ['SOCK'] }} types={types} />);
+    fireEvent.click(screen.getByTestId('type-chip-shoes'));
+    expect(onChange).toHaveBeenCalledWith(['SHOE']);
 
-    expect(screen.getByTestId('type-chip-shoes')).toHaveAttribute(
-      'href',
-      '/search?brand=Nike&type=SHOE',
-    );
-    expect(screen.getByTestId('type-chip-all')).toHaveAttribute('href', '/search?brand=Nike');
+    fireEvent.click(screen.getByTestId('type-chip-accessories'));
+    expect(onChange).toHaveBeenCalledWith(['SHOELACE', 'INSOLE', 'SOCK']);
   });
 
   it('marca como activo solo el chip de la selección actual', () => {
-    render(<TypeChips query={{ ...emptyQuery, type: ['SHOE'] }} types={types} />);
+    const onChange = jest.fn();
+    render(
+      <TypeChips query={{ ...emptyQuery, type: ['SHOE'] }} types={types} onChange={onChange} />,
+    );
 
     const shoes = screen.getByTestId('type-chip-shoes');
     expect(shoes).toHaveAttribute('aria-current', 'true');
@@ -64,21 +61,28 @@ describe('TypeChips', () => {
   });
 
   it('marca TODO como activo cuando no hay un tipo elegido', () => {
-    render(<TypeChips query={emptyQuery} types={types} />);
+    const onChange = jest.fn();
+    render(<TypeChips query={emptyQuery} types={types} onChange={onChange} />);
 
     expect(screen.getByTestId('type-chip-all')).toHaveAttribute('aria-current', 'true');
   });
 
   it('reconoce ACCESORIOS aunque los tipos vengan en otro orden', () => {
+    const onChange = jest.fn();
     render(
-      <TypeChips query={{ ...emptyQuery, type: ['SOCK', 'SHOELACE', 'INSOLE'] }} types={types} />,
+      <TypeChips
+        query={{ ...emptyQuery, type: ['SOCK', 'SHOELACE', 'INSOLE'] }}
+        types={types}
+        onChange={onChange}
+      />,
     );
 
     expect(screen.getByTestId('type-chip-accessories')).toHaveAttribute('aria-current', 'true');
   });
 
   it('muestra los contadores en 0 si no hay opciones', () => {
-    render(<TypeChips query={emptyQuery} types={[]} />);
+    const onChange = jest.fn();
+    render(<TypeChips query={emptyQuery} types={[]} onChange={onChange} />);
 
     expect(screen.getByTestId('type-chip-all')).toHaveTextContent('TODO [0]');
     expect(screen.getByTestId('type-chip-shoes')).toHaveTextContent('ZAPATILLAS [0]');

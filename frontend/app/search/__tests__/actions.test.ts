@@ -22,6 +22,7 @@ describe('loadMoreProducts', () => {
     expect(mockGetCatalogProducts).toHaveBeenCalledWith(
       expect.objectContaining({ brand: ['Nike', 'Puma'], sortBy: 'price', order: 'desc' }),
       2,
+      24,
     );
   });
 
@@ -38,7 +39,7 @@ describe('loadMoreProducts', () => {
   it.each([0, -3, 1.5, NaN])('usa la página 1 si la página es inválida (%s)', async (page) => {
     await loadMoreProducts({}, page);
 
-    expect(mockGetCatalogProducts).toHaveBeenCalledWith(expect.anything(), 1);
+    expect(mockGetCatalogProducts).toHaveBeenCalledWith(expect.anything(), 1, 24);
   });
 
   it('ignora los valores inválidos de los filtros', async () => {
@@ -47,6 +48,7 @@ describe('loadMoreProducts', () => {
     expect(mockGetCatalogProducts).toHaveBeenCalledWith(
       expect.objectContaining({ brand: ['Nike'], type: [] }),
       2,
+      24,
     );
   });
 
@@ -56,6 +58,7 @@ describe('loadMoreProducts', () => {
     expect(mockGetCatalogProducts).toHaveBeenCalledWith(
       expect.objectContaining({ brand: [], sortBy: 'model', order: 'asc' }),
       2,
+      24,
     );
   });
 });

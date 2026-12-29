@@ -1,5 +1,3 @@
-import Link from 'next/link';
-import { buildSearchHref } from '@/lib/catalog-query';
 import type { FilterOption, ProductType, TypeChipsProps } from '@/types';
 import styles from './TypeChips.module.css';
 
@@ -39,15 +37,21 @@ function countOf(options: FilterOption[], wanted: ProductType[]): number {
 
 /**
  * Chips para filtrar el catálogo por tipo de producto, con la cantidad de productos de cada uno.
- * Cada chip es un enlace a la misma búsqueda con otro tipo: conserva el resto de los filtros.
+ * Al elegir un chip se avisa al padre con `onChange` para filtrar la lista ya cargada en el
+ * cliente. No hay navegación ni llamada a la API.
  *
  * @component
  * @param {TypeChipsProps} props - Props de los chips
  * @param {CatalogQuery} props.query - Filtros y orden actuales
  * @param {FilterOption[]} props.types - Opciones por tipo con sus contadores
+ * @param {(types: ProductType[]) => void} props.onChange - Se llama al elegir un chip
  * @returns {JSX.Element} Navegación con los chips
  */
-export default function TypeChips({ query, types }: TypeChipsProps) {
+export default function TypeChips({
+  query,
+  types,
+  onChange,
+}: TypeChipsProps & { onChange: (types: ProductType[]) => void }) {
   return (
     <nav aria-label='Tipo de producto' data-testid='type-chips'>
       <ul className={styles['chips']}>
@@ -56,14 +60,15 @@ export default function TypeChips({ query, types }: TypeChipsProps) {
 
           return (
             <li key={chip.key}>
-              <Link
-                href={buildSearchHref({ ...query, type: chip.types })}
+              <button
+                type='button'
                 className={`${styles['chip']} ${active ? styles['chip--active'] : ''}`}
                 aria-current={active ? 'true' : undefined}
                 data-testid={`type-chip-${chip.key}`}
+                onClick={() => onChange(chip.types)}
               >
                 {`${chip.label} [${countOf(types, chip.types)}]`}
-              </Link>
+              </button>
             </li>
           );
         })}

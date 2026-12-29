@@ -47,7 +47,7 @@ describe('lib/api/products', () => {
       const result = await getCatalogProducts(emptyQuery);
 
       expect(mockApiPrivate.get).toHaveBeenCalledWith('/products', {
-        params: { page: '1', limit: '15' },
+        params: { page: '1', limit: '24' },
       });
       expect(mockApiPublic.get).not.toHaveBeenCalled();
       expect(result).toEqual(response);
