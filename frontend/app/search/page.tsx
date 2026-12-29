@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import CatalogContent from '@/components/products/CatalogContent';
+import CatalogContent from '@/app/search/components/CatalogContent';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {

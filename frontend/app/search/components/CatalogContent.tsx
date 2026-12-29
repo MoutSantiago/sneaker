@@ -26,19 +26,21 @@ function CatalogContentBody() {
     () => parseCatalogQuery(Object.fromEntries(searchParams.entries())),
     [searchParamsString],
   );
-  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof getCatalogProducts>> | null>(null);
-  const [filters, setFilters] = useState<Awaited<ReturnType<typeof getCatalogFilters>> | null>(null);
+  const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof getCatalogProducts>> | null>(
+    null,
+  );
+  const [filters, setFilters] = useState<Awaited<ReturnType<typeof getCatalogFilters>> | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getCatalogProducts(query), getCatalogFilters(query)]).then(
-      ([cat, filt]) => {
-        if (!cancelled) {
-          setCatalog(cat);
-          setFilters(filt);
-        }
-      },
-    );
+    Promise.all([getCatalogProducts(query), getCatalogFilters(query)]).then(([cat, filt]) => {
+      if (!cancelled) {
+        setCatalog(cat);
+        setFilters(filt);
+      }
+    });
     return () => {
       cancelled = true;
     };

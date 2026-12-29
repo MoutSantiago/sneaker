@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Carousel from '@/components/Carousel';
-import VerticalProductCard from './VerticalPorductCard';
+import VerticalProductCard from '../../../components/products/VerticalPorductCard';
 import { getSimilarVariants } from '@/lib/api/products';
 import type { ProductVariant } from '@/types';
 import type { Product } from '@/types';

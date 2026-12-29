@@ -1,6 +1,6 @@
 import ProductClient from './ProductClient';
 import Review from '@/components/Review';
-import SimilarProductsSection from '@/components/products/SimilarProductsSection';
+import SimilarProductsSection from '@/app/search/[id]/SimilarProductsSection';
 
 import Title from '@/components/Title';
 import styles from './page.module.css';

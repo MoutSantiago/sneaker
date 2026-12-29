@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import ProductCard from './ProductCard';
+import ProductCard from '@/components/products/ProductCard';
 import { loadMoreProducts } from '@/app/search/actions';
 import { buildCatalogParams } from '@/lib/catalog-query';
 import type { ProductGridProps } from '@/types';

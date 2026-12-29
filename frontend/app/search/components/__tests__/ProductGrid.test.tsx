@@ -62,7 +62,7 @@ describe('ProductGrid', () => {
           2: { variantId: 20, inCart: false },
         })}
         query={query}
-      />
+      />,
     );
 
     const cards = screen.getAllByTestId('product-card');
