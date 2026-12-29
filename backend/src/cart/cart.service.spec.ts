@@ -4,7 +4,7 @@ import { CartService } from './cart.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { StockAvailabilityService } from '../common/stock-availability.service';
-import { ProductsService } from '../products/products.service';
+import { CatalogService } from '../products/catalog.service';
 
 /**
  * Mock de PrismaService con solo los métodos que usa CartService.
@@ -41,7 +41,7 @@ const mockStockAvailabilityService = {
   getAvailableStocks: jest.fn(),
 };
 
-const mockProductsService = {
+const mockCatalogService = {
   getPromotionForProduct: jest.fn().mockResolvedValue(undefined),
 };
 
@@ -141,7 +141,7 @@ describe('CartService', () => {
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: StorageService, useValue: mockStorageService },
         { provide: StockAvailabilityService, useValue: mockStockAvailabilityService },
-        { provide: ProductsService, useValue: mockProductsService },
+        { provide: CatalogService, useValue: mockCatalogService },
       ],
     }).compile();
 
@@ -427,7 +427,7 @@ describe('CartService', () => {
     });
 
     it('should add sale_price and sale_percentage to cart items when there is an active promotion', async () => {
-      mockProductsService.getPromotionForProduct.mockResolvedValueOnce({
+      mockCatalogService.getPromotionForProduct.mockResolvedValueOnce({
         sale_price: 80,
         sale_percentage: 20,
       });
@@ -436,13 +436,13 @@ describe('CartService', () => {
 
       expect(result.items[0].sale_price).toBe(80);
       expect(result.items[0].sale_percentage).toBe(20);
-      expect(mockProductsService.getPromotionForProduct).toHaveBeenCalledWith(
+      expect(mockCatalogService.getPromotionForProduct).toHaveBeenCalledWith(
         cartWithItem.cart_item[0].product_variant.product,
       );
     });
 
     it('should not add sale fields to cart items when there is no active promotion', async () => {
-      mockProductsService.getPromotionForProduct.mockResolvedValueOnce(undefined);
+      mockCatalogService.getPromotionForProduct.mockResolvedValueOnce(undefined);
 
       const result = await service.getCart(userId);
 
