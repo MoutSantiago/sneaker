@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -54,6 +55,7 @@ export class SaleController {
    * @param id ID de la promoción a eliminar.
    */
   @Delete('delete/:id')
+  @HttpCode(204)
   async delete(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.saleService.delete(id);
   }

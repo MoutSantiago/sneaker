@@ -50,7 +50,8 @@ export class CreateSaleDto {
 
   @IsDate()
   @Type(() => Date)
-  start_date: Date;
+  @IsOptional()
+  start_date?: Date;
 
   @IsDate()
   @Type(() => Date)
