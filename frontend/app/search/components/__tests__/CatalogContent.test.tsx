@@ -2,15 +2,28 @@ import { render, screen, cleanup } from '@testing-library/react';
 import CatalogContent from '../CatalogContent';
 import { getCatalogFilters, getCatalogProducts } from '@/lib/api/products';
 import type { CatalogFiltersResponse, CatalogProduct, CatalogResponse } from '@/types';
+import { useSearchParams } from 'next/navigation';
 
 jest.mock('@/lib/api/products', () => ({
   getCatalogProducts: jest.fn(),
   getCatalogFilters: jest.fn(),
 }));
 jest.mock('@/app/search/actions', () => ({ loadMoreProducts: jest.fn() }));
+jest.mock('next/navigation', () => ({
+  useSearchParams: jest.fn(),
+  useRouter: () => ({
+    push: jest.fn(),
+    replace: jest.fn(),
+    prefetch: jest.fn().mockResolvedValue(undefined),
+    back: jest.fn(),
+    locale: undefined,
+  }),
+  usePathname: jest.fn().mockReturnValue('/'),
+}));
 
 const mockProducts = getCatalogProducts as jest.MockedFunction<typeof getCatalogProducts>;
 const mockFilters = getCatalogFilters as jest.MockedFunction<typeof getCatalogFilters>;
+const mockUseSearchParams = useSearchParams as jest.MockedFunction<typeof useSearchParams>;
 
 const makeProduct = (id: number): CatalogProduct => ({
   id,
@@ -42,10 +55,21 @@ const filters: CatalogFiltersResponse = {
 /**
  * Renderiza el componente con los parámetros de URL indicados.
  *
- * @param params - Parámetros de la URL.
+ * @param params - Parámetros de la URL (clave → valor o lista de valores).
  */
-function renderContent(params: Record<string, string | string[] | undefined> = {}) {
-  return render(<CatalogContent searchParams={params} />);
+function renderContent(params: Record<string, string | string[]> = {}) {
+  const searchParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (Array.isArray(value)) {
+      value.forEach((v) => searchParams.append(key, v));
+    } else {
+      searchParams.set(key, value);
+    }
+  }
+  mockUseSearchParams.mockReturnValue(
+    searchParams as unknown as ReturnType<typeof useSearchParams>,
+  );
+  return render(<CatalogContent />);
 }
 
 describe('CatalogContent', () => {
@@ -77,11 +101,11 @@ describe('CatalogContent', () => {
     expect(count).not.toHaveTextContent('1 resultados');
   });
 
-  it('pide productos y filtros con la selección de la URL', async () => {
+  it('pide productos y filtros con la selección de la URL (sin el tipo, que se filtra en cliente)', async () => {
     renderContent({ type: 'SHOE', brand: 'Nike' });
 
     await screen.findByTestId('catalog-count');
-    const expected = expect.objectContaining({ type: ['SHOE'], brand: ['Nike'] });
+    const expected = expect.objectContaining({ type: [], brand: ['Nike'] });
     expect(mockProducts).toHaveBeenCalledWith(expected);
     expect(mockFilters).toHaveBeenCalledWith(expected);
   });

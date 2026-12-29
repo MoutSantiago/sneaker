@@ -2,24 +2,26 @@
 
 import { useOptimistic, useTransition } from 'react';
 import type { ChangeEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import { SORT_OPTIONS } from '@/lib/catalog-labels';
-import { buildSearchHref } from '@/lib/catalog-query';
-import type { SortSelectProps } from '@/types';
+import type { SortField, SortOrder, SortSelectProps } from '@/types';
 import styles from './SortSelect.module.css';
 
 /**
  * Selector de orden del catálogo (nombre o precio, ascendente o descendente).
- * Al elegir una opción cambia la dirección de la página: el orden viaja en la URL y se
- * conservan los filtros. Mientras la página se actualiza muestra la opción recién elegida.
+ * Al elegir una opción avisa al padre con `onChange` para consultar la API con el nuevo
+ * orden. No reemplaza la URL ni recarga la página. Mientras se consulta se muestra la opción
+ * recién elegida.
  *
  * @component
  * @param {SortSelectProps} props - Props del selector
  * @param {CatalogQuery} props.query - Filtros y orden actuales
+ * @param {(sortBy: SortField, order: SortOrder) => void} props.onChange - Se llama al cambiar el orden
  * @returns {JSX.Element} Etiqueta y lista desplegable de orden
  */
-export default function SortSelect({ query }: SortSelectProps) {
-  const router = useRouter();
+export default function SortSelect({
+  query,
+  onChange,
+}: SortSelectProps & { onChange: (sortBy: SortField, order: SortOrder) => void }) {
   const [isPending, startTransition] = useTransition();
   const [selected, setSelected] = useOptimistic(`${query.sortBy}-${query.order}`);
 
@@ -32,9 +34,7 @@ export default function SortSelect({ query }: SortSelectProps) {
 
     startTransition(() => {
       setSelected(option.value);
-      router.push(buildSearchHref({ ...query, sortBy: option.sortBy, order: option.order }), {
-        scroll: false,
-      });
+      onChange(option.sortBy, option.order);
     });
   };
 

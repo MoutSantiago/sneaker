@@ -93,7 +93,7 @@ export async function getHeaderFilters() {
 export async function getCatalogProducts(
   query: CatalogQuery,
   page = 1,
-  limit = 15,
+  limit = 24,
 ): Promise<CatalogResponse> {
   try {
     const res = await apiPrivate.get<CatalogResponse>('/products', {

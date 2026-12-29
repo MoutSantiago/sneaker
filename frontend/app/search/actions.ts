@@ -16,9 +16,11 @@ import type { CatalogResponse } from '@/types';
 export async function loadMoreProducts(
   params: Record<string, string>,
   page: number,
+  limit?: number,
 ): Promise<CatalogResponse> {
   const safeParams = typeof params === 'object' && params !== null ? params : {};
   const safePage = Number.isInteger(page) && page >= 1 ? page : 1;
+  const safeLimit = typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 ? limit : 24;
 
-  return getCatalogProducts(parseCatalogQuery(safeParams), safePage);
+  return getCatalogProducts(parseCatalogQuery(safeParams), safePage, safeLimit);
 }

@@ -5,6 +5,9 @@ import type {
   CatalogQuery,
   CatalogResponse,
   FilterOption,
+  ProductType,
+  SortField,
+  SortOrder,
 } from './catalog';
 
 /**
@@ -106,6 +109,8 @@ export interface ProductGridProps {
   initial: CatalogResponse;
   /** Filtros y orden que se aplican al pedir más páginas. */
   query: CatalogQuery;
+  /** Tipos de producto para filtrar en cliente (opcional). Si se omite, se muestran todos. */
+  types?: ProductType[];
 }
 
 /**
@@ -117,15 +122,8 @@ export interface TypeChipsProps {
   query: CatalogQuery;
   /** Opciones del filtro por tipo con sus contadores (de GET /products/filters). */
   types: FilterOption[];
-}
-
-/**
- * Props del componente CatalogContent.
- * @interface CatalogContentProps
- */
-export interface CatalogContentProps {
-  /** Parámetros de la URL, tal como los entrega Next.js. */
-  searchParams: Record<string, string | string[] | undefined>;
+  /** Se llama al elegir un chip de tipo. Filtra en cliente, sin llamar a la API. */
+  onChange: (types: ProductType[]) => void;
 }
 
 /**
@@ -137,6 +135,8 @@ export interface FiltersPanelProps {
   query: CatalogQuery;
   /** Opciones de cada grupo con sus contadores (de GET /products/filters). */
   filters: CatalogFiltersResponse;
+  /** Se llama al cambiar un filtro del panel. No toca la URL, solo avisa al padre. */
+  onChange: (next: CatalogQuery) => void;
 }
 
 /**
@@ -169,6 +169,8 @@ export interface RangeFilterProps {
 export interface SortSelectProps {
   /** Filtros y orden actuales: define la opción elegida y se conserva al cambiar el orden. */
   query: CatalogQuery;
+  /** Se llama al cambiar el orden. No toca la URL, solo avisa al padre. */
+  onChange: (sortBy: SortField, order: SortOrder) => void;
 }
 
 /**
@@ -205,6 +207,8 @@ export interface SearchInputProps {
 export interface CatalogSearchProps {
   /** Selección actual del catálogo: el campo muestra su texto de búsqueda y la conserva. */
   query: CatalogQuery;
+  /** Se llama al enviar la búsqueda. No toca la URL, solo avisa al padre. */
+  onSearch: (q: string | undefined) => void;
 }
 
 /**
@@ -218,6 +222,8 @@ export interface CatalogLayoutProps {
   panel: ReactNode;
   /** Encabezado y grilla de resultados. */
   children: ReactNode;
+  /** Se llama al enviar el buscador. No toca la URL, solo avisa al padre. */
+  onSearch: (q: string | undefined) => void;
 }
 
 /**
