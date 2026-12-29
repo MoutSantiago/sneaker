@@ -80,6 +80,7 @@ export default function ProductGrid({
             colors={product.colors ?? []}
             color={product.color ?? ''}
             variantId={product.variantId}
+            size={product.size}
             inCart={product.inCart}
           />
         ))}

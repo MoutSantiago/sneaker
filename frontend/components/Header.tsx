@@ -121,7 +121,13 @@ function Header(
 
   const handleFilterSelect = useCallback(
     (param: string, value: string) => {
-      router.push(`/search?${param}=${encodeURIComponent(value)}`);
+      if (param === 'size') {
+        router.push(
+          `/search?minSize=${encodeURIComponent(value)}&maxSize=${encodeURIComponent(value)}`,
+        );
+      } else {
+        router.push(`/search?${param}=${encodeURIComponent(value)}`);
+      }
       setTimeout(() => closeFilter(), 0);
     },
     [router, closeFilter],

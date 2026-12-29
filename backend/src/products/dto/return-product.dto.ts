@@ -45,6 +45,8 @@ export type CatalogProduct = product & {
   colors?: string[];
   /** ID de la variante representativa a agregar al carrito. */
   variantId?: number;
+  /** Talle de la variante representativa cuya imagen se muestra. */
+  size?: number;
   /** Indica si la variante ya está en el carrito del usuario autenticado. */
   inCart?: boolean;
   /** Precio con descuento aplicado si hay una promoción vigente */
