@@ -60,7 +60,7 @@ export default async function Product({
   return (
     <main className='main'>
       <ProductClient
-        key={product.id}
+        key={`${product.id}-${queryColor ?? ''}-${querySizeNumber ?? ''}`}
         product={product}
         initialColor={queryColor}
         initialSize={querySizeNumber}
