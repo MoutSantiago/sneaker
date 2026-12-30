@@ -23,7 +23,7 @@ export class SaleService {
         title: data.title,
         description: data.description,
         discount_percentage: data.discount_percentage,
-        start_date: data.start_date,
+        ...(data.start_date !== undefined && { start_date: data.start_date }),
         end_date: data.end_date,
         sale_rule: {
           create: data.rules.map((rule) => ({
@@ -121,6 +121,16 @@ export class SaleService {
     return shuffled.slice(0, limit).map((sale) => this.toReturnDto(sale));
   }
 
+  /**
+   * Convierte un registro de `sale` (con sus reglas) al DTO de respuesta.
+   *
+   * Se implementa como método privado para centralizar el mapeo de campos
+   * (incluido el casteo de `sale_rule.type` al enum `sale_type`) y evitar
+   * repetir la lógica en cada endpoint del controlador.
+   *
+   * @param sale - Registro de promoción con sus reglas incluidas.
+   * @returns DTO de respuesta de la promoción.
+   */
   private toReturnDto(sale: {
     id: number;
     title: string;
