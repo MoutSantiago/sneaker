@@ -4,7 +4,6 @@ import { StorageService } from '../storage/storage.service';
 import { CatalogQueryDto, PRODUCT_TYPES } from './dto/catalog-query.dto';
 import { CatalogProduct, ReturnProductsDto } from './dto/return-product.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
-import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { product, product_variant } from '../generated/prisma/client';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { color_t, product_type, sale_type } from '../generated/prisma/enums';
@@ -601,43 +600,6 @@ export class CatalogService {
       usages: usages.map((item) => ({ value: item.name, count: item._count.product_use })),
       price: { min: toNumberOrNull(price._min.price), max: toNumberOrNull(price._max.price) },
       size: { min: toNumberOrNull(size._min.size), max: toNumberOrNull(size._max.size) },
-    };
-  }
-
-  /**
-   * Busca productos por texto en su modelo o en el nombre de su marca.
-   *
-   * Aplica el filtro de búsqueda, ordena por modelo y pagina igual que getMany.
-   * Incluye la marca en cada producto para poder armar sugerencias completas.
-   * Si no hay coincidencias devuelve una lista vacía, sin lanzar error.
-   *
-   * @param query - Texto de búsqueda y datos de paginación.
-   * @returns Lista de productos encontrados con su información de paginación.
-   */
-  async search(query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
-    const { q, page = 1, limit = 10 } = query;
-    const where = this.buildSearchFilter(q);
-
-    const [products, total] = await this.prisma.$transaction([
-      this.prisma.product.findMany({
-        where,
-        include: { brand: true },
-        orderBy: { model: 'asc' },
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-
-      this.prisma.product.count({ where }),
-    ]);
-
-    return {
-      data: products,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
     };
   }
 }
