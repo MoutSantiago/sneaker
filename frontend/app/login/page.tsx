@@ -8,12 +8,13 @@ import googleIcon from '@/public/google.svg';
 import loginImage from '@/public/login-sneaker-banner.svg';
 import styles from './Login.module.css';
 
-const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+// [TODO #182] Inicio de sesión con email desactivado temporalmente.
+// const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [result, setResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  // const [email, setEmail] = useState('');
+  // const [result, setResult] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [token, setToken] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
@@ -28,27 +29,28 @@ export default function LoginPage() {
   if (token === undefined) return null;
   if (token) return null;
 
-  const isValidEmail = (value: string) => EMAIL_REGEX.test(value.trim());
+  // [TODO #182] Inicio de sesión con email desactivado temporalmente.
+  // const isValidEmail = (value: string) => EMAIL_REGEX.test(value.trim());
 
-  const handleSend = () => {
-    const trimmed = email.trim();
-    if (!trimmed) {
-      setResult({ type: 'error', message: 'Ingresá tu correo electrónico.' });
-      return;
-    }
-    if (!isValidEmail(trimmed)) {
-      setResult({ type: 'error', message: 'Ingresá un correo electrónico válido.' });
-      return;
-    }
-    setResult(null);
-    router.push(`/auth?email=${encodeURIComponent(trimmed)}`);
-  };
+  // const handleSend = () => {
+  //   const trimmed = email.trim();
+  //   if (!trimmed) {
+  //     setResult({ type: 'error', message: 'Ingresá tu correo electrónico.' });
+  //     return;
+  //   }
+  //   if (!isValidEmail(trimmed)) {
+  //     setResult({ type: 'error', message: 'Ingresá un correo electrónico válido.' });
+  //     return;
+  //   }
+  //   setResult(null);
+  //   router.push(`/auth?email=${encodeURIComponent(trimmed)}`);
+  // };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSend();
-    }
-  };
+  // const handleKeyDown = (e: React.KeyboardEvent) => {
+  //   if (e.key === 'Enter') {
+  //     handleSend();
+  //   }
+  // };
 
   const handleGoogleLogin = () => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3005';
@@ -91,6 +93,7 @@ export default function LoginPage() {
             <span className={styles.googleText}>Continuar con Google</span>
           </button>
 
+          {/* [TODO #182] Inicio de sesión con email desactivado temporalmente.
           <div className={styles.divider} role='separator'>
             <span>o</span>
           </div>
@@ -142,6 +145,7 @@ export default function LoginPage() {
               </p>
             </div>
           )}
+          */}
         </form>
 
         <div className={styles.imageWrapper}>
