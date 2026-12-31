@@ -10,6 +10,9 @@ import placeholder from '@/public/placeholder.webp';
 import { Product, ProductVariant } from '@/types';
 import { addToCart } from '@/lib/api/cart';
 import { getFullProductWithCart } from '@/lib/api/products';
+import ProductTypeIcon from '@/components/products/ProductTypeIcon';
+import { getActivePromotion } from '@/lib/promotions';
+import type { ProductType } from '@/types';
 
 /**
  * Propiedades del componente ProductClient.
@@ -181,6 +184,8 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
     ? Number(selectedVariant.price).toFixed(2)
     : Number(product.price).toFixed(2);
 
+  const activePromotion = getActivePromotion(variantPrice, product);
+
   const typeParser = (type: string) => {
     switch (type) {
       case 'SHOE':
@@ -232,7 +237,19 @@ export default function ProductClient({ product, initialColor, initialSize }: Pr
             <p>Material: {product.material}</p>
             {selectedVariant && <p>Stock disponible: {selectedVariant.stock}</p>}
           </div>
-          <span className={styles['price']}>${variantPrice}</span>
+          {activePromotion ? (
+            <div className={styles['promo']} data-testid='detail-promo'>
+              <span className={styles['promo__tag']}>
+                <span className={styles['promo__hole']} aria-hidden='true'></span>
+                <ProductTypeIcon type={product.type as ProductType} />
+                <strong>{`-${activePromotion.percentage}%`}</strong>
+              </span>
+              <span className={styles['price']}>${activePromotion.salePrice.toFixed(2)}</span>
+              <del className={styles['promo__original']}>${variantPrice}</del>
+            </div>
+          ) : (
+            <span className={styles['price']}>${variantPrice}</span>
+          )}
         </section>
 
         <section>
