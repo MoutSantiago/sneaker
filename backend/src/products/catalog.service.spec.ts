@@ -3,7 +3,6 @@ import { CatalogService } from './catalog.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { StorageService } from '../storage/storage.service';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
-import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 
 jest.mock('../generated/prisma/client', () => ({}));
 jest.mock('../generated/prisma/models', () => ({}));
@@ -797,99 +796,6 @@ describe('CatalogService', () => {
 
       const search = { AND: [catalogTermFilter('air')] };
       expect(mockPrisma.product.count).toHaveBeenCalledWith({ where: search });
-    });
-  });
-
-  describe('search', () => {
-    /**
-     * Condición esperada para una palabra: debe estar en el modelo o en la marca.
-     *
-     * @param term - Palabra buscada.
-     * @returns Condición de Prisma esperada para esa palabra.
-     */
-    const termFilter = (term: string) => ({
-      OR: [
-        { model: { contains: term, mode: 'insensitive' } },
-        { brand: { name: { contains: term, mode: 'insensitive' } } },
-      ],
-    });
-
-    it('should search a single word in model or brand name, including the brand', async () => {
-      const query: SearchProductsQueryDto = { q: 'air' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
-      mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
-
-      const result = await service.search(query);
-
-      expect(mockPrisma.product.findMany).toHaveBeenCalledWith({
-        where: { AND: [termFilter('air')] },
-        include: { brand: true },
-        orderBy: { model: 'asc' },
-        skip: 0,
-        take: 10,
-      });
-      expect(mockPrisma.product.count).toHaveBeenCalledWith({
-        where: { AND: [termFilter('air')] },
-      });
-      expect(result.data).toEqual([baseProduct]);
-      expect(result.pagination).toEqual({ total: 1, page: 1, limit: 10, totalPages: 1 });
-    });
-
-    it('should require every word of a multi-word search', async () => {
-      const query: SearchProductsQueryDto = { q: 'nike air' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
-      mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
-
-      await service.search(query);
-
-      expect(mockPrisma.product.count).toHaveBeenCalledWith({
-        where: { AND: [termFilter('nike'), termFilter('air')] },
-      });
-    });
-
-    it('should ignore repeated spaces between words', async () => {
-      const query: SearchProductsQueryDto = { q: 'nike    air' };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
-      mockPrisma.product.count.mockResolvedValue(1);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 1]);
-
-      await service.search(query);
-
-      expect(mockPrisma.product.count).toHaveBeenCalledWith({
-        where: { AND: [termFilter('nike'), termFilter('air')] },
-      });
-    });
-
-    it('should apply pagination skip and take correctly', async () => {
-      const query: SearchProductsQueryDto = { q: 'nike', page: 2, limit: 5 };
-      mockPrisma.product.findMany.mockResolvedValue([baseProduct]);
-      mockPrisma.product.count.mockResolvedValue(12);
-      mockPrisma.$transaction.mockResolvedValue([[baseProduct], 12]);
-
-      const result = await service.search(query);
-
-      expect(mockPrisma.product.findMany).toHaveBeenCalledWith({
-        where: { AND: [termFilter('nike')] },
-        include: { brand: true },
-        orderBy: { model: 'asc' },
-        skip: 5,
-        take: 5,
-      });
-      expect(result.pagination).toEqual({ total: 12, page: 2, limit: 5, totalPages: 3 });
-    });
-
-    it('should return an empty list without throwing when nothing matches', async () => {
-      const query: SearchProductsQueryDto = { q: 'inexistente' };
-      mockPrisma.product.findMany.mockResolvedValue([]);
-      mockPrisma.product.count.mockResolvedValue(0);
-      mockPrisma.$transaction.mockResolvedValue([[], 0]);
-
-      const result = await service.search(query);
-
-      expect(result.data).toEqual([]);
-      expect(result.pagination).toEqual({ total: 0, page: 1, limit: 10, totalPages: 0 });
     });
   });
 });
