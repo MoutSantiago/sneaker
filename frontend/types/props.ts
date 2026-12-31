@@ -38,11 +38,19 @@ export interface ProductCardProps {
   inCart?: boolean;
   /** Campos de promoción que envía el backend. */
   promotion?: ProductPromotion;
+  /** Tipo de producto: define el ícono de la etiqueta de promoción. */
+  type?: ProductType;
 }
 
 /** Props del componente PromoTag. */
 export interface PromoTagProps {
   promotion: ActivePromotion;
+  type?: ProductType;
+}
+
+/** Props del componente ProductTypeIcon. */
+export interface ProductTypeIconProps {
+  type: ProductType;
 }
 
 /**

@@ -34,6 +34,7 @@ export default function ProductCard({
   colors,
   color,
   promotion,
+  type,
   stock,
   variantId,
   size,
@@ -122,7 +123,7 @@ export default function ProductCard({
             </Link>
           )}
         </div>
-        {activePromotion && <PromoTag promotion={activePromotion} />}
+        {activePromotion && <PromoTag promotion={activePromotion} type={type} />}
       </figure>
 
       <div className={styles['card__info']}>

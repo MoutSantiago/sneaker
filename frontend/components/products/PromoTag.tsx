@@ -1,4 +1,5 @@
 import styles from './PromoTag.module.css';
+import ProductTypeIcon from './ProductTypeIcon';
 import type { PromoTagProps } from '@/types';
 
 /**
@@ -8,13 +9,18 @@ import type { PromoTagProps } from '@/types';
  * @param props.promotion - Promoción ya validada.
  * @returns La etiqueta con porcentaje, precio original y precio final.
  */
-export default function PromoTag({ promotion }: PromoTagProps) {
+export default function PromoTag({ promotion, type }: PromoTagProps) {
   const { originalPrice, salePrice, percentage } = promotion;
 
   return (
     <div className={styles['tag']} data-testid='promo-tag'>
       <div className={styles['tag__body']}>
         <span className={styles['tag__hole']} aria-hidden='true'></span>
+        {type && (
+          <span className={styles['tag__icon']}>
+            <ProductTypeIcon type={type} />
+          </span>
+        )}
         <strong className={styles['tag__percentage']} data-testid='product-card-sale-badge'>
           {`-${percentage}%`}
         </strong>

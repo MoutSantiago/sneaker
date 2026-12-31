@@ -157,6 +157,11 @@ describe('ProductCard', () => {
         'info__price--discount',
       );
     });
+
+    it('muestra el ícono según el tipo de producto', () => {
+      render(<ProductCard {...defaultProps} promotion={promotion} type='INSOLE' />);
+      expect(screen.getByTestId('product-type-icon-INSOLE')).toBeInTheDocument();
+    });
   });
 
   describe('al agregar al carrito', () => {
