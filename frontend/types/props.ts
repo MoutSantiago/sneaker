@@ -9,6 +9,8 @@ import type {
   SortField,
   SortOrder,
 } from './catalog';
+import type { ProductPromotion } from './product';
+import type { ActivePromotion } from '@/lib/promotions';
 
 /**
  * Props del componente ProductCard.
@@ -34,6 +36,13 @@ export interface ProductCardProps {
   size?: number;
   /** Si la variante ya está en el carrito del usuario. El botón navega al carrito con colores invertidos. */
   inCart?: boolean;
+  /** Campos de promoción que envía el backend. */
+  promotion?: ProductPromotion;
+}
+
+/** Props del componente PromoTag. */
+export interface PromoTagProps {
+  promotion: ActivePromotion;
 }
 
 /**

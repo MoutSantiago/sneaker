@@ -82,6 +82,7 @@ export default function ProductGrid({
             variantId={product.variantId}
             size={product.size}
             inCart={product.inCart}
+            promotion={product}
           />
         ))}
       </section>
