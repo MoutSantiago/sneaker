@@ -1,3 +1,4 @@
+import type { ProductPromotion } from './product';
 /**
  * Ítem que se lista en el resumen del pedido.
  * @interface OrderSummaryItem
@@ -37,7 +38,7 @@ export interface CartItemImage {
  * Ítem de carrito devuelto por GET /cart: una variante del producto con su
  * cantidad y precio unitario en el carrito.
  */
-export interface CartItemResponse {
+export interface CartItemResponse extends ProductPromotion {
   id: number;
   product_id: number;
   size: number;

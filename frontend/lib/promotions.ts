@@ -1,4 +1,5 @@
 import type { ProductPromotion } from '@/types/product';
+import type { CartItemResponse } from '@/types/cart';
 
 /** Datos de una promoción válida, listos para mostrar. */
 export interface ActivePromotion {
@@ -25,4 +26,21 @@ export function getActivePromotion(
   if (salePrice < 0 || !(salePrice < originalPrice)) return null;
 
   return { originalPrice, salePrice, percentage };
+}
+
+/**
+ * Suma lo que se ahorra en el carrito gracias a las promociones vigentes.
+ *
+ * @param items - Ítems devueltos por GET /cart.
+ * @returns El ahorro en pesos, como número positivo.
+ */
+export function getCartDiscount(items: CartItemResponse[]): number {
+  return items.reduce((total, item) => {
+    const promotion = getActivePromotion(item.unit_price, item);
+    if (!promotion) return total;
+
+    const original = Math.round(item.quantity * promotion.originalPrice);
+    const discounted = Math.round(item.quantity * promotion.salePrice);
+    return total + original - discounted;
+  }, 0);
 }

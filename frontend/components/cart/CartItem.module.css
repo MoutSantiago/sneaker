@@ -76,6 +76,20 @@
   color: var(--green);
 }
 
+.item__original {
+  margin-left: 8px;
+  color: var(--foreground-secondary);
+  font-weight: 400;
+}
+
+.item__discount {
+  margin-left: 8px;
+  padding: 1px 6px;
+  color: var(--primary);
+  border: solid 1px var(--primary);
+  border-radius: 4px 10px 10px 4px;
+}
+
 .item__actions {
   display: flex;
   flex-direction: column;
