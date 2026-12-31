@@ -5,7 +5,6 @@ import { HeaderFiltersService } from './header-filters.service';
 import { ProductDetailService } from './product-detail.service';
 import { VariantService } from './variant.service';
 import { ProductsQueryDto } from './dto/products-query.dto';
-import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 
@@ -91,35 +90,6 @@ describe('ProductsController', () => {
       const result = await controller.getMany(query, undefined);
 
       expect(mockCatalogService.getMany).toHaveBeenCalledWith(query, undefined);
-      expect(result).toEqual(expected);
-    });
-  });
-
-  describe('search', () => {
-    it('should call service.search with the query and return its result', async () => {
-      const query: SearchProductsQueryDto = { q: 'nike', page: 1, limit: 5 };
-      const expected = {
-        data: [baseProduct],
-        pagination: { total: 1, page: 1, limit: 5, totalPages: 1 },
-      };
-      mockCatalogService.search.mockResolvedValue(expected);
-
-      const result = await controller.search(query);
-
-      expect(mockCatalogService.search).toHaveBeenCalledWith(query);
-      expect(result).toEqual(expected);
-    });
-
-    it('should return an empty result without throwing when there are no matches', async () => {
-      const query: SearchProductsQueryDto = { q: 'inexistente' };
-      const expected = {
-        data: [],
-        pagination: { total: 0, page: 1, limit: 10, totalPages: 0 },
-      };
-      mockCatalogService.search.mockResolvedValue(expected);
-
-      const result = await controller.search(query);
-
       expect(result).toEqual(expected);
     });
   });

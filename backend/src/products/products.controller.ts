@@ -9,7 +9,6 @@ import { ProductsQueryDto } from './dto/products-query.dto';
 import { ReturnVariantsDto } from './dto/return-variant.dto';
 import { ReturnFiltersDto } from './dto/return-filters.dto';
 import { ReturnHeaderFiltersDto } from './dto/return-header-filters.dto';
-import { SearchProductsQueryDto } from './dto/search-products-query.dto';
 import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { OptionalJwtAuthGuard } from '../auth/optional-jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -41,18 +40,6 @@ export class ProductsController {
     @CurrentUser() user: JwtPayload | undefined,
   ): Promise<ReturnProductsDto> {
     return await this.catalog.getMany(query, user?.sub);
-  }
-
-  /**
-   * Busca productos por texto en su modelo o en el nombre de su marca.
-   * Con un limit chico sirve también para las sugerencias de autocompletado.
-   *
-   * @param query - Texto de búsqueda (q) y datos de paginación.
-   * @returns Lista de productos encontrados, vacía si no hay coincidencias.
-   */
-  @Get('search')
-  async search(@Query() query: SearchProductsQueryDto): Promise<ReturnProductsDto> {
-    return await this.catalog.search(query);
   }
 
   /**
