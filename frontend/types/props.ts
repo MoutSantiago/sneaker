@@ -28,7 +28,6 @@ export interface ProductCardProps {
   };
   colors: string[];
   color: string;
-  sale?: number;
   stock?: number;
   /** ID de la variante a agregar al carrito. Si no se provee, el ícono del carrito navega a /cart. */
   variantId?: number;
@@ -46,6 +45,8 @@ export interface ProductCardProps {
 export interface PromoTagProps {
   promotion: ActivePromotion;
   type?: ProductType;
+  /** Muestra solo el ícono y el porcentaje. */
+  compact?: boolean;
 }
 
 /** Props del componente ProductTypeIcon. */

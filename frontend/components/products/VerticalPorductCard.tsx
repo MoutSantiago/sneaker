@@ -8,6 +8,8 @@ import Link from 'next/link';
 import placeholder from '@/public/placeholder.webp';
 import ButtonLink from '../buttons/ButtonLink';
 import { useAddToCart } from './useAddToCart';
+import PromoTag from './PromoTag';
+import { getActivePromotion } from '@/lib/promotions';
 
 /**
  * Componente VerticalProductCard que muestra una tarjeta de producto en disposición vertical con imagen, colores, precio y acciones.
@@ -20,7 +22,7 @@ import { useAddToCart } from './useAddToCart';
  * @param {number} props.price - Precio del producto en dólares
  * @param {string} props.image - URL de la imagen del producto (actualmente no se usa, usa import estático)
  * @param {string[]} props.colors - Opciones de color disponibles
- * @param {number} [props.sale] - Porcentaje de descuento opcional
+ * @param {ProductPromotion} [props.promotion] - Datos de la promoción vigente
  * @param {number} [props.stock] - Cantidad de stock opcional
  * @returns {JSX.Element} Artículo de la tarjeta de producto con figura, colores, precio y enlaces de acción
  */
@@ -32,12 +34,14 @@ export default function VerticalProductCard({
   image,
   colors,
   color,
-  sale,
+  promotion,
+  type,
   stock,
   variantId,
   inCart: initialInCart,
 }: ProductCardProps) {
   const { handleAddToCart, adding, inCart, toast } = useAddToCart(variantId, initialInCart);
+  const activePromotion = getActivePromotion(price, promotion ?? {});
 
   return (
     <article className={`${styles['card__container']} card`}>
@@ -79,6 +83,7 @@ export default function VerticalProductCard({
         >
           <span className={`${styles['actions__icon']} icon ${styles['icon--favorites']}`}></span>
         </Link>
+        {activePromotion && <PromoTag promotion={activePromotion} type={type} compact />}
       </figure>
 
       <div className={styles['card__info']}>
@@ -93,22 +98,23 @@ export default function VerticalProductCard({
         </p>
 
         <div className={styles['info__price-row']} data-testid='product-card-price-row'>
-          <p
-            className={`${styles['info__price']} ${sale ? styles['info__price--discount'] : undefined}`}
-            data-testid='product-card-original-price'
-          >
-            {`$${price}`}
-          </p>
-
-          {sale ? (
-            <div
-              className={`${styles['info__price']} ${styles['sale__container']}`}
-              data-testid='product-card-sale-price'
-            >
-              <p data-testid='product-card-discounted-price'>{`$${(price - price * (sale / 100)).toFixed(2)}`}</p>
-              <p className='info__sale' data-testid='product-card-sale-badge'>{`(${sale}% off)`}</p>
+          {activePromotion ? (
+            <div className={styles['sale__container']} data-testid='product-card-sale-price'>
+              <p className={styles['info__price']} data-testid='product-card-discounted-price'>
+                {`$${activePromotion.salePrice.toFixed(2)}`}
+              </p>
+              <del
+                className={styles['info__price--discount']}
+                data-testid='product-card-original-price'
+              >
+                {`$${activePromotion.originalPrice.toFixed(2)}`}
+              </del>
             </div>
-          ) : undefined}
+          ) : (
+            <p className={styles['info__price']} data-testid='product-card-original-price'>
+              {`$${price}`}
+            </p>
+          )}
           {stock ? (
             <p
               className={`${styles['info__stock']} text-secondary`}

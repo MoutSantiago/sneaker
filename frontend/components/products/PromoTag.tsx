@@ -9,7 +9,7 @@ import type { PromoTagProps } from '@/types';
  * @param props.promotion - Promoción ya validada.
  * @returns La etiqueta con porcentaje, precio original y precio final.
  */
-export default function PromoTag({ promotion, type }: PromoTagProps) {
+export default function PromoTag({ promotion, type, compact }: PromoTagProps) {
   const { originalPrice, salePrice, percentage } = promotion;
 
   return (
@@ -24,10 +24,12 @@ export default function PromoTag({ promotion, type }: PromoTagProps) {
         <strong className={styles['tag__percentage']} data-testid='product-card-sale-badge'>
           {`-${percentage}%`}
         </strong>
-        <span className={styles['tag__prices']}>
-          <del className={styles['tag__original']}>{`$${originalPrice.toFixed(2)}`}</del>
-          <span className={styles['tag__sale']}>{`$${salePrice.toFixed(2)}`}</span>
-        </span>
+        {!compact && (
+          <span className={styles['tag__prices']}>
+            <del className={styles['tag__original']}>{`$${originalPrice.toFixed(2)}`}</del>
+            <span className={styles['tag__sale']}>{`$${salePrice.toFixed(2)}`}</span>
+          </span>
+        )}
       </div>
     </div>
   );
