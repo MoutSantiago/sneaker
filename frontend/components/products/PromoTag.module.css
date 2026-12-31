@@ -1,0 +1,89 @@
+.tag {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  z-index: 6;
+  padding-top: 14px;
+  transform: rotate(5deg);
+  transform-origin: top center;
+}
+
+/* Hilo del que cuelga la etiqueta. */
+.tag::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 22px;
+  background: #252b42;
+  z-index: 1;
+}
+
+/* El fondo bordó hace de borde, porque clip-path recortaría un border común. */
+.tag__body,
+.tag__body::before {
+  clip-path: polygon(22% 0, 78% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+}
+
+.tag__body {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 82px;
+  padding: 16px 6px 8px;
+  background: var(--primary);
+  border-radius: 0 0 9px 9px;
+}
+
+.tag__body::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: #fdf6f6;
+  border-radius: 0 0 7px 7px;
+}
+
+.tag__hole {
+  position: absolute;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+}
+
+.tag__icon {
+  display: flex;
+  color: var(--primary);
+}
+
+.tag__percentage {
+  color: var(--primary);
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.tag__prices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tag__original {
+  color: var(--foreground-secondary);
+  font-size: 0.65rem;
+}
+
+.tag__sale {
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+:global(.card):hover .tag__prices {
+  display: none;
+}

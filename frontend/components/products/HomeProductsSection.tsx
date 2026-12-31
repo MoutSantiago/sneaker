@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import ProductCard from './ProductCard';
 import { getVariants } from '@/lib/api/products';
-import type { ProductVariant } from '@/types';
+import type { ProductType, ProductVariant } from '@/types';
 import styles from '@/app/page.module.css';
 
 /**
@@ -16,7 +16,19 @@ import styles from '@/app/page.module.css';
  * @returns {JSX.Element} Lista de tarjetas de producto
  */
 export default function HomeProductsSection() {
-  const [variants, setVariants] = useState<(ProductVariant & { product: { id: number; model: string; description: string | null; price: number | string; colors: string[]; brand: { name: string } } })[]>([]);
+  const [variants, setVariants] = useState<
+    (ProductVariant & {
+      product: {
+        id: number;
+        model: string;
+        description: string | null;
+        price: number | string;
+        colors: string[];
+        brand: { name: string };
+        type: string;
+      };
+    })[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -59,6 +71,8 @@ export default function HomeProductsSection() {
           stock={variant.stock}
           variantId={variant.id}
           inCart={variant.inCart}
+          promotion={variant}
+          type={variant.product.type as ProductType}
         />
       ))}
     </section>

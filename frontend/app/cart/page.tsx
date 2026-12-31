@@ -8,6 +8,7 @@ import OrderSummary from '@/components/cart/OrderSummary';
 import { addToCart, deleteFromCart, getCart, getShipment, removeFromCart } from '@/lib/api/cart';
 import { getFullProduct } from '@/lib/api/products';
 import { formatPrice } from '@/lib/cart';
+import { getActivePromotion, getCartDiscount } from '@/lib/promotions';
 import type { CartItemResponse } from '@/types';
 import styles from './Cart.module.css';
 
@@ -205,6 +206,8 @@ export default function CartPage() {
     [items, products],
   );
 
+  const discount = getCartDiscount(items);
+
   if (loading) {
     return (
       <main className={styles['page']}>
@@ -273,6 +276,7 @@ export default function CartPage() {
                 sizeLabel={formatSize(item.size)}
                 colorLabel={formatColor(item.color)}
                 price={formatPrice(Math.round(Number(item.unit_price)))}
+                promotion={getActivePromotion(item.unit_price, item)}
                 busy={busy}
                 onAdd={() => handleAdd(item.id)}
                 onRemove={() => handleRemove(item.id)}
@@ -284,7 +288,7 @@ export default function CartPage() {
         </div>
 
         <div className={styles['summary__col']}>
-          <OrderSummary items={summaryItems} shipping={shipping} discount={0} />
+          <OrderSummary items={summaryItems} shipping={shipping} discount={discount} />
           <Link href='/' className={styles['keep__button']} data-testid='cart-keep-shopping'>
             <span className={styles['button__arrow']}>&lt;</span> Seguir comprando
           </Link>

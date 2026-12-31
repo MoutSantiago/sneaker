@@ -5,6 +5,8 @@ import Link from 'next/link';
 import styles from './CartItem.module.css';
 import placeholder from '@/public/placeholder.webp';
 import type { CartItemResponse } from '@/types';
+import { formatPrice } from '@/lib/cart';
+import type { ActivePromotion } from '@/lib/promotions';
 
 type CartItemProps = {
   item: CartItemResponse;
@@ -13,6 +15,7 @@ type CartItemProps = {
   sizeLabel: string;
   colorLabel: string;
   price: string;
+  promotion?: ActivePromotion | null;
   busy: boolean;
   onAdd: () => void;
   onRemove: () => void;
@@ -27,6 +30,7 @@ export default function CartItem({
   sizeLabel,
   colorLabel,
   price,
+  promotion,
   busy,
   onAdd,
   onRemove,
@@ -35,7 +39,10 @@ export default function CartItem({
 }: CartItemProps) {
   return (
     <article className={styles.item} data-testid='cart-item'>
-      <Link href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`} className={styles.item__imageLink}>
+      <Link
+        href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`}
+        className={styles.item__imageLink}
+      >
         <Image
           className={styles.item__image}
           src={item.image?.url ?? placeholder}
@@ -47,7 +54,10 @@ export default function CartItem({
       </Link>
 
       <div className={styles.item__info}>
-        <Link href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`} className={styles.item__nameLink}>
+        <Link
+          href={`/search/${item.product_id}?color=${item.color}&size=${item.size}`}
+          className={styles.item__nameLink}
+        >
           <h3 className={styles.item__name} data-testid='cart-item-name'>
             {name}
           </h3>
@@ -63,9 +73,17 @@ export default function CartItem({
         </div>
 
         <div className={styles.item__bottom}>
-          <p className={styles.item__price} data-testid='cart-item-price'>
-            {price}
-          </p>
+          {promotion ? (
+            <p className={styles.item__price} data-testid='cart-item-price'>
+              {formatPrice(promotion.salePrice)}
+              <del className={styles.item__original}>{price}</del>
+              <span className={styles.item__discount}>{`-${promotion.percentage}%`}</span>
+            </p>
+          ) : (
+            <p className={styles.item__price} data-testid='cart-item-price'>
+              {price}
+            </p>
+          )}
           <div className={styles.stepper} data-testid='cart-stepper'>
             <button
               type='button'

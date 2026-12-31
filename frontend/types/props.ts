@@ -9,6 +9,8 @@ import type {
   SortField,
   SortOrder,
 } from './catalog';
+import type { ProductPromotion } from './product';
+import type { ActivePromotion } from '@/lib/promotions';
 
 /**
  * Props del componente ProductCard.
@@ -26,7 +28,6 @@ export interface ProductCardProps {
   };
   colors: string[];
   color: string;
-  sale?: number;
   stock?: number;
   /** ID de la variante a agregar al carrito. Si no se provee, el ícono del carrito navega a /cart. */
   variantId?: number;
@@ -34,6 +35,23 @@ export interface ProductCardProps {
   size?: number;
   /** Si la variante ya está en el carrito del usuario. El botón navega al carrito con colores invertidos. */
   inCart?: boolean;
+  /** Campos de promoción que envía el backend. */
+  promotion?: ProductPromotion;
+  /** Tipo de producto: define el ícono de la etiqueta de promoción. */
+  type?: ProductType;
+}
+
+/** Props del componente PromoTag. */
+export interface PromoTagProps {
+  promotion: ActivePromotion;
+  type?: ProductType;
+  /** Muestra solo el ícono y el porcentaje. */
+  compact?: boolean;
+}
+
+/** Props del componente ProductTypeIcon. */
+export interface ProductTypeIconProps {
+  type: ProductType;
 }
 
 /**

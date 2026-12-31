@@ -1,3 +1,5 @@
+import type { ProductPromotion } from './product';
+
 /**
  * Tipos de producto que maneja el catálogo.
  */
@@ -28,7 +30,7 @@ export interface CatalogImage {
  * El precio llega como texto porque el backend serializa el Decimal de la base.
  * @interface CatalogProduct
  */
-export interface CatalogProduct {
+export interface CatalogProduct extends ProductPromotion {
   id: number;
   model: string;
   description: string | null;

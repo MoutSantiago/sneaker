@@ -12,10 +12,18 @@ export interface ProductImage {
   created_at: string;
 }
 
+/** Campos de promoción: el backend solo los envía si hay una promoción vigente. */
+export interface ProductPromotion {
+  /** Precio final, con el descuento ya aplicado. */
+  sale_price?: number;
+  /** Porcentaje de descuento (0 a 100). */
+  sale_percentage?: number;
+}
+
 /**
  * Representa una variante de producto.
  */
-export interface ProductVariant {
+export interface ProductVariant extends ProductPromotion {
   id: number;
   product_id: number;
   size: number;
@@ -33,7 +41,7 @@ export interface ProductVariant {
 /**
  * Representa un producto completo con sus variantes, colores y talles.
  */
-export interface Product {
+export interface Product extends ProductPromotion {
   id: number;
   model: string;
   description: string | null;

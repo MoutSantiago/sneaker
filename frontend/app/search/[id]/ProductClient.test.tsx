@@ -164,4 +164,12 @@ describe('ProductClient', () => {
     // Debe caer al primer color disponible (black, stock 5)
     expect(screen.getByText('Stock disponible: 5')).toBeInTheDocument();
   });
+
+  it('muestra la promoción con el precio final y el original tachado', () => {
+    render(<ProductClient product={{ ...mockProduct, sale_price: 96.4, sale_percentage: 20 }} />);
+
+    expect(screen.getByTestId('detail-promo')).toHaveTextContent('-20%');
+    expect(screen.getByText('$96.40')).toBeInTheDocument();
+    expect(screen.getByText('$120.50').tagName).toBe('DEL');
+  });
 });

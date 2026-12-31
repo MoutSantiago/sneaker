@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Carousel from '@/components/Carousel';
 import VerticalProductCard from '../../../components/products/VerticalPorductCard';
 import { getSimilarVariants } from '@/lib/api/products';
-import type { ProductVariant } from '@/types';
+import type { ProductType, ProductVariant } from '@/types';
 import type { Product } from '@/types';
 
 /**
@@ -58,6 +58,8 @@ export default function SimilarProductsSection({ productId }: { productId: numbe
           stock={variant.stock}
           variantId={variant.id}
           inCart={variant.inCart}
+          promotion={variant}
+          type={variant.product.type as ProductType}
         />
       ))}
     </Carousel>

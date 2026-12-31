@@ -86,7 +86,8 @@
 }
 
 .info__price--discount {
-  color: var(--muted);
+  color: var(--foreground-secondary);
+  font-size: 0.85rem;
   text-decoration: line-through;
 }
 
@@ -98,7 +99,10 @@
 }
 
 .sale__container {
-  text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .card__actions {

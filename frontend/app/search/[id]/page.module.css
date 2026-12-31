@@ -54,6 +54,35 @@
   font-weight: 800;
 }
 
+.promo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.promo__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  color: var(--primary);
+  background: #fdf6f6;
+  border: solid 2px var(--primary);
+  border-radius: 4px 14px 14px 4px;
+}
+
+.promo__hole {
+  width: 6px;
+  height: 6px;
+  border: solid 2px var(--primary);
+  border-radius: 50%;
+}
+
+.promo__original {
+  color: var(--foreground-secondary);
+}
+
 .description {
   color: var(--foreground-secondary);
 }

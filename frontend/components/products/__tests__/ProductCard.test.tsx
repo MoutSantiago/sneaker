@@ -34,7 +34,9 @@ describe('ProductCard', () => {
 
   it('muestra la descripción', () => {
     render(<ProductCard {...defaultProps} />);
-    expect(screen.getByTestId('product-card-description')).toHaveTextContent('Zapatillas deportivas cómodas para correr');
+    expect(screen.getByTestId('product-card-description')).toHaveTextContent(
+      'Zapatillas deportivas cómodas para correr',
+    );
   });
 
   it('muestra el precio original', () => {
@@ -51,8 +53,14 @@ describe('ProductCard', () => {
     expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/search/1?color=black');
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'href',
+      '/search/1?color=black',
+    );
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'aria-label',
+      'Color black',
+    );
   });
 
   it('muestra las acciones de favoritos y carrito', () => {
@@ -74,9 +82,7 @@ describe('ProductCard', () => {
 
     it('no renderiza el botón de agregar al carrito', () => {
       render(<ProductCard {...defaultProps} variantId={10} inCart />);
-      expect(
-        screen.queryByRole('button', { name: 'Agregar al carrito' }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).not.toBeInTheDocument();
     });
 
     it('aplica colores invertidos al ítem del carrito', () => {
@@ -103,27 +109,13 @@ describe('ProductCard', () => {
     expect(viewLink).toHaveAttribute('href', '/search/1?color=black');
   });
 
-  describe('cuando hay descuento (sale)', () => {
-    it('muestra el precio con descuento', () => {
-      render(<ProductCard {...defaultProps} sale={20} />);
-      expect(screen.getByTestId('product-card-sale-price')).toBeInTheDocument();
-      expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$103.99');
-      expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('(20% off)');
-    });
-
-    it('aplica la clase de descuento al precio original', () => {
-      render(<ProductCard {...defaultProps} sale={15} />);
-      const originalPrice = screen.getByTestId('product-card-original-price');
-      expect(originalPrice).toHaveClass('info__price--discount');
-    });
-  });
-
   describe('cuando NO hay descuento', () => {
     it('no muestra el precio con descuento', () => {
       render(<ProductCard {...defaultProps} />);
       expect(screen.queryByTestId('product-card-sale-price')).not.toBeInTheDocument();
       expect(screen.queryByTestId('product-card-discounted-price')).not.toBeInTheDocument();
       expect(screen.queryByTestId('product-card-sale-badge')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('promo-tag')).not.toBeInTheDocument();
     });
 
     it('no aplica la clase de descuento al precio original', () => {
@@ -148,15 +140,28 @@ describe('ProductCard', () => {
     });
   });
 
-  it('calcula correctamente el precio con descuento para varios porcentajes', () => {
-    const { rerender } = render(<ProductCard {...defaultProps} sale={50} />);
-    expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$65.00');
+  describe('cuando hay una promoción vigente', () => {
+    const promotion = { sale_price: 103.99, sale_percentage: 20 };
 
-    rerender(<ProductCard {...defaultProps} sale={10} />);
-    expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$116.99');
+    it('muestra la etiqueta con el porcentaje', () => {
+      render(<ProductCard {...defaultProps} promotion={promotion} />);
+      expect(screen.getByTestId('promo-tag')).toBeInTheDocument();
+      expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('-20%');
+    });
 
-    rerender(<ProductCard {...defaultProps} sale={100} />);
-    expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$0.00');
+    it('muestra el precio final y el original tachado', () => {
+      render(<ProductCard {...defaultProps} promotion={promotion} />);
+      expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$103.99');
+      expect(screen.getByTestId('product-card-original-price')).toHaveTextContent('$129.99');
+      expect(screen.getByTestId('product-card-original-price')).toHaveClass(
+        'info__price--discount',
+      );
+    });
+
+    it('muestra el ícono según el tipo de producto', () => {
+      render(<ProductCard {...defaultProps} promotion={promotion} type='INSOLE' />);
+      expect(screen.getByTestId('product-type-icon-INSOLE')).toBeInTheDocument();
+    });
   });
 
   describe('al agregar al carrito', () => {

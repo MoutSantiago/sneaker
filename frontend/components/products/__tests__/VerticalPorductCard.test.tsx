@@ -53,8 +53,14 @@ describe('VerticalProductCard', () => {
     expect(screen.getByTestId('product-card-color-1')).toBeInTheDocument();
     expect(screen.getByTestId('product-card-color-2')).toBeInTheDocument();
 
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/search/1?color=black');
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('aria-label', 'Color black');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'href',
+      '/search/1?color=black',
+    );
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'aria-label',
+      'Color black',
+    );
   });
 
   it('muestra el enlace de favoritos', () => {
@@ -72,7 +78,9 @@ describe('VerticalProductCard', () => {
 
   it('muestra el enlace al carrito', () => {
     render(<VerticalProductCard {...defaultProps} />);
-    const cartLink = screen.getAllByRole('link').find((link) => link.getAttribute('href') === '/cart');
+    const cartLink = screen
+      .getAllByRole('link')
+      .find((link) => link.getAttribute('href') === '/cart');
     expect(cartLink).toBeInTheDocument();
   });
 
@@ -87,9 +95,7 @@ describe('VerticalProductCard', () => {
 
     it('no renderiza el botón de agregar al carrito', () => {
       render(<VerticalProductCard {...defaultProps} variantId={10} inCart />);
-      expect(
-        screen.queryByRole('button', { name: 'Agregar al carrito' }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).not.toBeInTheDocument();
     });
 
     it('aplica colores invertidos al ítem del carrito', () => {
@@ -109,18 +115,17 @@ describe('VerticalProductCard', () => {
     });
   });
 
-  describe('cuando hay descuento (sale)', () => {
-    it('muestra el precio con descuento', () => {
-      render(<VerticalProductCard {...defaultProps} sale={20} />);
-      expect(screen.getByTestId('product-card-sale-price')).toBeInTheDocument();
-      expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$103.99');
-      expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('(20% off)');
-    });
+  describe('cuando hay una promoción vigente', () => {
+    const promotion = { sale_price: 103.99, sale_percentage: 20 };
 
-    it('aplica la clase de descuento al precio original', () => {
-      render(<VerticalProductCard {...defaultProps} sale={15} />);
-      const originalPrice = screen.getByTestId('product-card-original-price');
-      expect(originalPrice).toHaveClass('info__price--discount');
+    it('muestra la etiqueta compacta y los dos precios', () => {
+      render(<VerticalProductCard {...defaultProps} promotion={promotion} />);
+      expect(screen.getByTestId('promo-tag')).toHaveTextContent('-20%');
+      expect(screen.getByTestId('promo-tag')).not.toHaveTextContent('$');
+      expect(screen.getByTestId('product-card-discounted-price')).toHaveTextContent('$103.99');
+      expect(screen.getByTestId('product-card-original-price')).toHaveClass(
+        'info__price--discount',
+      );
     });
   });
 
@@ -150,7 +155,10 @@ describe('VerticalProductCard', () => {
 
   it('funciona con diferentes ids', () => {
     render(<VerticalProductCard {...defaultProps} id={42} />);
-    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute('href', '/search/42?color=black');
+    expect(screen.getByTestId('product-card-color-link-0')).toHaveAttribute(
+      'href',
+      '/search/42?color=black',
+    );
     const viewLink = screen.getByRole('link', { name: 'Ver producto' });
     expect(viewLink).toHaveAttribute('href', '/search/42?color=black');
   });
