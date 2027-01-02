@@ -3,9 +3,9 @@ import Image from 'next/image';
 import Title from '@/components/Title';
 import UsageCard from '@/components/UsageCard';
 import Carousel from '@/components/Carousel';
-import SaleCard from '@/components/products/SaleCard';
 import ComboCard from '@/components/products/ComboCard';
 import HomeProductsSection from '@/components/products/HomeProductsSection';
+import HomePromotionsSection from '@/components/products/HomePromotionsSection';
 
 import styles from './page.module.css';
 import title_img from '@/public/home_page_header.png';
@@ -30,6 +30,15 @@ function UsagesLoading() {
       <div className={styles['loading']}>Cargando usos…</div>
     </section>
   );
+}
+
+/**
+ * Texto que se muestra mientras se cargan las promociones.
+ *
+ * @returns {JSX.Element} Mensaje de carga.
+ */
+function PromotionsLoading() {
+  return <p className='text-secondary'>Cargando promociones…</p>;
 }
 
 async function UsagesSection() {
@@ -72,15 +81,9 @@ export default async function Home() {
       </figure>
       <main style={{ padding: '0 24px 16px 24px' }}>
         <Title title='Promociones' subtitle='Nuestras promociones' />
-        <Carousel gap={16}>
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-          <SaleCard id={1} title='Promo' percentage={10} description='Promocion' image='1' />
-        </Carousel>
+        <Suspense fallback={<PromotionsLoading />}>
+          <HomePromotionsSection />
+        </Suspense>
 
         <Suspense fallback={<UsagesLoading />}>
           <UsagesSection />

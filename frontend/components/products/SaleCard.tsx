@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import styles from './SaleCard.module.css';
 import placeholder from '@/public/placeholder.webp';
+import PromoTag from './PromoTag';
 
 import type { SaleCardProps } from '@/types';
 
@@ -32,16 +33,13 @@ export default function SaleCard({ id, title, percentage, description, image }: 
             alt={description}
             data-testid='sale-card-image'
           ></Image>
+          <PromoTag promotion={{ percentage }} />
         </figure>
 
         <div className={styles['sale__info']} data-testid='sale-card-info'>
           <h3 className={styles['sale__title']} data-testid='sale-card-title'>
             {title}
           </h3>
-          <p
-            className={styles['sale__percentage']}
-            data-testid='sale-card-percentage'
-          >{`(${percentage}% OFF)`}</p>
           <p
             className={`${styles['sale__description']} text-secondary`}
             data-testid='sale-card-description'

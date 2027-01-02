@@ -24,7 +24,7 @@ export default function PromoTag({ promotion, type, compact }: PromoTagProps) {
         <strong className={styles['tag__percentage']} data-testid='product-card-sale-badge'>
           {`-${percentage}%`}
         </strong>
-        {!compact && (
+        {!compact && originalPrice !== undefined && salePrice !== undefined && (
           <span className={styles['tag__prices']}>
             <del className={styles['tag__original']}>{`$${originalPrice.toFixed(2)}`}</del>
             <span className={styles['tag__sale']}>{`$${salePrice.toFixed(2)}`}</span>

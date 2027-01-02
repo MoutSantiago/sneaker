@@ -43,7 +43,8 @@ export interface ProductCardProps {
 
 /** Props del componente PromoTag. */
 export interface PromoTagProps {
-  promotion: ActivePromotion;
+  /** Sin precios (promoción general), la etiqueta muestra solo el porcentaje. */
+  promotion: Pick<ActivePromotion, 'percentage'> & Partial<ActivePromotion>;
   type?: ProductType;
   /** Muestra solo el ícono y el porcentaje. */
   compact?: boolean;

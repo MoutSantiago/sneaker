@@ -1,5 +1,6 @@
 import type { ProductPromotion } from '@/types/product';
 import type { CartItemResponse } from '@/types/cart';
+import type { Sale } from '@/types/sale';
 
 /** Datos de una promoción válida, listos para mostrar. */
 export interface ActivePromotion {
@@ -43,4 +44,16 @@ export function getCartDiscount(items: CartItemResponse[]): number {
     const discounted = Math.round(item.quantity * promotion.salePrice);
     return total + original - discounted;
   }, 0);
+}
+
+/**
+ * Filtra las promociones que están vigentes en un momento dado.
+ * Los extremos cuentan como vigentes, igual que en el backend.
+ *
+ * @param sales - Promociones devueltas por GET /sale.
+ * @param now - Momento contra el que se compara (por defecto, el actual).
+ * @returns Solo las promociones vigentes.
+ */
+export function getActiveSales(sales: Sale[], now: Date = new Date()): Sale[] {
+  return sales.filter((sale) => new Date(sale.start_date) <= now && now <= new Date(sale.end_date));
 }
