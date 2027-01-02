@@ -37,7 +37,7 @@ describe('HomePromotionsSection', () => {
 
     expect(screen.getAllByTestId('sale-card')).toHaveLength(1);
     expect(screen.getByTestId('sale-card-title')).toHaveTextContent('Oferta Running');
-    expect(screen.getByTestId('sale-card-percentage')).toHaveTextContent('(20% OFF)');
+    expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('-20%');
   });
 
   it('muestra un mensaje si no hay promociones vigentes', async () => {

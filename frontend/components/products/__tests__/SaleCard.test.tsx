@@ -29,12 +29,14 @@ describe('SaleCard', () => {
 
   it('muestra el porcentaje de descuento', () => {
     render(<SaleCard {...defaultProps} />);
-    expect(screen.getByTestId('sale-card-percentage')).toHaveTextContent('(30% OFF)');
+    expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('-30%');
   });
 
   it('muestra la descripción', () => {
     render(<SaleCard {...defaultProps} />);
-    expect(screen.getByTestId('sale-card-description')).toHaveTextContent('Hasta 50% de descuento en zapatillas seleccionadas');
+    expect(screen.getByTestId('sale-card-description')).toHaveTextContent(
+      'Hasta 50% de descuento en zapatillas seleccionadas',
+    );
   });
 
   it('la imagen tiene el alt correcto', () => {
@@ -58,12 +60,12 @@ describe('SaleCard', () => {
 
   it('funciona con diferentes porcentajes', () => {
     render(<SaleCard {...defaultProps} percentage={50} />);
-    expect(screen.getByTestId('sale-card-percentage')).toHaveTextContent('(50% OFF)');
+    expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('-50%');
   });
 
   it('funciona con porcentaje 10', () => {
     render(<SaleCard {...defaultProps} percentage={10} />);
-    expect(screen.getByTestId('sale-card-percentage')).toHaveTextContent('(10% OFF)');
+    expect(screen.getByTestId('product-card-sale-badge')).toHaveTextContent('-10%');
   });
 
   it('funciona con diferentes títulos', () => {
@@ -73,7 +75,9 @@ describe('SaleCard', () => {
 
   it('funciona con diferentes descripciones', () => {
     render(<SaleCard {...defaultProps} description='Oferta especial por tiempo limitado' />);
-    expect(screen.getByTestId('sale-card-description')).toHaveTextContent('Oferta especial por tiempo limitado');
+    expect(screen.getByTestId('sale-card-description')).toHaveTextContent(
+      'Oferta especial por tiempo limitado',
+    );
     const image = screen.getByTestId('sale-card-image');
     expect(image).toHaveAttribute('alt', 'Oferta especial por tiempo limitado');
   });
